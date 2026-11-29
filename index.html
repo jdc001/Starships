@@ -67,7 +67,7 @@ canvas{position:fixed;inset:0;display:block}
 #engBar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
 #engBtn.run{background:rgba(8,16,28,.85);color:#ffe066;box-shadow:none;border:1px solid rgba(255,224,102,.4);font-size:11px;letter-spacing:.16em}
 #engBtn.run #engBar{background:rgba(255,224,102,.22)}
-.wb.hold{opacity:.45}.wb.armed{box-shadow:0 0 12px var(--wc)}
+.wb.hold{opacity:.45}.wb.wsel{outline:3px solid #ffe066;outline-offset:2px}.wb.armed{box-shadow:0 0 12px var(--wc)}
 .mb.q{box-shadow:0 0 12px #ffe066}
 #hud.exec #orders .ob,#hud.exec #orders .ac,#hud.exec #wcol,#hud.exec #power,#hud.exec #thr{opacity:.55}
 .ob{font:inherit;color:#cfe9f2;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:4px 0 5px;width:60px;display:flex;flex-direction:column;align-items:center;gap:1px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -1258,7 +1258,7 @@ function flushProjs(){for(const p of projs.slice()){if(p.kind==='bomb')detonate(
 function endTurn(){
  state='plan';turnN++;$('#hud').classList.remove('exec');
  for(const s of ships){s.wpnLock=Math.max(0,s.wpnLock-1);s.foldCd=Math.max(0,s.foldCd-1);s.mineCd=Math.max(0,s.mineCd-1);}
- for(const s of fleet)if(s.alive){s.act=nextAct(s);const t=s.tgt;if(!t||!t.alive||(!t.vis.p&&ctAge('p',t)>TURN*3)){const n=pickTarget(s);if(n)s.tgt=n;}}
+ for(const s of fleet)if(s.alive){s.selW=null;if(s.wtgt)for(const k in s.wtgt)if(!s.wtgt[k]||!s.wtgt[k].alive)delete s.wtgt[k];s.act=nextAct(s);const t=s.tgt;if(!t||!t.alive||(!t.vis.p&&ctAge('p',t)>TURN*3)){const n=pickTarget(s);if(n)s.tgt=n;}}
  objTurn();
  if(state!=='plan')return;
  if(player&&!player.alive)selectNext();
@@ -1418,7 +1418,7 @@ function step(dt){
  if(state==='exec')for(const s of ships)if(s.alive&&(s.team==='e'||s.auto))aiFire(s,dt);
  for(const s of ships)if(s.alive)updShip(s,dt);
  updSensors();
- if(state==='exec')for(const s of fleet)if(s.alive&&!s.auto&&firing(s))for(const k of WTYPES)if(s.armed[k])fireType(s,k,s.tgt);
+ if(state==='exec')for(const s of fleet)if(s.alive&&!s.auto&&firing(s))for(const k of WTYPES)if(s.armed[k])fireType(s,k,wTarget(s,k));
  collideAll();
  updProjs(dt);updBeams(dt);updMines(dt);updCombos();updParts(dt);updAps(dt);
  if((mission.type==='convoy'||mission.type==='escort')&&state!=='menu')for(const s of ships)if(s.alive&&s.role==='frt'&&Math.hypot(s.x-mission.exit.x,s.y-mission.exit.y)<260){s.alive=false;s.escaped=true;ring(s.x,s.y,80,.6,s.S.rgb,3);msg(s.team==='p'?'A FREIGHTER MADE IT THROUGH':'A FREIGHTER ESCAPED',s.team==='p'?'#7dffb0':'#ff9a6b');checkEnd();}
@@ -1569,11 +1569,16 @@ function render(){
   if(s.role==='frt'){ctx.fillStyle='rgba(125,255,176,.85)';ctx.font=`${11.5/z}px ui-monospace,Menlo,monospace`;ctx.textAlign='center';ctx.fillText('FRIENDLY FREIGHTER',s.x,s.y-s.rad-36-4/z);}}
  if(player.alive){const sr=inNeb(player)?280:SENSOR*(player.H.sens||1);
   ctx.strokeStyle='rgba(125,255,176,.10)';ctx.lineWidth=1.2/z;ctx.setLineDash([3/z,9/z]);ctx.beginPath();ctx.arc(player.x,player.y,sr,0,TAU);ctx.stroke();ctx.setLineDash([]);
-  const A=player.H.arcs;if(player.mounts.some(m=>m.t==='torp')){ctx.fillStyle='rgba(192,138,255,.045)';ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.arc(player.x,player.y,WD.torp.range,player.a-A.torp*Math.PI/180,player.a+A.torp*Math.PI/180);ctx.closePath();ctx.fill();}
-  if(player.mounts.some(m=>m.t==='rail')){ctx.fillStyle='rgba(235,245,255,.04)';ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.arc(player.x,player.y,WD.rail.range,player.a-A.rail*Math.PI/180,player.a+A.rail*Math.PI/180);ctx.closePath();ctx.fill();}
-  if(player.mounts.some(m=>m.t==='beam')){if(A.beam<180){ctx.fillStyle=A.beam<60?'rgba(95,227,255,.05)':'rgba(95,227,255,.0)';ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.arc(player.x,player.y,WD.beam.range,player.a-A.beam*Math.PI/180,player.a+A.beam*Math.PI/180);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='rgba(95,227,255,.08)';ctx.lineWidth=1/z;ctx.beginPath();ctx.arc(player.x,player.y,WD.beam.range,player.a-A.beam*Math.PI/180,player.a+A.beam*Math.PI/180);ctx.stroke();}
-   else{ctx.strokeStyle='rgba(95,227,255,.07)';ctx.lineWidth=1/z;ctx.beginPath();ctx.arc(player.x,player.y,WD.beam.range,0,TAU);ctx.stroke();}}}
+  // weapon ranges: every armed weapon type, inside its firing arc; the shortest one is the line you have to cross
+  const A=player.H.arcs,P=player,rg=WTYPES.filter(k=>P.armed[k]&&P.mounts.some(m=>m.t===k)).map(k=>({k,r:Math.max(...P.mounts.filter(m=>m.t===k).map(mRange)),arc:(A[k]||180)*Math.PI/180})).sort((a,b)=>b.r-a.r);
+  const shortest=rg.length?rg[rg.length-1].k:null;ctx.font=`${11/z}px ui-monospace,Menlo,monospace`;ctx.textAlign='center';
+  for(const w of rg){const main=w.k===shortest,sel=w.k===P.selW,col=w.k==='torp'?tvOf(P.mounts.find(m=>m.t==='torp')).col:WCOL[w.k],full=w.arc>=Math.PI*.99,a0=P.a-w.arc,a1=P.a+w.arc;
+   ctx.globalAlpha=sel?.12:main?.07:.03;ctx.fillStyle=col;ctx.beginPath();if(full)ctx.arc(P.x,P.y,w.r,0,TAU);else{ctx.moveTo(P.x,P.y);ctx.arc(P.x,P.y,w.r,a0,a1);ctx.closePath();}ctx.fill();
+   ctx.globalAlpha=sel?.95:main?.7:.32;ctx.strokeStyle=col;ctx.lineWidth=(sel||main?2:1)/z;ctx.setLineDash(main||sel?[]:[8/z,8/z]);ctx.beginPath();if(full)ctx.arc(P.x,P.y,w.r,0,TAU);else{ctx.moveTo(P.x,P.y);ctx.arc(P.x,P.y,w.r,a0,a1);ctx.closePath();}ctx.stroke();ctx.setLineDash([]);
+   const la=full?-Math.PI/2:P.a;ctx.fillStyle=col;ctx.globalAlpha=sel||main?.95:.55;ctx.fillText(WLAB[w.k]+' '+w.r,P.x+Math.cos(la)*(w.r+14/z),P.y+Math.sin(la)*(w.r+14/z));}
+  ctx.globalAlpha=1;
+  // weapons with their own target: a line to it in the weapon's colour
+  if(P.wtgt)for(const k in P.wtgt){const t=P.wtgt[k];if(!t||!t.alive||!P.armed[k])continue;const q=t.vis.p?t:t.ctm.p;if(!q)continue;ctx.strokeStyle=WCOL[k];ctx.globalAlpha=k===P.selW?.9:.5;ctx.lineWidth=1.5/z;ctx.setLineDash([6/z,6/z]);ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=WCOL[k];ctx.fillText(WLAB[k],q.x,q.y+(t.rad+30)/1);ctx.globalAlpha=1;}}
  // predicted courses: every ship's orders, played forward one turn
  if(state==='plan'){drawEnemyPlan(z);for(const s of fleet)if(s.alive&&s!==player&&!s.auto)drawPlan(s,z,false);if(player.alive&&!player.auto)drawPlan(player,z,true);ctx.globalAlpha=1;}
  for(const p of projs)if(p.kind==='bomb'){const pulse=.5+.5*Math.sin(p.age*8),eb=p.owner.team!=='p';
@@ -1650,8 +1655,12 @@ function buildHUD(){
 }
 $('#weap').addEventListener('pointerdown',e=>{const b=e.target.closest('.wb');if(!b||!player)return;e.preventDefault();if(state!=='plan'){msg('ORDERS LOCKED UNTIL NEXT TURN','#ff9a6b');return;}
  const k=b.dataset.k;if(k==='mines'){if(player.mineCd>0){msg('MINE RACKS RELOADING','#ff9a6b');return;}player.mineQ=!player.mineQ;msg(uname(player)+(player.mineQ?' WILL DROP MINES WHEN YOU ENGAGE':' · MINES CANCELLED'),'#a8ffcf');return;}
- player.armed[k]=player.armed[k]?0:1;b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),90);
- msg(WD[k].name.toUpperCase()+(player.armed[k]?'S INCLUDED IN VOLLEYS':'S EXCLUDED FROM VOLLEYS'),'#ffe066');});
+ const P=player,N=WD[k].name.toUpperCase()+'S';b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),90);
+ if(!P.armed[k]){P.armed[k]=1;P.selW=k;msg(N+' ARMED · TAP AN ENEMY TO GIVE THEM THEIR OWN TARGET','#ffe066');}
+ else if(P.selW!==k){P.selW=k;msg(N+' SELECTED · TAP AN ENEMY TO AIM THEM · TAP AGAIN TO HOLD THEM','#ffe066');}
+ else{P.armed[k]=0;P.selW=null;msg(N+' WILL NOT FIRE THIS TURN','#ffe066');}});
+// which target a weapon type shoots at: its own if you gave it one, otherwise the ship's
+const wTarget=(s,k)=>s.wtgt&&s.wtgt[k]&&s.wtgt[k].alive?s.wtgt[k]:s.tgt;
 function buildActs(){if(!player)return;const l=actList(player);if(!l.includes(player.act))player.act=l[0];
  $('#acts').innerHTML=l.map(k=>`<button class="ac" data-k="${k}" ${actOK(player,k)?'':'disabled'}><b>${ACT[k].lab}</b><small>${ACT[k].sub}</small></button>`).join('');updActs();measure();}
 function updActs(){$$('#acts .ac').forEach(b=>b.classList.toggle('on',b.dataset.k===player.act));}
@@ -1671,6 +1680,7 @@ function pause(){prevState=state;state='pause';show(`<h2>PAUSED</h2><div class="
  <li>Tap an enemy, or use ◀ ▶ on the target card, to choose the selected ship's target. FOCUS (the default) keeps its guns on that target only. Switch to FREE and guns that can't bear on the target fire at anything else in reach.</li>
  <li>Tap the map to set a course. + WAYPOINT adds up to five stops. Drag a waypoint to move it, tap one to remove it, and tap the last one to choose between sailing through it and braking to a stop there, facing the target.</li>
  <li>No weapon fires through a planet. Use them as cover.</li>
+ <li>Weapons: tap a weapon to arm and select it, tap it again to hold it this turn. Each armed weapon shows its range on the map inside its firing arc; the solid line is your shortest-range weapon, the one you have to close to. With a weapon selected, tap an enemy to give that weapon its own target.</li>
  <li>Your ships share sensors. A Longbow's railguns reach far past its own sensors if another ship can see the target.</li>
  <li>Actions: HOLD banks weapon charge. FIRE releases it whenever your guns bear. SCAN reveals the whole board, but also you. FLANK is full speed with no firing, and your engines show from far away. Ships with a cloak also get CLOAK, STRIKE (fire, then cloak halfway through the turn) and AMBUSH.</li>
  <li>Weapons store up to three charges (two for swarms, bombs and railguns). A full bank fires a much bigger volley.</li>
@@ -1683,7 +1693,7 @@ function pause(){prevState=state;state='pause';show(`<h2>PAUSED</h2><div class="
  <li>Pinch to zoom the battle map in or out, or tap MAP to see the whole battlefield at once. Tap it again to go back.</li>
  <li>Tap the bar during a turn to watch at double speed.</li></ul>`);}
 // choosing which of your ships the controls work on
-function select(s){if(!s||!s.alive)return;const ch=player!==s;player=s;enemy=s.tgt;addWP=false;if(ch){buildHUD();buildOrders();buildActs();}updFleetBar(true);updCrs();}
+function select(s){if(!s||!s.alive)return;const ch=player!==s;if(player)player.selW=null;player=s;enemy=s.tgt;addWP=false;if(ch){buildHUD();buildOrders();buildActs();}updFleetBar(true);updCrs();}
 function selectNext(){const n=fleet.find(s=>s.alive&&s!==player);if(n)select(n);}
 let fbK='';
 function updFleetBar(force){const el=$('#fleet');if(!el||!player)return;
@@ -1736,7 +1746,8 @@ function updHUD(){
  {const mb=$('#weap .mn');if(mb){mb.classList.toggle('armed',player.mineQ);mb.classList.toggle('hold',!player.mineQ);mb.style.background=`conic-gradient(#a8ffcf ${(3-player.mineCd)/3*100}%, rgba(255,255,255,.08) 0)`;
   mb.querySelector('span').textContent=player.mineCd>0?player.mineCd+(player.mineCd>1?' TURNS':' TURN'):player.mineQ?'DROP':'READY';}}
  $$('#weap .wb:not(.mn)').forEach(b=>{const k=b.dataset.k,ts=typeStatus(player,k,T);
-  const ar=player.armed[k];b.classList.toggle('armed',!!ar);b.classList.toggle('hold',!ar);b.classList.remove('ready','blk');
+  const ar=player.armed[k];b.classList.toggle('armed',!!ar);b.classList.toggle('hold',!ar);b.classList.toggle('wsel',player.selW===k);b.classList.remove('ready','blk');
+  const ot=player.wtgt&&player.wtgt[k]&&player.wtgt[k].alive&&player.wtgt[k]!==player.tgt;b.querySelector('i').textContent=ot?'OWN TGT':(player.mounts.filter(m=>m.t===k).length>1?'x'+player.mounts.filter(m=>m.t===k).length:'');
   const ch=player.mounts.filter(m=>m.t===k).reduce((a,m)=>Math.max(a,m.cd),0),cp=CAP[k];
   b.style.background=`conic-gradient(${colOf(k)} ${ch/cp*100}%, rgba(255,255,255,.08) 0)`;
   b.querySelector('.pips').textContent='●'.repeat(Math.floor(ch))+'○'.repeat(cp-Math.floor(ch));
@@ -1752,7 +1763,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-const VERSION='0.10.0';
+const VERSION='0.10.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -1811,7 +1822,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Railguns now reach almost across the battlefield (2,900, up from 1,550), with faster slugs, and the Longbow's sensors reach further, so it can bombard ships and stations from the edge of the map. It still needs to see its target, so spotters and scans matter</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Weapon ranges on the map: every armed weapon shows its reach inside its firing arc, with your shortest-range weapon drawn solid</li><li>Choose weapons each turn and give each its own target: tap a weapon to arm and select it, tap an enemy to aim it, tap the weapon again to hold it</li></ul>
+ <p><b>0.10.0</b></p><ul style="margin-top:0"><li>Railguns now reach almost across the battlefield (2,900, up from 1,550), with faster slugs, and the Longbow's sensors reach further, so it can bombard ships and stations from the edge of the map. It still needs to see its target, so spotters and scans matter</li></ul>
  <p><b>0.9.9</b></p><ul style="margin-top:0"><li>A button for every ship in your squadron beside ENGAGE: tap one to switch straight to it</li></ul>
  <p><b>0.9.8</b></p><ul style="margin-top:0"><li>After each mission the galaxy map replays what happened: each attack flashes in the attacker's colour, and borders shift when a system falls. Tap to skip</li><li>Galaxy news has its own section, numbered by contract</li></ul>
  <p><b>0.9.7</b></p><ul style="margin-top:0"><li>NEXT SHIP button beside ENGAGE to step through your squadron</li><li>RETREAT button in battle: your ships jump out, the mission is lost, but nobody is left behind</li><li>Pinching to zoom no longer changes the selected ship's orders</li></ul>
@@ -2151,9 +2163,10 @@ function syncWP(s){if(s.wps&&s.wps.length){s.wp.x=s.wps[0].x;s.wp.y=s.wps[0].y;}
 // a tap on a waypoint without dragging it
 function wpTapEnd(){const P=player;if(!P||dragWP<0||dragMoved||!P.wps)return;if(dragWP===P.wps.length-1){P.wpStop=!P.wpStop;msg(P.wpStop?uname(P)+' WILL STOP AT THE LAST WAYPOINT AND FACE ITS TARGET':uname(P)+' WILL SAIL THROUGH THE LAST WAYPOINT','#5fe3ff');}
  else{P.wps.splice(dragWP,1);msg('WAYPOINT REMOVED','#5fe3ff');syncWP(P);}wpPulse=1;}
-function setTarget(P,t){P.tgt=t;enemy=t;if(P.auto){P.auto=false;updFleetBar(true);}wpPulse=1;msg(uname(P)+' TARGETING '+uname(t)+(P.focus?' · FOCUSED FIRE':''),'#ffe066');}
+function setTarget(P,t){if(P.selW&&P.armed[P.selW]){(P.wtgt=P.wtgt||{})[P.selW]=t;wpPulse=1;msg(WD[P.selW].name.toUpperCase()+'S → '+uname(t),WCOL[P.selW]);return;}
+ P.tgt=t;enemy=t;if(P.auto){P.auto=false;updFleetBar(true);}wpPulse=1;msg(uname(P)+' TARGETING '+uname(t)+(P.focus?' · FOCUSED FIRE':''),'#ffe066');}
 // cycle the selected ship's target through everything you know about
-function cycleTarget(d){const P=player;if(!P||!P.alive)return;const L=ships.filter(o=>o.alive&&o.team==='e'&&(o.vis.p||(o.ctm.p&&ctAge('p',o)<TURN*5))).sort((a,b)=>dist(P,a.vis.p?a:a.ctm.p)-dist(P,b.vis.p?b:b.ctm.p));
+function cycleTarget(d){const P=player;if(!P||!P.alive)return;if(P.selW){P.selW=null;}const L=ships.filter(o=>o.alive&&o.team==='e'&&(o.vis.p||(o.ctm.p&&ctAge('p',o)<TURN*5))).sort((a,b)=>dist(P,a.vis.p?a:a.ctm.p)-dist(P,b.vis.p?b:b.ctm.p));
  if(!L.length){msg('NO TARGETS IN SIGHT','#ff9a6b');return;}const i=L.indexOf(P.tgt);setTarget(P,L[(i+d+L.length)%L.length]);}
 function updCrs(){const b=$('#crsBtn');if(!b)return;const m=player&&player.alive&&!player.auto&&player.ps.k==='manual'&&state==='plan';b.style.display=m?'':'none';b.classList.toggle('on',addWP);b.textContent=addWP?'TAP MAP':'+ WAYPOINT';
  const f=$('#focusBtn');if(f&&player){f.textContent=player.focus?'FOCUS':'FREE';f.classList.toggle('on',!!player.focus);}}
