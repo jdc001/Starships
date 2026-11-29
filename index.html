@@ -285,7 +285,7 @@ const HULLS={
  halberd:{name:'Halberd',cls:'Cruiser',kesh:'Raider',price:8500,hull:420,sh:135,speed:185,accel:180,turn:1.05,keel:1.5,wmul:1.35,mass:2,mounts:3,mods:2,scale:1.2,
   arcs:{beam:135,torp:45,barr:180,bomb:100,rail:15},stock:['beam','torp','barr'],role:'line',sens:1,desc:'Balanced line ship. Beams cover everything except dead astern.'},
  longbow:{name:'Longbow',cls:'Artillery',price:9500,hull:210,sh:70,speed:170,accel:150,turn:.9,keel:1.6,wmul:1.25,mass:1.6,mounts:2,mods:1,scale:1.15,
-  arcs:{beam:120,torp:30,barr:180,bomb:60,rail:20},stock:['rail','rail'],role:'art',sens:1.35,desc:'Railgun platform with the best sensors in the yard. Lethal at long range and helpless up close: keep it back, and jump or cloak when they come for it.'},
+  arcs:{beam:120,torp:30,barr:180,bomb:60,rail:20},stock:['rail','rail'],role:'art',sens:1.75,desc:'Artillery. Twin railguns that reach nearly across the battlefield and the best sensors in the yard. Park it at the edge of the map and shell ships and stations that cannot reach it. Helpless up close: jump or cloak when they come for it.'},
  leviathan:{name:'Leviathan',cls:'Heavy Cruiser',kesh:'Dreadnought',price:18000,hull:660,sh:200,speed:130,accel:110,turn:.65,keel:1.2,wmul:1.5,mass:3.6,mounts:5,mods:3,scale:1.7,
   arcs:{beam:180,torp:60,barr:180,bomb:120,rail:25},stock:['beam','beam','torp','barr','bomb'],role:'cap',sens:1.1,desc:'Slow and enormous. Beams fire in every direction and it carries the most modules.'},
  // mission units: never sold
@@ -298,13 +298,13 @@ const HULLS={
 };
 const HORDER=['kestrel','wasp','lander','warhound','halberd','longbow','leviathan'];
 const ROLE={esc:'Escort',sk:'Skirmisher',trans:'Transport',gun:'Gunship',line:'Line ship',art:'Artillery',cap:'Capital ship',base:'Starbase',bat:'Battery',frt:'Freighter'};
-const ROLEPREF={esc:300,sk:480,trans:650,gun:230,line:380,art:1250,cap:330,base:0,bat:0,frt:0};
+const ROLEPREF={esc:300,sk:480,trans:650,gun:230,line:380,art:2300,cap:330,base:0,bat:0,frt:0};
 const WD={
  beam:{name:'Beam',price:1000,cd:2.4,range:520,dmg:17,dur:.6},
  torp:{name:'Torpedo',price:1200,cd:4.8,range:800,dmg:22,speed:430},
  barr:{name:'Swarm',price:1700,cd:10,range:860,dmg:5,count:10},
  bomb:{name:'Bomb',price:2200,cd:16,range:680,dmg:90,radius:170,speed:200},
- rail:{name:'Railgun',price:2600,cd:7.5,range:1550,dmg:52,speed:2600}
+ rail:{name:'Railgun',price:2600,cd:7.5,range:2900,dmg:52,speed:3200}
 };
 const WTYPES=['beam','torp','barr','bomb','rail'];
 const TV={
@@ -453,7 +453,7 @@ function unlocked(cat,k){const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf
 // who sells it: each empire in its own colour, with your standing next to the rep they ask for
 function lockTxt(cat,k){return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
 const ROLECOL={esc:'#5fe3ff',sk:'#ff8fd0',trans:'#ffd166',gun:'#ff9a6b',line:'#7dffb0',art:'#c9a8ff',cap:'#4f8cff'};
-const SMAX={hull:660,sh:200,speed:290,turn:2.3,sens:1.35};
+const SMAX={hull:660,sh:200,speed:290,turn:2.3,sens:1.75};
 function statBars(X){const b=(l,v,m,t)=>`<span>${l}</span><div class="bar"><i style="width:${Math.round(Math.min(1,v/m)*100)}%"></i></div><b>${t}</b>`;
  return`<div class="bars">${b('Hull',X.hull,SMAX.hull,X.hull)}${b('Shields',X.sh,SMAX.sh,X.sh)}${b('Speed',X.speed,SMAX.speed,X.speed)}${b('Agility',X.turn,SMAX.turn,X.turn)}${b('Sensors',X.sens||1,SMAX.sens,Math.round((X.sens||1)*100)+'%')}</div>`;}
 const RINGS=4,RVAL=[3,2,1,1],RNAME=['Core','Inner','Mid','Rim'],GROT=1.75;
@@ -1752,7 +1752,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-const VERSION='0.9.9';
+const VERSION='0.10.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -1811,7 +1811,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A button for every ship in your squadron beside ENGAGE: tap one to switch straight to it</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Railguns now reach almost across the battlefield (2,900, up from 1,550), with faster slugs, and the Longbow's sensors reach further, so it can bombard ships and stations from the edge of the map. It still needs to see its target, so spotters and scans matter</li></ul>
+ <p><b>0.9.9</b></p><ul style="margin-top:0"><li>A button for every ship in your squadron beside ENGAGE: tap one to switch straight to it</li></ul>
  <p><b>0.9.8</b></p><ul style="margin-top:0"><li>After each mission the galaxy map replays what happened: each attack flashes in the attacker's colour, and borders shift when a system falls. Tap to skip</li><li>Galaxy news has its own section, numbered by contract</li></ul>
  <p><b>0.9.7</b></p><ul style="margin-top:0"><li>NEXT SHIP button beside ENGAGE to step through your squadron</li><li>RETREAT button in battle: your ships jump out, the mission is lost, but nobody is left behind</li><li>Pinching to zoom no longer changes the selected ship's orders</li></ul>
  <p><b>0.9.6</b></p><ul style="margin-top:0"><li>Zoom the galaxy map: pinch, scroll or use + and −, drag to move around. More system names appear the closer you zoom</li></ul>
