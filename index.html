@@ -276,6 +276,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #hud .dg-helm .dgb .ac{flex:.9 1 0;border-color:rgba(var(--gold-rgb),.25)}
 #hud .dg-helm .dgl{color:var(--gold)}#hud .dg-tac .dgl{color:#ff8f6b}#hud .dg-ops .dgl{color:var(--cy)}#hud .dg-fleet .dgl{color:var(--warn)}
 #hud .dg-tac .ac{border-color:rgba(255,143,107,.28)}#hud .dg-ops .ac{border-color:rgba(var(--cy-rgb),.25)}
+.scr-roles{margin:4px 0 12px}.scr-roles .scr-chip.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--cc)}
 </style>
 <style data-mod="30-hud">
 /* ===== HUD_ : the battle console (FLAG PLOT). Layout + materials only; every id/class/data-* Jeff's handlers use is kept. =====
@@ -1527,20 +1528,42 @@ const HULLS={
   arcs:{beam:180,torp:180,barr:180,bomb:180,rail:180},stock:[],role:'frt',sens:.8}
 };
 const HORDER=['kestrel','wasp','lander','warhound','halberd','longbow','leviathan'];
+// every empire builds its own version of each class: the Concord line above, and five more generated from each race's way of war
+const MODS_P={cloak:4500,nanites:1800},WH_P={anti:900,grav:1400};
+const RACEV={
+ kesh:{n:['Skiff','Needle','Shadowdrop','Fang','Raider','Whisper','Dreadnought'],hull:.92,sh:.95,speed:1.1,accel:1.12,turn:1.1,price:1,free:'cloak',trait:'Kesh build: lighter and quicker, with a cloak fitted free.'},
+ orrun:{n:['Brute','Gorer','Siege Barge','Maul','Ironclad','Mortar','Hegemon'],hull:1.12,sh:.9,speed:.86,accel:.85,turn:.85,price:1.15,wh:'anti',swap:['barr','bomb'],trait:'Orrun build: very heavy armour and antimatter warheads, slow to turn; swarms become siege bombs.'},
+ vael:{n:['Mote','Spore','Seedship','Thorn','Bloomguard','Lancewood','Hive'],hull:1,sh:1.05,speed:.95,accel:.95,turn:1,sens:1.25,price:1.1,free:'nanites',swap:['torp','rail'],trait:'Vael build: self-repairing (nanites fitted free), sharp sensors, railguns in place of torpedoes.'},
+ thane:{n:['Cutter','Corsair','Boarder','Buccaneer','Privateer','Longshot','Freeholder'],hull:.96,sh:.9,speed:1.15,accel:1.2,turn:1.15,price:.88,swap:['torp','barr'],trait:'Thane build: fast, cheap and missile-heavy, with thin armour; swarms in place of torpedoes.'},
+ sylari:{n:['Chime','Glimmer','Pilgrim','Cantor','Choir','Psalm','Cathedral'],hull:.82,sh:1.12,speed:1,accel:1,turn:1.05,sens:1.3,price:1.12,wh:'grav',torpArc:1.6,swap:['barr','torp'],trait:'Sylari build: strong shields, long sensors, wide torpedo arcs and singularity warheads; light hulls.'}
+};
+const vkey=(b,r)=>!r||r==='terran'?b:b+'_'+r;
+for(const k of HORDER){const B=HULLS[k];B.race='terran';B.base=k;}
+for(const r in RACEV){const t=RACEV[r];HORDER.forEach((k,i)=>{const B=HULLS[k];let stock=B.stock.slice();
+ if(t.swap&&!((t.swap[1]==='rail'||t.swap[1]==='bomb')&&!['gun','line','cap'].includes(B.role))){const j=stock.lastIndexOf(t.swap[0]);if(j>=0)stock[j]=t.swap[1];}
+ const X=Object.assign({},B,{name:t.n[i],race:r,base:k,stock,wh:t.wh,free:t.free,mods:B.mods+(t.free?1:0),
+  hull:Math.round(B.hull*t.hull),sh:Math.round(B.sh*t.sh),speed:Math.round(B.speed*t.speed),accel:Math.round(B.accel*t.accel),turn:+(B.turn*t.turn).toFixed(2),sens:+((B.sens||1)*(t.sens||1)).toFixed(2),
+  arcs:Object.assign({},B.arcs,t.torpArc?{torp:Math.round(B.arcs.torp*t.torpArc)}:{}),
+  price:Math.round((B.price*t.price+(t.free?MODS_P[t.free]*.6:0)+(t.wh?WH_P[t.wh]*stock.filter(x=>x==='torp').length:0))/100)*100,desc:t.trait+' '+B.desc});
+ delete X.kesh;HULLS[vkey(k,r)]=X;});}
 const ROLE={esc:'Escort',sk:'Skirmisher',trans:'Transport',gun:'Gunship',line:'Line ship',art:'Artillery',cap:'Capital ship',base:'Starbase',bat:'Battery',frt:'Freighter'};
 const ROLEPREF={esc:300,sk:480,trans:650,gun:230,line:380,art:2300,cap:330,base:0,bat:0,frt:0};
 const WD={
  beam:{name:'Beam',price:1000,cd:2.4,range:520,dmg:17,dur:.6},
- torp:{name:'Torpedo',price:1200,cd:4.8,range:800,dmg:22,speed:430},
+ torp:{name:'Torpedo',price:600,cd:4.8,range:800,dmg:22,speed:430},
  barr:{name:'Swarm',price:1700,cd:10,range:860,dmg:5,count:10},
- bomb:{name:'Bomb',price:2200,cd:16,range:680,dmg:90,radius:170,speed:200},
+ bomb:{name:'Siege Bomb',price:2200,cd:16,range:680,dmg:90,radius:170,speed:200},
  rail:{name:'Railgun',price:2600,cd:7.5,range:2900,dmg:52,speed:3200}
 };
 const WTYPES=['beam','torp','barr','bomb','rail'];
+const WDESC={beam:'All-round energy weapon. Hits instantly inside its arc; best at close to medium range.',torp:'Guided torpedo with a choice of warhead: Fusion (cheap starter), Antimatter (heavy) or Singularity (pulls and damages ships around the hit).',
+ barr:'A swarm of ten small missiles that fire in any direction. Great against shields and drones; light per missile.',bomb:'Slow, shootable area blast built for sieges: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small fast ships.',
+ rail:'Hypervelocity slug with huge reach (2,900). Flies straight, so fast ships can dodge it, and you still need to see the target.'};
+const WTAG={beam:'all-round',torp:'guided',barr:'missile swarm',bomb:'siege',rail:'long range'};
 const TV={
- fusion:{name:'Fusion',col:'#ffd84a',spr:'yellow',dmg:1,spd:1,rng:1,price:0,d:'Balanced. Good speed, range and punch.'},
- anti:{name:'Antimatter',col:'#ff5a46',spr:'red',dmg:1.65,spd:.72,rng:.8,price:1100,d:'Devastating hits, but slow and short-ranged. Easier to dodge and shoot down.'},
- grav:{name:'Gravitational',col:'#5aa0ff',spr:'blue',dmg:.7,spd:1.1,rng:1.1,price:900,d:'Lighter damage, but slams the target off course and doubles the pull of nearby planets on it.'}
+ fusion:{name:'Fusion',col:'#ffd84a',spr:'yellow',dmg:.8,spd:1.05,rng:1,price:0,d:'The starter warhead. Cheap, fast and reliable, with a light punch.'},
+ anti:{name:'Antimatter',col:'#ff5a46',spr:'red',dmg:1.4,spd:.85,rng:.9,price:900,d:'The heavy hitter: much more damage per hit, a little slower and shorter-ranged.'},
+ grav:{name:'Singularity',col:'#b07aff',spr:'blue',dmg:1,spd:.9,rng:1,price:1400,d:'A solid hit, then a collapsing singularity drags every enemy ship nearby toward the blast and damages them all.'}
 };
 const tvOf=m=>TV[m.v]||TV.fusion;
 const mRange=m=>WD[m.t].range*(m.t==='torp'?tvOf(m).rng:1);
@@ -1682,12 +1705,14 @@ const UNLOCK={
  tv:{anti:[['orrun',25]],grav:[['sylari',20]]},
  wpn:{bomb:[['orrun',15]],barr:[['thane',5],['vael',10]],rail:[['terran',25],['vael',25]]}
 };
+const HTIER={esc:0,sk:10,trans:10,gun:20,line:25,art:30,cap:45};
+UNLOCK.hull={};for(const r of ['terran','kesh','orrun','vael','thane','sylari'])for(const k of HORDER){const v=vkey(k,r);if(v!=='kestrel')UNLOCK.hull[v]=[[r,HTIER[HULLS[k].role]]];}
 const repOf=e=>save.g?save.g.rep[e]||0:0;
 function unlocked(cat,k){const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf(e)>=r);}
 // who sells it: each empire in its own colour, with your standing next to the rep they ask for
 function lockTxt(cat,k){return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
 const ROLECOL={esc:'#5fe3ff',sk:'#ff8fd0',trans:'#ffd166',gun:'#ff9a6b',line:'#7dffb0',art:'#c9a8ff',cap:'#4f8cff'};
-const SMAX={hull:660,sh:200,speed:290,turn:2.3,sens:1.75};
+const SMAX={hull:860,sh:250,speed:335,turn:2.7,sens:2.3};
 function statBars(X){const b=(l,v,m,t)=>`<span>${l}</span><div class="bar"><i style="width:${Math.round(Math.min(1,v/m)*100)}%"></i></div><b>${t}</b>`;
  return`<div class="bars">${b('Hull',X.hull,SMAX.hull,X.hull)}${b('Shields',X.sh,SMAX.sh,X.sh)}${b('Speed',X.speed,SMAX.speed,X.speed)}${b('Agility',X.turn,SMAX.turn,X.turn)}${b('Sensors',X.sens||1,SMAX.sens,Math.round((X.sens||1)*100)+'%')}</div>`;}
 const RINGS=4,RVAL=[3,2,1,1],RNAME=['Core','Inner','Mid','Rim'],GROT=1.75;
@@ -1853,6 +1878,7 @@ function hullSprite(style,hk,rgb){const key=style+hk+rgb;if(SPRC[key])return SPR
  x.strokeStyle=`rgba(${rgb},.95)`;x.lineWidth=.8;x.stroke(P);
  return SPRC[key]={c,S};}
 // turrets and launchers, drawn live so they track the target and show their charge
+for(const k in HULLS){const b=HULLS[k].base;if(b&&b!==k){for(const st in DES)if(DES[st][b])DES[st][k]=DES[st][b];if(HP[b])HP[k]=HP[b];if(BRG[b])BRG[k]=BRG[b];}}
 function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;
  s.mounts.forEach((m,i)=>{const p=hp[i%hp.length],arc=(s.H.arcs[m.t]||180)*Math.PI/180,a=clamp(wrap(ta||0),-arc,arc),ready=Math.min(m.cd,1)>=1;
   c.save();c.translate(p[0],p[1]);
@@ -1870,7 +1896,7 @@ function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;
   c.restore();});}
 // a still picture of a hull for the shipyard and title screen
 const PICC={};
-function shipPic(style,hk,rgb,mounts){const key=style+hk+rgb+(mounts?JSON.stringify(mounts):'');if(PICC[key])return PICC[key];
+function shipPic(style,hk,rgb,mounts){if(style==='line'&&HULLS[hk]&&HULLS[hk].race&&EMP[HULLS[hk].race])style=EMP[HULLS[hk].race].style;const key=style+hk+rgb+(mounts?JSON.stringify(mounts):'');if(PICC[key])return PICC[key];
  const sp=hullSprite(style,hk,rgb),K=4,S=64,c=document.createElement('canvas');c.width=S*K;c.height=40*K;const x=c.getContext('2d');
  x.setTransform(K,0,0,K,S*K/2,20*K);x.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);
  const H=HULLS[hk];drawHardpoints({hk,H,S:{col:`rgb(${rgb})`},mounts:(mounts||H.stock.map(t=>({t,v:'fusion'}))).map(m=>({t:m.t,v:m.v,cd:1}))},x,0);
@@ -1878,7 +1904,7 @@ function shipPic(style,hk,rgb,mounts){const key=style+hk+rgb+(mounts?JSON.string
 
 /* ================= SAVE / ECONOMY ================= */
 const KEY='starships_v1';
-function newLo(hk){return{hull:hk,upg:{shd:0,arm:0,eng:0,rct:0},extra:0,mounts:HULLS[hk].stock.map(t=>({t,tier:1,stock:1})),mods:[]};}
+function newLo(hk){const H=HULLS[hk];return{hull:hk,upg:{shd:0,arm:0,eng:0,rct:0},extra:0,mounts:H.stock.map(t=>t==='torp'&&H.wh?{t,tier:1,stock:1,v:H.wh}:{t,tier:1,stock:1}),mods:H.free?[H.free]:[]};}
 const SNAMES=['Resolute','Tempest','Vigil','Meridian','Ardent','Halcyon','Corsair','Lodestar','Sentinel','Valkyrie','Kingfisher','Brightwater','Hesper','Endurance','Gallant','Wayfarer','Nightjar','Rook','Harrier','Equinox'];
 function newShipRec(hk){const used=save&&save.fleet?save.fleet.map(f=>f.n):[],free=SNAMES.filter(n=>!used.includes(n));return{n:free.length?pick(free):pick(SNAMES)+' II',lo:newLo(hk),dmg:0,wreck:0};}
 function defSave(home){const s={b082:1,credits:1500,wins:0,losses:0,home:home||'terran',fleet:[],sel:0,g:newGalaxy(home)};s.fleet.push({n:'Resolute',lo:newLo('kestrel'),dmg:0,wreck:0});return s;}
@@ -1895,7 +1921,12 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){
 function mountVal(m){if(!m.t)return 0;let v=(m.stock?0:WD[m.t].price)+(m.t==='torp'?tvOf(m).price:0);for(let t=1;t<m.tier;t++)v+=TIERC[t-1];return v;}
 function loValue(lo){let v=HULLS[lo.hull].price;for(const k in lo.upg)for(let l=0;l<lo.upg[k];l++)v+=UPC[l];
  for(let i=0;i<(lo.extra||0);i++)v+=MC[i];for(const m of lo.mounts)v+=mountVal(m);for(const k of lo.mods)v+=MODS[k].price;return v;}
-const MAXFLEET=5,MAXDEPLOY=3;
+const MAXFLEET=5,MAXDEPLOY=4;
+// command points: what a squadron can bring to one mission
+const CP={esc:2,sk:2,trans:3,gun:3,line:3,art:3,cap:6},CPMAX=10;
+const cpOf=f=>CP[HULLS[f.lo.hull].role]||3;
+const cpSum=idx=>idx.reduce((a,i)=>a+(save.fleet[i]?cpOf(save.fleet[i]):0),0);
+function bestPick(ok,must){const p=[];let c=0;const add=i=>{if(i==null||p.includes(i)||p.length>=MAXDEPLOY||c+cpOf(save.fleet[i])>CPMAX)return;p.push(i);c+=cpOf(save.fleet[i]);};add(must);ok.forEach(add);return p;}
 const sellVal=f=>Math.round(loValue(f.lo)*(f.wreck?.08:.6*(1-f.dmg*.5))/10)*10;
 const forgeK=()=>1-Math.min(.4,.1*perkCount('forge'));
 const repairCost=f=>Math.round(f.dmg*loValue(f.lo)*.3*forgeK()/10)*10;
@@ -1903,14 +1934,14 @@ const salvageCost=f=>Math.round(loValue(f.lo)*.45*forgeK()/10)*10;
 const opOK=f=>!f.wreck;
 const curShip=()=>save.fleet[clamp(save.sel|0,0,save.fleet.length-1)];
 // what your three best working ships are worth: contracts keep pace with this
-function fleetValue(idx){const fs=idx?idx.map(i=>save.fleet[i]).filter(Boolean):save.fleet.filter(opOK).map(f=>f).sort((a,b)=>loValue(b.lo)-loValue(a.lo)).slice(0,MAXDEPLOY);
+function fleetValue(idx){const fs=idx?idx.map(i=>save.fleet[i]).filter(Boolean):bestPick(save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)-loValue(save.fleet[a].lo))).map(i=>save.fleet[i]);
  return fs.reduce((a,f)=>a+loValue(f.lo)*(1-.6*f.dmg),0);}
 // the guild won't leave you stranded without a ship
-function ensureFleet(){if(save.fleet.some(opOK))return false;if(save.credits>=Math.min(price(HULLS.kestrel.price),...save.fleet.map(salvageCost)))return false;if(save.fleet.length>=MAXFLEET)save.fleet.shift();save.fleet.push(newShipRec('kestrel'));save.sel=save.fleet.length-1;persist();return true;}
+function ensureFleet(){if(save.fleet.some(opOK))return false;if(save.credits>=Math.min(hullPrice('kestrel'),...save.fleet.map(salvageCost)))return false;if(save.fleet.length>=MAXFLEET)save.fleet.shift();save.fleet.push(newShipRec('kestrel'));save.sel=save.fleet.length-1;persist();return true;}
 
 function genEnemy(B,emp){const E=EMP[emp]||EMP.kesh,wp=()=>Math.random()<.7?pick(E.wpn):pick(['beam','torp','barr','bomb']);
- const elig=HORDER.filter(k=>k!=='lander'&&HULLS[k].price<=B*.72);let hk=elig.length?elig[elig.length-1]:'kestrel';
- const pool=elig.slice(-3),fav=pool.filter(k=>E.hulls.includes(k));
+ const vs=HORDER.filter(k=>HULLS[k].role!=='trans').map(k=>vkey(k,EMP[emp]?emp:'kesh')),elig=vs.filter(k=>HULLS[k].price<=B*.72);let hk=elig.length?elig[elig.length-1]:vs[0];
+ const pool=elig.slice(-3),fav=pool.filter(k=>E.hulls.includes(HULLS[k].base));
  if(fav.length&&Math.random()<.7)hk=pick(fav);else if(pool.length>1&&Math.random()<.4)hk=pick(pool);
  const lo=newLo(hk);if(HULLS[hk].role!=='art')lo.mounts.forEach(m=>{if(Math.random()<.35)m.t=wp();});
  let rem=B-loValue(lo);
@@ -1963,7 +1994,7 @@ const MT={
 const MPOOL={shipyard:['assault','bounty','blockade'],fortress:['assault','raid','blockade'],trade:['convoy','escort','bounty'],agri:['raid','escort','rescue'],ocean:['raid','rescue','escort'],ice:['rescue','recon','raid'],
  mine:['convoy','raid','bounty'],refinery:['convoy','escort','blockade'],outpost:['recon','rescue','bounty'],haven:['bounty','recon','convoy'],research:['recon','rescue','raid'],ruins:['recon','bounty','rescue'],
  shrine:['escort','rescue','blockade'],forge:['assault','convoy','blockade'],capital:['assault','blockade','bounty']};
-function missionTypes(sid,client){const S=SECT[sid],q=mulb(sid*131+save.g.n*17+EORD.indexOf(client)*7+3),L=save.fleet.some(f=>f.lo.hull==='lander'&&opOK(f));
+function missionTypes(sid,client){const S=SECT[sid],q=mulb(sid*131+save.g.n*17+EORD.indexOf(client)*7+3),L=save.fleet.some(f=>HULLS[f.lo.hull].role==='trans'&&opOK(f));
  const t=L?pick2(S.cap||S.type==='shipyard'||S.type==='fortress'||S.type==='forge'?['capbase','capbase','capplanet','strike']:['capplanet','capplanet','capbase','strike'],q):'strike';
  const pool=(MPOOL[S.type]||['raid','convoy','bounty']).slice(),out=[t];while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(q()*pool.length),1)[0]);return out;}
 function contractsFor(sid){const g=save.g,o=g.own[sid],cl=[...new Set(nbrs(sid).map(n=>g.own[n]).filter(e=>e!==o))],out=[];
@@ -1995,6 +2026,9 @@ function repAdd(e,d,ch){const g=save.g,b=g.rep[e]||0;g.rep[e]=clamp(Math.round(b
 function patronage(){let t=0;for(const e of EORD){const r=repOf(e);if(r>=25&&alive(e))t+=shareOf(e)*r*12;}return Math.round(t*(1+.1*perkCount('trade'))/10)*10;}
 function discount(){let b=0;for(const e of EORD)if(repOf(e)>=40)b=Math.max(b,shareOf(e)*40);return Math.min(30,Math.round(Math.min(25,b)+3*perkCount('shipyard')));}
 const price=p=>Math.round(p*(1-discount()/100)/10)*10;
+// a ship costs less the better you stand with the empire that builds it (up to 20%), plus 3% per friendly shipyard
+const hullDisc=k=>{const H=HULLS[k];return Math.min(.32,Math.max(0,Math.min(50,repOf(H.race||'terran'))/50*.2)+.03*perkCount('shipyard'));};
+const hullPrice=k=>Math.round(HULLS[k].price*(1-hullDisc(k))/10)*10;
 // the rest of the galaxy fights while you're busy
 function galDrift(lines,evs){const g=save.g;evs=evs||[];
  for(let k=0;k<2;k++){const pairs=[];for(let i=0;i<SECT.length;i++)for(const n of nbrs(i))if(g.own[i]!==g.own[n])pairs.push([i,n]);if(!pairs.length)return;
@@ -2060,7 +2094,7 @@ function buildShip(side,lo,x,y,a){
  s.hull=s.maxHull;s.sh=[s.maxSh,s.maxSh,s.maxSh,s.maxSh];s.flash=[0,0,0,0];
  const b=Math.floor(tot/3);s.pips={eng:b,wpn:b,shd:tot-2*b};
  for(const m of s.mods)s.hasMod[m.k]=m;
- s.fwd=H.arcs.beam<120&&!s.fixed;s.ps.side=s.orbit;s.style=side==='player'?'line':'raptor';
+ s.fwd=H.arcs.beam<120&&!s.fixed;s.ps.side=s.orbit;s.style=side==='player'?(H.race&&EMP[H.race]?EMP[H.race].style:'line'):'raptor';
  return s;
 }
 const isOn=(s,k)=>!!(s&&s.hasMod[k]&&(k==='drones'?!(s.hasMod.cloak&&s.hasMod.cloak.act>0):s.hasMod[k].act>0));
@@ -2368,13 +2402,19 @@ function updProjs(dt){
   if(!dead&&p.kind!=='rail'&&t.alive&&p.life>0&&!ghosted(t)){const d=dist(p,t);
    if(p.kind==='bomb'){if(d<p.fuse+t.rad*.5){detonate(p,1);dead=true;}}
    else{const sx=p.x-Math.cos(p.a)*40,sy=p.y-Math.sin(p.a)*40,f=facingOf(t,sx,sy),r=t.sh[f]>1?t.rad+12:t.rad;
-    if(d<r){hit(t,p.dmg,sx,sy,p.owner,p.kind);const gv=p.v==='grav',im=p.kind==='torp'?(gv?140:34):7;kick(t,Math.cos(p.a)*im,Math.sin(p.a)*im,rand(-1,1)*(p.kind==='torp'?(gv?1.6:.5):.1));if(gv){t.gravT=2.5;ring(p.x,p.y,70,.5,'90,160,255',3);}if(p.kind==='torp'&&(t===player||p.owner===player))freeze=Math.max(freeze,.035);if(p.kind==='miss')swarmHit(t,p);else{boom(p.x,p.y,p.v==='anti'?1.3:.8,SPR[TV[p.v].spr]);sfx('hit',vf(p));}dead=true;}}}
+    if(d<r){hit(t,p.dmg,sx,sy,p.owner,p.kind);const gv=p.v==='grav'&&p.kind==='torp',im=p.kind==='torp'?34:7;kick(t,Math.cos(p.a)*im,Math.sin(p.a)*im,rand(-1,1)*(p.kind==='torp'?.5:.1));if(gv)singularity(p,t);if(p.kind==='torp'&&(t===player||p.owner===player))freeze=Math.max(freeze,.035);if(p.kind==='miss')swarmHit(t,p);else{boom(p.x,p.y,p.v==='anti'?1.3:.8,SPR[TV[p.v].spr]);sfx('hit',vf(p));}dead=true;}}}
   if(!dead&&p.kind==='bomb'&&p.hp<=0){detonate(p,.45);dead=true;}
   if(!dead&&p.life<=0){if(p.kind==='bomb')detonate(p,1);else{sparks(p.x,p.y,6,SPR.white,90,.3,6);sfx('pop',vf(p)*.6);}dead=true;}
   if(dead)projs.splice(i,1);}
 }
+// singularity warhead: pulls every enemy ship nearby toward the impact and damages them, the struck ship included
+function singularity(p,t){const R=360;ring(p.x,p.y,R,.7,'176,122,255',3);ring(p.x,p.y,R*.55,.55,'176,122,255',2);
+ for(const o of ships){if(!o.alive||o.team===p.owner.team||ghosted(o)||o.fixed)continue;const d=dist(p,o);if(d>R)continue;const f=1-d/R,a=Math.atan2(p.y-o.y,p.x-o.x);
+  if(o!==t)hit(o,p.dmg*.55*f+2,p.x,p.y,p.owner,'torp');kick(o,Math.cos(a)*(170*f+40)*o.mass,Math.sin(a)*(170*f+40)*o.mass,rand(-1,1)*.6*f);}}
+// siege bombs: built to crack stations and capital ships; small fast ships take far less
+const bombVs=s=>s.fixed?2.5:s.role==='cap'?1.8:s.mass<1.2?.6:1;
 function detonate(p,mult){
- for(const s of ships){if(!s.alive||s.team===p.owner.team||ghosted(s))continue;const d=dist(p,s);if(d<p.R+s.rad){const f=1-.65*Math.min(1,d/p.R),a=angTo(p,s);hit(s,p.dmg*mult*f,p.x,p.y,p.owner,'bomb');kick(s,Math.cos(a)*190*f*mult,Math.sin(a)*190*f*mult,rand(-1,1)*1.2*f);}}
+ for(const s of ships){if(!s.alive||s.team===p.owner.team||ghosted(s))continue;const d=dist(p,s);if(d<p.R+s.rad){const f=1-.65*Math.min(1,d/p.R),a=angTo(p,s);hit(s,p.dmg*mult*f*bombVs(s),p.x,p.y,p.owner,'bomb');kick(s,Math.cos(a)*190*f*mult,Math.sin(a)*190*f*mult,rand(-1,1)*1.2*f);}}
  if(player&&dist(p,player)<600)freeze=Math.max(freeze,.08*mult);
  bigBoom(p.x,p.y,p.R*(mult<1?.6:1),SPR[p.owner.S.bomb],p.owner.team==='p'?'255,150,60':'255,90,60');sfx('boom',vf(p));
 }
@@ -2619,7 +2659,7 @@ function start(c,idx){
  nebulae=mission.nb.map(q=>({x:q.x,y:q.y,r:q.r,img:makeNebImg(q.r,q.h)}));
  planets=mission.pl.map(q=>{const pt=PTYPES[q.t];return{x:q.x,y:q.y,r:q.r,g:140+q.r*.6,pt,img:makePlanetImg(pt,q.r),rot:rand(0,TAU),obj:!!q.obj};});
  ships=[];fleet=[];
- const M=c.type,MD=MT[M],o=OBJAT[M],FORM=[[0,0],[-150,-180],[-150,180]],py=MD.def?rand(-200,200):rand(-300,300);
+ const M=c.type,MD=MT[M],o=OBJAT[M],FORM=[[0,0],[-150,-180],[-150,180],[-300,0]],py=MD.def?rand(-200,200):rand(-300,300);
  // your squadron
  idx.forEach((fi,k)=>{const f=save.fleet[fi],[fx,fy]=FORM[k],s=M==='escort'?buildShip('player',f.lo,o.x-260+fx*.6,-2150+fy*.6,Math.PI/2):buildShip('player',f.lo,(MD.def?-1350:-1550)+fx,py+fy,0);
   s.nm=f.n;s.fi=fi;s.hull=Math.max(1,Math.round(s.maxHull*(1-f.dmg)));s.lastPat=defPat(s);s.ps={k:s.lastPat,ph:'',tm:0,side:k===2?-1:1};
@@ -3006,7 +3046,7 @@ $('#engBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropaga
 $('#muteBtn').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();muted=!muted;OPT.sound=!muted;applyOpt();$('#muteBtn').style.opacity=muted?.4:1;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='exec')pause();});
 function pause(){prevState=state;state='pause';show(`<h2>PAUSED</h2><div class="tag">${mission.name.toUpperCase()}</div><p style="font-size:13.5px;opacity:.85">${MT[mission.type].d}</p><button class="btn" data-act="resume">RESUME</button><button class="btn alt" data-act="retreatq">RETREAT</button><button class="btn alt" data-act="sndtog" id="sndP">SOUND ${muted?'OFF':'ON'}</button>
- <ul><li>You command up to three ships. Tap a ship (or its button in the fleet bar) to select it, then give it a course and ONE action. When every ship has orders, ENGAGE. Everyone, friend and enemy, carries out their orders together. The enemy chooses in secret.</li>
+ <ul><li>You command up to four ships (within 10 command points). Tap a ship (or its button in the fleet bar) to select it, then give it a course and ONE action. When every ship has orders, ENGAGE. Everyone, friend and enemy, carries out their orders together. The enemy chooses in secret.</li>
  <li>AUTO hands a ship to its own captain. Tap AUTO again, or give it any order, to take it back.</li>
  <li>Tap an enemy, or use ◀ ▶ on the target card, to choose the selected ship's target. FOCUS (the default) keeps its guns on that target only. Switch to FREE and guns that can't bear on the target fire at anything else in reach.</li>
  <li>Tap the map to set a course. + WAYPOINT adds up to five stops. Drag a waypoint to move it, tap one to remove it, and tap the last one to choose between sailing through it and braking to a stop there, facing the target.</li>
@@ -3099,7 +3139,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.12.4';
+var SCR_boot=1;const VERSION='0.13.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3124,7 +3164,7 @@ function title(){state='title';player=null;enemy=null;ships=[];msgEl.innerHTML='
  <div style="margin-top:10px">${newer?'':'<button class="btn alt sm" data-act="checkupd">CHECK FOR UPDATE</button>'}<button class="btn alt sm" data-act="about">ABOUT</button><button class="btn alt sm" data-act="privacy">PRIVACY POLICY</button></div>
  <div style="font-size:11px;opacity:.4;margin-top:12px;letter-spacing:.14em">v${VERSION}</div></div>`);}
 function newGame(){show(`<h2>NEW CAMPAIGN</h2><div class="tag">CHOOSE YOUR HOME PORT</div>
- <p style="font-size:13px;opacity:.8;line-height:1.5">You're an independent captain with one Kestrel and a little money. Build it into a squadron of up to three ships per mission. Your home port starts out friendly; every other empire is neutral. You can work for anyone.${hasGame()?' <b style="color:#ff9a6b">Starting a new campaign replaces your current one. Save it to a slot first if you want to keep it.</b>':''}</p>
+ <p style="font-size:13px;opacity:.8;line-height:1.5">You're an independent captain with one Kestrel and a little money. Build it into a squadron of up to four ships per mission. Your home port starts out friendly; every other empire is neutral. You can work for anyone.${hasGame()?' <b style="color:#ff9a6b">Starting a new campaign replaces your current one. Save it to a slot first if you want to keep it.</b>':''}</p>
  ${EORD.map(e=>`<button class="mis" data-act="startgame" data-arg="${e}" style="border-color:rgba(${EMP[e].rgb},.45);background:rgba(${EMP[e].rgb},.05)"><b style="color:${EMP[e].col};letter-spacing:.12em">${EMP[e].name.toUpperCase()}</b>${e==='terran'?' <span style="font-size:12px;opacity:.7">· home of Sol</span>':''}<p style="margin:3px 0 0;font-size:13px;opacity:.75">${EMP[e].bio}</p></button>`).join('')}
  <button class="btn alt" data-act="title">BACK</button>`);}
 function savesScreen(){const g=hasGame();let h=`<h2>SAVE AND LOAD</h2><div class="tag">YOUR GAME ALSO SAVES ITSELF AFTER EVERY MISSION</div>`;
@@ -3158,7 +3198,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Every empire now builds its own version of each class (escort, skirmisher, transport, gunship, line ship, artillery, capital ship), with its own stats, stock weapons and fitted modules. The shipyard's Buy tab picks a class, then shows all six</li><li>Ships unlock by your standing with the empire that builds them (escorts at 0 up to capital ships at +45) and get cheaper the better you stand, up to 20% off</li><li>Command points: up to 4 ships per mission within 10 points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6)</li><li>Torpedoes are now cheap starter weapons. Fusion warheads hit lighter, Antimatter is the heavy hitter, and the new Singularity warhead pulls nearby enemy ships toward the blast and damages them all (it replaces Gravitational)</li><li>Bombs are now Siege Bombs: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small ships</li><li>Each weapon's role is explained in the shipyard</li></ul>
+ <p><b>0.12.4</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
  <p><b>0.12.3</b></p><ul style="margin-top:0"><li>Salvage pay cut: 4% of each destroyed warship's value, capped at 15% of the contract's pay (half that if you lose the field)</li></ul>
  <p><b>0.12.2</b></p><ul style="margin-top:0"><li>Drone Swarm is now a passive module: its drones fly automatically all battle and there is no DRONES order</li></ul>
  <p><b>0.12.1</b></p><ul style="margin-top:0"><li>Music OFF now silences all music (the synthesized score no longer fades back in). Sound effects stay on</li></ul>
@@ -3316,10 +3357,10 @@ $('#gal').addEventListener('click',e=>{const b=e.target.closest('[data-gact]');i
 // the briefing: what you're up against, and which ships you send
 let brief={c:null,pick:[]};
 function openBrief(c){if(brief.c!==c){brief.c=c;const ok=save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)*(1-save.fleet[b].dmg*.6)-loValue(save.fleet[a].lo)*(1-save.fleet[a].dmg*.6));
-  brief.pick=ok.slice(0,MAXDEPLOY);const L=ok.find(i=>save.fleet[i].lo.hull==='lander');if(MT[c.type].lander&&L!=null&&!brief.pick.includes(L)){if(brief.pick.length>=MAXDEPLOY)brief.pick.pop();brief.pick.push(L);}}
+  const L=ok.find(i=>HULLS[save.fleet[i].lo.hull].role==='trans');brief.pick=bestPick(ok,MT[c.type].lander?L:null);}
  briefScreen();}
 function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client],F=EMP[c.foe];brief.pick=brief.pick.filter(i=>save.fleet[i]&&opOK(save.fleet[i]));
- const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>save.fleet[i].lo.hull==='lander');
+ const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans');
  let h=`<div class="hdr"><h2>${M.name.toUpperCase()}</h2>${cr(save.credits)}</div><div class="tag">${S.name.toUpperCase()} · FOR THE <span style="color:${E.col}">${E.short.toUpperCase()}</span> · AGAINST THE <span style="color:${F.col}">${F.short.toUpperCase()}</span></div>
  <p style="font-size:13.5px;line-height:1.5;opacity:.88">${M.d}</p>
  <div class="row"><div class="t"><b style="color:${F.col}">OPPOSITION</b><span class="stars">${'★'.repeat(c.st)}${'☆'.repeat(4-c.st)}</span></div>
@@ -3364,10 +3405,10 @@ function yard(){
   <div class="kv"><span>Hull <b>${f.wreck?0:Math.round(100-f.dmg*100)}%</b></span><span>Value <b>${loValue(lo).toLocaleString()}</b></span><span>Sensors <b>${Math.round((H.sens||1)*100)}%</b></span></div>
   ${f.wreck?`<button class="btn gold sm" data-act="salvage" data-arg="${save.sel}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE AND REBUILD · ${salvageCost(f).toLocaleString()} cr</button>`:f.dmg>.005?`<button class="btn gold sm" data-act="repair" data-arg="${save.sel}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:'<p style="color:var(--cy)">Fully repaired</p>'}
   <button class="btn alt sm" data-act="sellship" ${save.fleet.length<2?'disabled':''}>${f.wreck?'SCRAP':'SELL'} · +${sellVal(f).toLocaleString()} cr</button></div>
-  <p style="font-size:13px;opacity:.7">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on each mission. Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
+  <p style="font-size:13px;opacity:.7">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
  if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET;
   h+=`<p style="font-size:13px;opacity:.8">Every hull fills a different role. Empires that like you sell their designs. New ships come with stock weapons. Hangar ${save.fleet.length}/${MAXFLEET}.${discount()?` <span style="color:#ffe066">Patron discount ${discount()}%.</span>`:''}</p>`;
-  for(const k of HORDER){const X=HULLS[k],lk=!unlocked('hull',k),p=price(X.price),rc=ROLECOL[X.role];
+  for(const k of HORDER){const X=HULLS[k],lk=!unlocked('hull',k),p=hullPrice(k),rc=ROLECOL[X.role];
    h+=`<div class="shipcard" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.name.toUpperCase()}</b><span class="sc-role">${ROLE[X.role].toUpperCase()}</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
    <div class="sc-body"><img src="${shipPic('line',k,'95,227,255')}" class="sc-img" style="opacity:${lk?.55:1}">${statBars(X)}</div>
    <p class="sc-desc">${X.desc}</p>
@@ -3394,6 +3435,7 @@ function yard(){
  const st=$('#scrBox').scrollTop,same=$('#scrBox').dataset.k==='yard';show(h);$('#scrBox').dataset.k='yard';if(same)$('#scrBox').scrollTop=st;
 }
 // moving fitted weapons and modules between your own ships (keeps tech you can no longer buy). A refit fee per item moved.
+let buyRole='esc';
 const moveFee=v=>Math.max(100,Math.round(v*.1/10)*10);
 function wName(m){return m&&m.t?(m.t==='torp'?tvOf(m).name+' ':'')+WD[m.t].name+' Mk '+MK[m.tier]:'Empty mount';}
 function moveScreen(kind,key){const f=curShip(),lo=f.lo,src=kind==='w'?lo.mounts[+key]:key;if(kind==='w'&&(!src||!src.t))return yard();
@@ -3443,31 +3485,31 @@ function act(a,arg){
   case'selship':save.sel=+arg;if(yardTab==='buy')yardTab='ship';yard();break;
   case'rrep':case'rsalv':{const f=save.fleet[+arg];if(!f)return;const c=a==='rrep'?repairCost(f):salvageCost(f);if(c>save.credits)return;save.credits-=c;if(a==='rrep')f.dmg=0;else{f.wreck=0;f.dmg=0;}persist();resRefresh();msg(f.n.toUpperCase()+(a==='rrep'?' REPAIRED':' REBUILT'),'#7dffb0');break;}
   case'rrepall':{const L=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).sort((x,y)=>repairCost(x)-repairCost(y));let n=0;for(const f of L){const c=repairCost(f);if(c>save.credits)continue;save.credits-=c;f.dmg=0;n++;}persist();resRefresh();msg(n?n+' SHIP'+(n>1?'S':'')+' REPAIRED':'NOT ENOUGH CREDITS',n?'#7dffb0':'#ff9a6b');break;}
-  case'buyq':{const X=HULLS[arg],p=price(X.price);if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET||p>save.credits)return;
+  case'buyq':{const X=HULLS[arg],p=hullPrice(arg);if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET||p>save.credits)return;
    show(`<h2>BUY A ${X.name.toUpperCase()}?</h2><img src="${shipPic('line',arg,'95,227,255')}" style="width:200px;display:block;margin:6px auto">
    <div class="stats"><div><span>Price</span><span class="cr">${p.toLocaleString()} cr</span></div><div><span>Your credits</span><span>${save.credits.toLocaleString()} cr</span></div><div><span>Left after</span><span class="cr">${(save.credits-p).toLocaleString()} cr</span></div><div><span>Hangar</span><span>${save.fleet.length+1}/${MAXFLEET}</span></div></div>
    <button class="btn gold" data-act="buyship" data-arg="${arg}">BUY IT</button><button class="btn alt" data-act="tab" data-arg="buy">CANCEL</button>`);break;}
-  case'tradepick':{const X=HULLS[arg],p=price(X.price);if(!unlocked('hull',arg))return;
+  case'tradepick':{const X=HULLS[arg],p=hullPrice(arg);if(!unlocked('hull',arg))return;
    show(`<h2>TRADE IN FOR A ${X.name.toUpperCase()}</h2><div class="tag">PRICE ${p.toLocaleString()} CR · YOU HAVE ${save.credits.toLocaleString()} CR</div><p style="font-size:13px;opacity:.8">Choose the ship you want to hand over. It goes with everything fitted to it, and its value comes off the price.</p>
    ${save.fleet.map((f,i)=>{const v=sellVal(f),net=p-v,ok=net<=save.credits;return`<div class="row"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.65">${HULLS[f.lo.hull].name.toUpperCase()}${f.wreck?' · WRECK':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span></div>
     <div style="display:flex;gap:10px;align-items:center"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:110px;opacity:${f.wreck?.35:1}"><p style="margin:0">Trade-in value <b class="cr">${v.toLocaleString()} cr</b><br>${net>=0?`You pay <b class="cr">${net.toLocaleString()} cr</b>`:`You get back <b class="cr">${(-net).toLocaleString()} cr</b>`}</p></div>
     <button class="btn sm ${ok?'gold':''}" data-act="tradeq" data-arg="${arg}:${i}" ${ok?'':'disabled'}>${ok?'TRADE THIS SHIP':'NOT ENOUGH CREDITS'}</button></div>`;}).join('')}
    <button class="btn alt" data-act="tab" data-arg="buy">CANCEL</button>`);break;}
-  case'tradeq':{const[hk,si]=arg.split(':'),f=save.fleet[+si],X=HULLS[hk],p=price(X.price),v=sellVal(f),net=p-v;if(!f||net>save.credits)return;
+  case'tradeq':{const[hk,si]=arg.split(':'),f=save.fleet[+si],X=HULLS[hk],p=hullPrice(hk),v=sellVal(f),net=p-v;if(!f||net>save.credits)return;
    show(`<h2>CONFIRM TRADE-IN</h2><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:120px;opacity:.7"><b style="font-size:22px;color:#ffe066">→</b><img src="${shipPic('line',hk,'95,227,255')}" style="width:120px"></div>
    <div class="stats"><div><span>You hand over</span><span>${f.n} (${HULLS[f.lo.hull].name})</span></div><div><span>Trade-in value</span><span class="cr">${v.toLocaleString()} cr</span></div><div><span>${X.name} price</span><span class="cr">${p.toLocaleString()} cr</span></div>
    <div><span>${net>=0?'You pay':'You get back'}</span><span class="cr">${Math.abs(net).toLocaleString()} cr</span></div><div><span>Credits after</span><span class="cr">${(save.credits-net).toLocaleString()} cr</span></div></div>
    <p style="font-size:13px;opacity:.8">The new ${X.name} keeps the name ${f.n} and comes with stock weapons. Upgrades, weapons and modules on the old ship go with it.</p>
    <button class="btn gold" data-act="tradeship" data-arg="${arg}">TRADE IT IN</button><button class="btn alt" data-act="tradepick" data-arg="${hk}">BACK</button>`);break;}
-  case'tradeship':{const[hk,si]=arg.split(':'),i=+si,f=save.fleet[i],p=price(HULLS[hk].price),net=p-(f?sellVal(f):0);if(!f||!unlocked('hull',hk)||net>save.credits)return;
+  case'tradeship':{const[hk,si]=arg.split(':'),i=+si,f=save.fleet[i],p=hullPrice(hk),net=p-(f?sellVal(f):0);if(!f||!unlocked('hull',hk)||net>save.credits)return;
    save.credits-=net;save.fleet[i]={n:f.n,lo:newLo(hk),dmg:0,wreck:0};save.sel=i;persist();msg(f.n.toUpperCase()+' IS NOW A '+HULLS[hk].name.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
-  case'buyship':{if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET)return;const p=price(HULLS[arg].price);if(p>save.credits)return;save.credits-=p;save.fleet.push(newShipRec(arg));save.sel=save.fleet.length-1;persist();msg('NEW SHIP: '+curShip().n.toUpperCase()+' · '+HULLS[arg].name.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
+  case'buyship':{if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET)return;const p=hullPrice(arg);if(p>save.credits)return;save.credits-=p;save.fleet.push(newShipRec(arg));save.sel=save.fleet.length-1;persist();msg('NEW SHIP: '+curShip().n.toUpperCase()+' · '+HULLS[arg].name.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
   case'sellship':{if(save.fleet.length<2)return;show(`<h2>${cf.wreck?'SCRAP':'SELL'} ${cf.n.toUpperCase()}?</h2><p style="font-size:14px;opacity:.8">You get ${sellVal(cf).toLocaleString()} cr for the ${HULLS[lo.hull].name} and everything fitted to it.</p><button class="btn" data-act="sellship2">${cf.wreck?'SCRAP':'SELL'}</button><button class="btn alt" data-act="yard">CANCEL</button>`);break;}
   case'sellship2':{if(save.fleet.length<2)return;save.credits+=sellVal(cf);save.fleet.splice(save.sel,1);save.sel=0;persist();yardTab='ship';yard();break;}
   case'repair':case'brepair':{const f=save.fleet[+arg],c=f?repairCost(f):0;if(!f||f.wreck||c>save.credits)return;save.credits-=c;f.dmg=0;persist();a==='repair'?yard():briefScreen();break;}
   case'salvage':case'bsalvage':{const f=save.fleet[+arg],c=f?salvageCost(f):0;if(!f||!f.wreck||c>save.credits)return;save.credits-=c;f.wreck=0;f.dmg=0;persist();msg(f.n.toUpperCase()+' REBUILT','#7dffb0');a==='salvage'?yard():briefScreen();break;}
-  case'bpick':{const i=+arg,k=brief.pick.indexOf(i);if(k>=0)brief.pick.splice(k,1);else{if(brief.pick.length>=MAXDEPLOY){msg('UP TO '+MAXDEPLOY+' SHIPS PER MISSION','#ff9a6b');return;}brief.pick.push(i);}briefScreen();break;}
-  case'launch':{const c=brief.c;if(!c||!brief.pick.length)return;if(MT[c.type].lander&&!brief.pick.some(i=>save.fleet[i].lo.hull==='lander'))return;initAudio();start(c,brief.pick.slice());break;}
+  case'bpick':{const i=+arg,k=brief.pick.indexOf(i);if(k>=0)brief.pick.splice(k,1);else{if(brief.pick.length>=MAXDEPLOY){msg('UP TO '+MAXDEPLOY+' SHIPS PER MISSION','#ff9a6b');return;}if(cpSum(brief.pick)+cpOf(save.fleet[i])>CPMAX){msg('NOT ENOUGH COMMAND POINTS · '+cpSum(brief.pick)+'/'+CPMAX+' USED','#ff9a6b');return;}brief.pick.push(i);}briefScreen();break;}
+  case'launch':{const c=brief.c;if(!c||!brief.pick.length)return;if(MT[c.type].lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans'))return;initAudio();start(c,brief.pick.slice());break;}
   case'tab':yardTab=arg;yard();$('#scrBox').scrollTop=0;break;
   case'upg':{const c=UPC[lo.upg[arg]];if(c>save.credits)return;save.credits-=c;lo.upg[arg]++;persist();yard();break;}
   case'tier':{const m=lo.mounts[+arg],c=TIERC[m.tier-1];if(c>save.credits)return;save.credits-=c;m.tier++;persist();yard();break;}
@@ -3475,6 +3517,7 @@ function act(a,arg){
   case'setv':{const[i,v]=arg.split(':');if(!unlocked('tv',v))return;const m=lo.mounts[+i],c=TV[v].price-Math.round(tvOf(m).price*.5);if(c>save.credits)return;save.credits-=c;m.v=v;persist();yard();break;}
   case'mount':{const c=MC[lo.extra];if(c>save.credits)return;save.credits-=c;lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});persist();yard();break;}
   case'buymod':{const M=MODS[arg];if(!unlocked('mod',arg))return;if(M.price>save.credits||lo.mods.length>=HULLS[lo.hull].mods)return;save.credits-=M.price;lo.mods.push(arg);persist();yard();break;}
+  case'buyrole':buyRole=arg;yard();break;
   case'movew':moveScreen('w',arg);break;
   case'movem':moveScreen('m',arg);break;
   case'mvw':{const c=moveScreen.cur;if(!c||c.kind!=='w')return;const[j,i]=arg.split(':').map(Number),g=save.fleet[j],m=lo.mounts[+c.key];if(!g||g.wreck||!m||!m.t)return;const fee=moveFee(Math.max(mountVal(m),WD[m.t].price));if(fee>save.credits)return;
@@ -3921,7 +3964,7 @@ function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;const col=s.S.col;
   c.restore();});}
 
 // a still picture of a hull for the shipyard, fleet bar and title: baked directly at 8 px per hull unit
-function shipPic(style,hk,rgb,mounts){const key=style+hk+rgb+(mounts?JSON.stringify(mounts):'');if(PICC[key])return PICC[key];
+function shipPic(style,hk,rgb,mounts){if(style==='line'&&HULLS[hk]&&HULLS[hk].race&&EMP[HULLS[hk].race])style=EMP[HULLS[hk].race].style;const key=style+hk+rgb+(mounts?JSON.stringify(mounts):'');if(PICC[key])return PICC[key];
  const K=8,S=64,c=ART_bake(ART_hullOpts(style,hk,rgb,K,S,40)).c,x=c.getContext('2d');x.setTransform(K,0,0,K,S*K/2,20*K);
  const H=HULLS[hk];drawHardpoints({hk,H,S:{col:`rgb(${rgb})`},mounts:(mounts||H.stock.map(t=>({t,v:'fusion'}))).map(m=>({t:m.t,v:m.v,cd:1}))},x,0);
  return PICC[key]=c.toDataURL();}
@@ -5323,7 +5366,7 @@ addEventListener('resize',()=>{if(SCR_lastKind==='title')SCR_fitWord();});
 /* ---------- NEW CAMPAIGN ---------- */
 function newGame(){SCR_next='newgame';
  show(`${SCR_hd('NEW CAMPAIGN',{back:'title',tag:'CHOOSE YOUR HOME PORT'})}<div class="scr-body">
- <p class="scr-lede">You're an independent captain with one Kestrel and a little money. Build it into a squadron of up to three ships per mission. Your home port starts out friendly; every other empire is neutral. You can work for anyone.</p>
+ <p class="scr-lede">You're an independent captain with one Kestrel and a little money. Build it into a squadron of up to four ships per mission. Your home port starts out friendly; every other empire is neutral. You can work for anyone.</p>
  ${hasGame()?'<p class="scr-warn"><b>Starting a new campaign replaces your current one. Save it to a slot first if you want to keep it.</b></p>':''}
  <div class="scr-facs">${EORD.map((e,i)=>{const E=EMP[e];return`<button class="scr-fac" data-act="startgame" data-arg="${e}" style="--ec:${E.col};--er:${E.rgb};--i:${i}">
   <span class="scr-fac-sig">${SCR_sigil(e,40)}</span>
@@ -5397,14 +5440,15 @@ function yard(){
   <div class="scr-fit-c"><em>MODULES · ${lo.mods.length}/${H.mods}</em>${lo.mods.length?lo.mods.map(k=>`<div class="scr-fit-r"><span class="scr-dot" style="background:var(--ok)"></span><span>${MODS[k].active?'Active':'Passive'}</span><b>${MODS[k].name.toUpperCase()}</b></div>`).join(''):'<div class="scr-fit-r scr-dim"><span class="scr-dot"></span><span>None fitted</span></div>'}</div>
   <div class="scr-fit-c"><em>SYSTEMS</em>${Object.keys(UPG).map(k=>`<div class="scr-fit-r"><span class="scr-dot" style="background:${lo.upg[k]?'var(--cy)':''}"></span><span>${UPG[k].name}</span><b class="scr-pips">${'<i class="on"></i>'.repeat(lo.upg[k])}${'<i></i>'.repeat(4-lo.upg[k])}</b></div>`).join('')}</div></div>
   <p class="scr-sum">${loSummary(lo)}</p>
-  <p class="scr-note">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on each mission. Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
- if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET;
-  h+=`<p class="scr-lede">Every hull fills a different role. Empires that like you sell their designs. New ships come with stock weapons. Hangar ${save.fleet.length}/${MAXFLEET}.${discount()?` <span style="color:#ffe066">Patron discount ${discount()}%.</span>`:''}</p><div class="scr-specs">`;
-  for(const k of HORDER){const X=HULLS[k],lk=!unlocked('hull',k),p=price(X.price),rc=ROLECOL[X.role];
-   h+=`<div class="shipcard scr-spec ${lk?'scr-locked':''}" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.name.toUpperCase()}</b><span class="sc-role">${ROLE[X.role].toUpperCase()}</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
-   <div class="sc-body"><div class="scr-spec-pic"><img alt="" src="${shipPic('line',k,'95,227,255')}" class="sc-img">${lk?'<span class="scr-lockmark">LOCKED</span>':''}</div>${statBars(X)}</div>
+  <p class="scr-note">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
+ if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET,R=buyRole,bk=HORDER.find(k=>HULLS[k].role===R)||'kestrel';
+  h+=`<p class="scr-lede">Every empire builds its own version of each class, shaped by how it fights. An empire sells you its ships once it likes you enough, and the better you stand with it the cheaper they are (up to 20% off, plus 3% per friendly shipyard). Hangar ${save.fleet.length}/${MAXFLEET}.</p>
+  <div class="scr-chips scr-roles">${HORDER.map(k=>{const r=HULLS[k].role;return`<button class="scr-chip ${r===R?'on':''}" style="--cc:${ROLECOL[r]}" data-act="buyrole" data-arg="${r}"><b>${ROLE[r].toUpperCase()}</b><small>${CP[r]} CP · rep ${HTIER[r]}</small></button>`;}).join('')}</div><div class="scr-specs">`;
+  for(const e of EORD){const k=vkey(bk,e),X=HULLS[k],lk=!unlocked('hull',k),p=hullPrice(k),rc=EMP[e].col;
+   h+=`<div class="shipcard scr-spec ${lk?'scr-locked':''}" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.name.toUpperCase()}</b><span class="sc-role" style="color:${rc}">${EMP[e].short.toUpperCase()} ${ROLE[X.role].toUpperCase()} · ${CP[X.role]} CP</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
+   <div class="sc-body"><div class="scr-spec-pic"><img alt="" src="${shipPic(EMP[e].style,k,'95,227,255')}" class="sc-img">${lk?'<span class="scr-lockmark">LOCKED</span>':''}</div>${statBars(X)}</div>
    <p class="sc-desc">${X.desc}</p>
-   <div class="sc-kit"><span>Weapons <b>${X.stock.map(t=>WD[t].name).join(', ')}</b></span><span>Mounts <b>${X.mounts}+2</b></span><span>Modules <b>${X.mods}</b></span><span>Beams <b>${arcTxt(X.arcs.beam)}</b></span></div>
+   <div class="sc-kit"><span>Weapons <b>${X.stock.map(t=>t==='torp'&&X.wh?TV[X.wh].name+' '+WD[t].name:WD[t].name).join(', ')}</b></span><span>Mounts <b>${X.mounts}+2</b></span><span>Modules <b>${X.mods}${X.free?' ('+MODS[X.free].name+' fitted)':''}</b></span><span>Sensors <b>${Math.round((X.sens||1)*100)}%</b></span></div>
    ${lk?`<p class="sc-lock">${lockTxt('hull',k)}</p>`:`<div class="sc-btns"><button class="btn sm ${p<=save.credits&&!full?'gold':''}" data-act="buyq" data-arg="${k}" ${p>save.credits||full?'disabled':''}>${full?'HANGAR FULL':'BUY'}</button><button class="btn alt sm" data-act="tradepick" data-arg="${k}">TRADE IN A SHIP</button></div>`}</div>`;}
   h+='</div>';}
  if(yardTab==='systems'&&!wrecked){h+='<div class="scr-syss">';for(const k in UPG){const l=lo.upg[k],c=UPC[l];
@@ -5414,10 +5458,10 @@ function yard(){
  if(yardTab==='weapons'&&!wrecked){
   h+=`<p class="scr-lede">${H.name} firing arcs: beams ${arcTxt(H.arcs.beam).toLowerCase()}, torpedoes forward ${H.arcs.torp*2}°, railguns forward ${H.arcs.rail*2}°, swarms any direction. Swapping a weapon refunds half its value.</p>`;
   lo.mounts.forEach((m,i)=>{const wc=SCR_mountCol(m);
-   h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b></div>${m.t?`<span class="scr-mk">${[1,2,3].map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
+   h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small>`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3].map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
    ${m.t?`<div class="scr-acts">${m.tier<3?`<button class="btn sm" data-act="tier" data-arg="${i}" ${TIERC[m.tier-1]>save.credits?'disabled':''}>UPGRADE TO MK ${MK[m.tier+1]} · ${TIERC[m.tier-1]} cr</button>`:''}${save.fleet.length>1?`<button class="btn alt sm" data-act="movew" data-arg="${i}">MOVE TO ANOTHER SHIP</button>`:''}</div>`:''}
    ${m.t==='torp'?`<p class="scr-wh" style="color:${tvOf(m).col}">${tvOf(m).name} warheads: ${tvOf(m).d}</p><div class="scr-sub">CHANGE WARHEAD</div><div class="scr-chips">${Object.keys(TV).filter(v=>v!==(m.v||'fusion')).map(v=>{const c=TV[v].price-Math.round(tvOf(m).price*.5);if(!unlocked('tv',v))return`<span class="scr-chip scr-lk" style="--cc:${TV[v].col}"><b>${TV[v].name.toUpperCase()}</b><small>${lockTxt('tv',v)}</small></span>`;return`<button class="scr-chip" style="--cc:${TV[v].col}" data-act="setv" data-arg="${i}:${v}" ${c>save.credits?'disabled':''}><b>${TV[v].name.toUpperCase()}</b><small class="num">${c>0?c+' cr':c<0?'+'+(-c)+' cr':'FREE'}</small></button>`;}).join('')}</div>`:''}
-   <div class="scr-sub">${m.t?'SWAP WEAPON':'FIT A WEAPON'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<span class="scr-chip scr-lk" style="--cc:${WCOL[t]}"><b>${WD[t].name.toUpperCase()}</b><small>${lockTxt('wpn',t)}</small></span>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="setw" data-arg="${i}:${t}" ${WD[t].price>save.credits+Math.round(mountVal(m)*.5)?'disabled':''}><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
+   <div class="scr-sub">${m.t?'SWAP WEAPON':'FIT A WEAPON'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<span class="scr-chip scr-lk" style="--cc:${WCOL[t]}"><b>${WD[t].name.toUpperCase()}</b><small>${lockTxt('wpn',t)}</small></span>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="setw" data-arg="${i}:${t}" ${WD[t].price>save.credits+Math.round(mountVal(m)*.5)?'disabled':''}><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WTAG[t]} · ${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
   if(lo.extra<2)h+=`<div class="scr-mount scr-addm"><div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/2 added</em><b>ADD HARDPOINT</b></div></div><p>Fit an extra weapon mount to this hull.</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>ADD MOUNT · ${MC[lo.extra]} cr</button></div></div>`;
  }
  if(yardTab==='modules'&&!wrecked){
@@ -5436,7 +5480,7 @@ addEventListener('resize',()=>{if($('#scr').classList.contains('on')&&SCR_lastKi
 
 /* ---------- BRIEFING ---------- */
 function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client],F=EMP[c.foe];brief.pick=brief.pick.filter(i=>save.fleet[i]&&opOK(save.fleet[i]));
- const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>save.fleet[i].lo.hull==='lander');
+ const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans');
  const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val,T=STYPE[S.type];
  const epic=f=>{let u='';try{u=shipPic(F.style,f.lo.hull,F.rgb,f.lo.mounts.filter(m=>m.t));}catch(e){try{u=shipPic('line',f.lo.hull,F.rgb,f.lo.mounts.filter(m=>m.t));}catch(e2){}}return u?`<img alt="" src="${u}">`:'';};
  const side=(e,l)=>`<div class="scr-side" style="--ec:${EMP[e].col};--er:${EMP[e].rgb}">${SCR_sigil(e,30)}<div><em>${l}</em><b>${EMP[e].short.toUpperCase()}</b></div></div>`;
@@ -5452,11 +5496,11 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  <div class="scr-terms"><div><em>PAY</em><b>${cr(c.reward)}</b>${c.type==='convoy'?'<small>if all three freighters die, a third of it per kill</small>':''}</div>
  <div><em>AGAINST THIS SQUADRON</em><b><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span></b></div>
  <div><em>REPUTATION</em><b class="scr-rep"><span style="color:${E.col}">${E.short} +${rg}</span><span style="color:${F.col}">${F.short} −${rl}</span></b>${c.coal?'<small>COALITION BOUNTY</small>':''}${c.marked?'<small style="color:#ff9a6b">THEY ARE HUNTING YOU</small>':''}</div></div>
- </section><section class="scr-squad"><div class="scr-lbl">CHOOSE UP TO ${MAXDEPLOY} SHIPS · DAMAGE CARRIES OVER <b class="num">${brief.pick.length}/${MAXDEPLOY}</b></div>`;
+ </section><section class="scr-squad"><div class="scr-lbl">YOUR SQUADRON · COMMAND POINTS <b class="num">${cpSum(brief.pick)}/${CPMAX}</b></div><p class="scr-note" style="margin:0 0 8px">Up to ${MAXDEPLOY} ships within ${CPMAX} command points: escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6. Damage carries over.</p>`;
  save.fleet.forEach((f,i)=>{const on=brief.pick.includes(i),X=HULLS[f.lo.hull];
-  h+=`<div class="scr-pick ${on?'on':''} ${f.wreck?'scr-wreck':''}"><div class="scr-pick-h"><b>${f.n.toUpperCase()}</b><span>${X.name.toUpperCase()} · ${ROLE[X.role].toUpperCase()}</span></div>
+  h+=`<div class="scr-pick ${on?'on':''} ${f.wreck?'scr-wreck':''}"><div class="scr-pick-h"><b>${f.n.toUpperCase()}</b><span>${X.name.toUpperCase()} · ${ROLE[X.role].toUpperCase()} · <b style="color:#ffe066">${cpOf(f)} CP</b></span></div>
   <div class="scr-pick-b">${SCR_pic(f)}<p>${f.wreck?'<b style="color:#ff6b5a">Wrecked</b>':`Hull <b class="num" style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`} · ${loSummary(f.lo)}</p></div>
-  <div class="scr-acts">${f.wreck?`<button class="btn alt sm" data-act="bsalvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE · ${salvageCost(f).toLocaleString()} cr</button>`:`<button class="btn sm ${on?'':'alt'} scr-dep" data-act="bpick" data-arg="${i}">${on?'✓ DEPLOYED':'DEPLOY'}</button>`}
+  <div class="scr-acts">${f.wreck?`<button class="btn alt sm" data-act="bsalvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE · ${salvageCost(f).toLocaleString()} cr</button>`:`<button class="btn sm ${on?'':'alt'} scr-dep" data-act="bpick" data-arg="${i}" ${!on&&(brief.pick.length>=MAXDEPLOY||cpSum(brief.pick)+cpOf(f)>CPMAX)?'disabled':''}>${on?'✓ DEPLOYED':!on&&cpSum(brief.pick)+cpOf(f)>CPMAX?'NEEDS '+cpOf(f)+' CP':'DEPLOY'}</button>`}
   ${!f.wreck&&f.dmg>.005?`<button class="btn alt sm" data-act="brepair" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:''}</div></div>`;});
  h+=`</section></div><div class="scr-foot scr-launch">${needL?'<p class="scr-warn">This mission needs a Lander in the squadron. Landers are sold in the shipyard.</p>':''}
  <button class="btn alt" data-act="hub">BACK</button><button class="btn gold scr-go" data-act="launch" ${!brief.pick.length||needL?'disabled':''}>LAUNCH</button></div></div>`;

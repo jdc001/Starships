@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.12.4
+Version 0.13.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -10,7 +10,7 @@ On iPhone, open the link in Safari and choose Share > Add to Home Screen to play
 
 ## How it plays
 
-You take up to three ships on each mission. Each turn you give every ship a course and one action (or hand it to an AUTO captain), then tap ENGAGE. Every ship on both sides carries out its orders together for six seconds. The enemy chooses in secret.
+You take up to four ships on each mission, within 10 command points. Each turn you give every ship a course and one action (or hand it to an AUTO captain), then tap ENGAGE. Every ship on both sides carries out its orders together for six seconds. The enemy chooses in secret.
 
 - **Course:** tap or drag in space (+ WAYPOINT adds up to five stops; tap the last one to brake to a stop there facing the target), or pick a tactical order (Strafe, Orbit, Lance, Evade, About, Stop). The dotted line shows exactly where you will go.
 - **Orders by department:** HELM (Strafe, Orbit, Lance, Evade, About, Stop, Flank, Jump), TACTICAL (Hold to bank weapon charge, Fire to release it; a cloak adds Strike and Ambush), OPERATIONS (Scan, Cloak, Tractor) and FLEET (Leave, plus the ship switcher, AUTO, RETREAT and ENGAGE). Ships fire by default, and one-off actions drop back to Fire the next turn.
@@ -21,24 +21,44 @@ You take up to three ships on each mission. Each turn you give every ship a cour
 - **Squadron:** tap a ship or its button in the fleet bar to select it. Tap an enemy, or use ◀ ▶ on the target card, to set its target; FOCUS keeps its guns on that target, FREE lets them fire at anything in reach. Your ships share sensors.
 - **Jump, mines, drones:** Jump opens an aperture and brings the ship out anywhere you tap, but takes its weapons offline for two turns. Aft mines drop on top of any action every three turns. The Drone Swarm module is passive: four point-defence drones fly with the ship all battle (except while cloaked) and shoot down torpedoes.
 - **Railguns:** reach nearly across the battlefield (2,900). Slugs fly straight, so fast, jinking ships can dodge them, and you still need to see the target (your own sensors, a spotter or a scan).
-- **Torpedoes:** Fusion (yellow, balanced), Antimatter (red, heavy but slow and short-ranged), Gravitational (blue, light but knocks the target off course and toward planets). Each mount upgrades Mk I to III.
+- **Torpedoes:** Fusion (yellow, the cheap starter), Antimatter (red, heavy), Singularity (violet, pulls and damages ships around the hit). Each mount upgrades Mk I to III.
 - **Weapons and ranges:** tap a weapon to arm and select it, tap again to hold it. Each armed weapon shows its range inside its firing arc on the map, with the shortest drawn solid. With a weapon selected, tap an enemy to give that weapon its own target.
 - **Capacitors:** weapons store up to three charges. A full bank fires a much bigger volley. Hitting a ship that has not spotted you is an ambush for 50% extra damage.
 - **Sensors:** you only see the enemy within sensor range, or when they fire, scan or run at flank speed. Otherwise you see their last contact and a circle of where they could be. Nebulae hide ships but blind their sensors and stop shield recharge.
 
 ## Ships and roles
 
-| Hull | Role | Strengths and weaknesses |
-|---|---|---|
-| Kestrel | Escort | Cheap all-rounder you start with |
-| Wasp | Skirmisher | Very fast, fragile; empties its swarm and torpedo racks and runs |
-| Lander | Assault transport | Tough and slow; needed to capture planets and starbases |
-| Warhound | Gunship | Fast, heavily armoured, every gun forward |
-| Halberd | Line ship | Balanced, beams cover almost every angle |
-| Longbow | Artillery | Twin railguns and the best sensors; lethal at range, helpless up close, so it jumps or cloaks when caught |
-| Leviathan | Capital ship | Slow and enormous, guns in every direction, most modules |
+There are seven classes, and every empire builds its own version of each. The Concord line (Terran) is the baseline; the other five apply their own way of war:
+
+| Class | Command points | Concord | Kesh | Orrun | Vael | Thane | Sylari |
+|---|---|---|---|---|---|---|---|
+| Escort | 2 | Kestrel | Skiff | Brute | Mote | Cutter | Chime |
+| Skirmisher | 2 | Wasp | Needle | Gorer | Spore | Corsair | Glimmer |
+| Transport | 3 | Lander | Shadowdrop | Siege Barge | Seedship | Boarder | Pilgrim |
+| Gunship | 3 | Warhound | Fang | Maul | Thorn | Buccaneer | Cantor |
+| Line ship | 3 | Halberd | Raider | Ironclad | Bloomguard | Privateer | Choir |
+| Artillery | 3 | Longbow | Whisper | Mortar | Lancewood | Longshot | Psalm |
+| Capital ship | 6 | Leviathan | Dreadnought | Hegemon | Hive | Freeholder | Cathedral |
+
+- **Kesh:** lighter and quicker, with a cloak fitted free.
+- **Orrun:** heavy armour and antimatter warheads, slow to turn; big hulls swap swarms for siege bombs.
+- **Vael:** nanites fitted free, sharp sensors, railguns in place of torpedoes on big hulls.
+- **Thane:** fast, cheap and missile-heavy, with thin armour.
+- **Sylari:** strong shields, long sensors, wide torpedo arcs and singularity warheads, light hulls.
+
+An empire sells you its escorts at reputation 0, skirmishers and transports at +10, gunships at +20, line ships at +25, artillery at +30 and capital ships at +45. Ships cost up to 20% less the better you stand with their builder, plus 3% per friendly shipyard. Any transport can carry out a capture.
+
+**Command points:** each mission takes up to four ships within 10 command points, so one capital ship leaves room for a gunship or two escorts, never a second capital.
 
 Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships, rename them, and move fitted weapons and modules between them in the shipyard for a refit fee (so tech you can no longer buy stays in service).
+
+## Weapons
+
+- **Beam:** all-round energy weapon, instant hits inside its arc, best at close to medium range.
+- **Torpedo:** cheap guided weapon (600 cr). Warheads: Fusion (starter, light), Antimatter (heavy hitter), Singularity (a solid hit, then pulls every enemy ship nearby toward the blast and damages them all).
+- **Swarm:** ten small missiles in any direction; good against shields and drones.
+- **Siege Bomb:** slow, shootable area blast: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small fast ships.
+- **Railgun:** huge reach (2,900), flies straight, needs the target in sight.
 
 ## Missions
 
