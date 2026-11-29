@@ -53,7 +53,7 @@ canvas{position:fixed;inset:0;display:block}
 .ac b{font-size:10.5px;letter-spacing:.05em;font-weight:600;white-space:nowrap}
 .ac small{font-size:8px;letter-spacing:.08em;opacity:.55;white-space:nowrap}
 .ac.on{border-color:#a8ffcf;background:rgba(168,255,207,.15);box-shadow:0 0 10px rgba(168,255,207,.35)}.ac.on b,.ac.on small{color:#a8ffcf;opacity:1}
-.ac:disabled{opacity:.25}
+.ac:disabled{opacity:.25}.ac[data-k=leave]{border-color:rgba(255,154,107,.45)}.ac[data-k=leave] b{color:#ff9a6b}
 .wb .pips{font-size:9px;letter-spacing:1px;color:var(--wc)}
 #engRow{display:flex;gap:6px}#engRow #engBtn{flex:1}
 #shipSw{display:flex;gap:5px}#shipSw:empty{display:none}
@@ -336,6 +336,7 @@ const PORDER=['strafe','orbit','lance','evade','about','hold'];
 const ACT={
  hold:{lab:'HOLD',sub:'charge',d:'Hold fire. Weapons bank charge for a bigger volley.'},
  fire:{lab:'FIRE',sub:'release',d:'Weapons fire whenever they bear, releasing all banked charge.'},
+ leave:{lab:'LEAVE',sub:'exit system',d:'Jump out of the system for good. The ship escapes with the damage it has now. If every ship leaves, the mission ends with no pay.'},
  fold:{lab:'JUMP',sub:'hyperjump',d:'Open a jump aperture and come out anywhere you tap on the map. Weapons are offline this turn and next. Recharges in three turns.'},
  drones:{lab:'DRONES',sub:'launch PD',d:'Launch four defence drones for three turns. No firing this turn.',mod:'drones'},
  scan:{lab:'SCAN',sub:'ping all',d:'Active sensor sweep. You see them for the turn, even cloaked nearby, but they see you too.'},
@@ -348,8 +349,9 @@ const ACT={
  ambush:{lab:'AMBUSH',sub:'decloak, fire',d:'Drop the cloak and fire. Hitting them before they spot you does 50% extra damage.',cl:1}
 };
 function actList(s){const cl=isOn(s,'cloak');
- if(cl)return['hide','decloak','ambush'];
- const l=['hold','fire','scan','flank','fold'];if(s.hasMod.drones)l.push('drones');if(s.hasMod.tractor)l.push('tractor');if(s.hasMod.cloak)l.push('cloak','firecloak');return l;}
+ const lv=s.team==='p'&&!s.fixed&&s.role!=='frt'?['leave']:[];
+ if(cl)return['hide','decloak','ambush'].concat(lv);
+ const l=['hold','fire','scan','flank','fold'];if(s.hasMod.drones)l.push('drones');if(s.hasMod.tractor)l.push('tractor');if(s.hasMod.cloak)l.push('cloak','firecloak');return l.concat(lv);}
 function actOK(s,k){const A=ACT[k];if(k==='fold'&&s.foldCd>0)return false;if(k==='drones'&&isOn(s,'drones'))return false;if(A.mod&&(!s.hasMod[A.mod]||s.hasMod[A.mod].cd<1))return false;return true;}
 const firing=s=>turnT<TURN&&s.wpnLock<=0&&(s.act==='fire'||s.act==='ambush'||(s.act==='firecloak'&&turnT<TURN/2));
 function cloakOn(s){const m=s.hasMod.cloak;if(!m||m.act>0)return;m.act=MODS.cloak.dur;m.cd=0;sfx('cloak',vf(s));ring(s.x,s.y,50*s.scale,.4,s.S.rgb,2);
@@ -367,6 +369,7 @@ function startAct(s){
  if(k==='flank')sfx('boost',vf(s));
  if(k==='drones'){activate(s,'drones');ring(s.x,s.y,80*s.scale,.5,s.S.rgb,2);if(s.team==='e'&&s.vis.p)msg(uname(s)+' LAUNCHING DRONES',ECOL);}
  if(k==='fold'&&s.foldTo)startJump(s,s.foldTo);
+ if(k==='leave'){if(isOn(s,'cloak'))cloakOff(s);startJump(s,{x:s.x,y:s.y});s.jump.leave=true;msg(uname(s)+' IS LEAVING THE SYSTEM','#c9a8ff');}
  if(s.mineQ&&s.mineCd<=0)dropMines(s);s.mineQ=false;
  if(k==='fire'||k==='firecloak')s.ambOk=true;
 }
@@ -386,6 +389,7 @@ function startJump(s,p){
 }
 function updJump(s,dt){const J=s.jump;J.t+=dt;
  if(!J.out){const k=Math.min(1,J.t/JIN),e=k*k;s.x=J.x0+(J.ax-J.x0)*e;s.y=J.y0+(J.ay-J.y0)*e;s.vx=s.vy=0;s.w=0;
+  if(k>=1&&J.leave){s.jump=null;s.alive=false;s.left=true;s.escaped=true;msg(uname(s)+' HAS LEFT THE SYSTEM','#7dffb0');if(s===player)selectNext();updFleetBar(true);checkEnd();return;}
   if(k>=1){J.out=true;J.t=0;const ot=s.team==='p'?'e':'p';
    if(J.sawGo)s.ctm[ot]={x:J.ax,y:J.ay,vx:0,vy:0,a:s.a,t:gameTime};
    const to=J.to,bx=to.x-Math.cos(s.a)*(J.R+30*s.scale),by=to.y-Math.sin(s.a)*(J.R+30*s.scale);
@@ -1275,7 +1279,7 @@ function objTurn(){const z=landZone();
  if(!mission.result&&turnN>30){msg('THE ENEMY IS REINFORCING · WITHDRAW','#ff9a6b');finish({win:false,retreat:true,timeout:true});}}
 // has the mission been won or lost?
 function checkEnd(){if(!mission||mission.result)return;const M=mission.type,live=(T,f)=>ships.some(s=>s.alive&&s.team===T&&f(s));
- if(!fleet.some(s=>s.alive))return finish({win:false});
+ if(!fleet.some(s=>s.alive))return finish(fleet.some(s=>s.left)?{win:false,retreat:true,left:true}:{win:false});
  const foeShips=live('e',s=>!s.fixed&&s.role!=='frt');
  if(M==='strike'&&!foeShips)return finish({win:true});
  if(M==='raid'&&!live('e',s=>s.role==='bat'))return finish({win:true});
@@ -1369,7 +1373,7 @@ function endBattle(r){
  // your ships come home with their damage, or they don't come home
  const lines=[];resDep=[];
  for(const s of fleet){const f=save.fleet[s.fi];if(!f)continue;
-  resDep.push(s.fi);if(s.alive){f.dmg=clamp(1-s.hull/s.maxHull,0,1);lines.push(`${f.n} (${HULLS[f.lo.hull].name}) · hull ${Math.round(100-f.dmg*100)}%${f.dmg>.005?' · repair '+repairCost(f).toLocaleString()+' cr':''}`);}
+  resDep.push(s.fi);if(s.alive||s.left){f.dmg=clamp(1-s.hull/s.maxHull,0,1);lines.push(`${f.n} (${HULLS[f.lo.hull].name}) · hull ${Math.round(100-f.dmg*100)}%${f.dmg>.005?' · repair '+repairCost(f).toLocaleString()+' cr':''}`);}
   else{f.wreck=1;f.dmg=1;lines.push(`<span style="color:#ff6b5a">${f.n} (${HULLS[f.lo.hull].name}) destroyed · salvage ${salvageCost(f).toLocaleString()} cr</span>`);}}
  if(win){earned=m.type==='convoy'?Math.round(m.reward*(r.kills||0)/3/10)*10:m.reward;save.wins++;
   if(M.terr&&g.own[m.sid]===m.foe){g.own[m.sid]=m.client;news.push(`<b style="color:${EMP[m.client].col}">${EMP[m.client].short}</b> took ${S.name} from the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
@@ -1389,7 +1393,7 @@ function endBattle(r){
  const won=checkWin();persist();
  $('#hud').classList.remove('on');state='menu';
  const t=Math.round(gameTime),row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
- const sub=win?(M.name.toUpperCase()+' COMPLETE'):retreat?(r.timeout?'THE ENEMY REINFORCED AND YOU WITHDREW. NO PAY.':'YOU DISENGAGED. NO PAY FOR THIS ONE.'):r.nolander?'WITHOUT A LANDER THERE WAS NO ONE TO TAKE IT':M.def?'THE DEFENCES FELL':!fleet.some(s=>s.alive)?'YOUR SQUADRON WAS DESTROYED':'THE OBJECTIVE WAS LOST';
+ const sub=win?(M.name.toUpperCase()+' COMPLETE'):retreat?(r.timeout?'THE ENEMY REINFORCED AND YOU WITHDREW. NO PAY.':r.left?'YOUR SHIPS LEFT THE SYSTEM. NO PAY FOR THIS ONE.':'YOU DISENGAGED. NO PAY FOR THIS ONE.'):r.nolander?'WITHOUT A LANDER THERE WAS NO ONE TO TAKE IT':M.def?'THE DEFENCES FELL':!fleet.some(s=>s.alive)?'YOUR SQUADRON WAS DESTROYED':'THE OBJECTIVE WAS LOST';
  show(`<h1 style="color:${win?'var(--cy)':'#ff6b5a'}">${win?'VICTORY':retreat?'RETREAT':'DEFEAT'}</h1>
  <div class="tag">${sub}</div>
  <div class="stats">${row('Battle time',`${t/60|0}:${String(t%60).padStart(2,'0')}`)}${row('Damage dealt',Math.round(teamDealt('p')))}${row('Damage taken',Math.round(teamDealt('e')))}
@@ -1684,6 +1688,7 @@ function pause(){prevState=state;state='pause';show(`<h2>PAUSED</h2><div class="
  <li>Your ships share sensors. A Longbow's railguns reach far past its own sensors if another ship can see the target.</li>
  <li>Actions: HOLD banks weapon charge. FIRE releases it whenever your guns bear. SCAN reveals the whole board, but also you. FLANK is full speed with no firing, and your engines show from far away. Ships with a cloak also get CLOAK, STRIKE (fire, then cloak halfway through the turn) and AMBUSH.</li>
  <li>Weapons store up to three charges (two for swarms, bombs and railguns). A full bank fires a much bigger volley.</li>
+ <li>LEAVE takes a ship out of the system for good, with whatever damage it has. If every ship leaves (or is lost), the mission ends with no pay. RETREAT does this for the whole squadron at once.</li>
  <li>JUMP opens an aperture and brings the ship out anywhere you tap. Weapons are offline that turn and the next, and it recharges in three turns. Shots already launched keep their lock.</li>
  <li>MINES drop three mines astern on top of whatever else you do. The racks reload in three turns.</li>
  <li>Steady ships shoot straighter: firing at speed costs damage, firing from a full stop adds it. Fast or turning targets are harder to hit, and railgun slugs fly straight, so a jinking skirmisher can dodge them.</li>
@@ -1699,7 +1704,7 @@ let fbK='';
 function updFleetBar(force){const el=$('#fleet');if(!el||!player)return;
  const k=fleet.map(s=>[s.alive,s===player,s.auto,s.act,Math.round(s.hull/s.maxHull*20)].join()).join('|')+state;if(!force&&k===fbK)return;fbK=k;
  el.innerHTML=fleet.map((s,i)=>{const hp=Math.max(0,s.hull/s.maxHull);return`<button class="fs${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}"><span class="n">${i+1} ${s.nm.toUpperCase()}</span>
-  <span class="c">${s.alive?(s.auto?'AUTO CAPTAIN':HULLS[s.hk].cls.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
+  <span class="c">${s.left?'LEFT THE SYSTEM':s.alive?(s.auto?'AUTO CAPTAIN':HULLS[s.hk].cls.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
   ${s.alive?`<em class="au${s.auto?' on':''}" data-auto="${i}">AUTO</em>`:''}</button>`;}).join('');
  const o=$('#obj');if(o)o.textContent=objText();
  // ship switcher beside ENGAGE: one button per ship, right under your thumb
@@ -1763,7 +1768,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-const VERSION='0.10.1';
+const VERSION='0.10.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -1822,7 +1827,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Weapon ranges on the map: every armed weapon shows its reach inside its firing arc, with your shortest-range weapon drawn solid</li><li>Choose weapons each turn and give each its own target: tap a weapon to arm and select it, tap an enemy to aim it, tap the weapon again to hold it</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>LEAVE: send any ship out of the system mid-mission. It escapes with the damage it has. If all your ships leave, the mission ends with no pay</li></ul>
+ <p><b>0.10.1</b></p><ul style="margin-top:0"><li>Weapon ranges on the map: every armed weapon shows its reach inside its firing arc, with your shortest-range weapon drawn solid</li><li>Choose weapons each turn and give each its own target: tap a weapon to arm and select it, tap an enemy to aim it, tap the weapon again to hold it</li></ul>
  <p><b>0.10.0</b></p><ul style="margin-top:0"><li>Railguns now reach almost across the battlefield (2,900, up from 1,550), with faster slugs, and the Longbow's sensors reach further, so it can bombard ships and stations from the edge of the map. It still needs to see its target, so spotters and scans matter</li></ul>
  <p><b>0.9.9</b></p><ul style="margin-top:0"><li>A button for every ship in your squadron beside ENGAGE: tap one to switch straight to it</li></ul>
  <p><b>0.9.8</b></p><ul style="margin-top:0"><li>After each mission the galaxy map replays what happened: each attack flashes in the attacker's colour, and borders shift when a system falls. Tap to skip</li><li>Galaxy news has its own section, numbered by contract</li></ul>
