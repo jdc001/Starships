@@ -1987,6 +1987,9 @@ function contract(sid,client,type,foe){
  const pl=genPlanets(type,sid);if(pl.length&&!pl[0].obj)pl[0].t=SECT[sid].pt;
  return g.offers[key]={sid,client,foe,type,fleet,ev,st,pl,nb:genNebulae(pl,type),reward,sm,nbat,marked:repOf(foe)<=-60,coal:sf>.4&&!M.def,name:M.name+' · '+S.name};
 }
+// diplomacy: pay an envoy to buy back goodwill. Dearer the more they hate you and the later the campaign; one envoy per empire per contract
+function dipCost(e){const r=repOf(e);return Math.round((400+40*Math.max(0,-r))*(1+.05*save.g.n)/10)*10;}
+function dipOK(e){const g=save.g;return alive(e)&&repOf(e)<0&&(g.dip||{})[e]!==g.n;}
 function repGain(e,v){const g=3+2*v;return repOf(e)>=50?Math.ceil(g/2):g;}
 function repAdd(e,d,ch){const g=save.g,b=g.rep[e]||0;g.rep[e]=clamp(Math.round(b+d),-100,100);if(ch&&g.rep[e]!==b)ch.push([e,g.rep[e]-b]);}
 function patronage(){let t=0;for(const e of EORD){const r=repOf(e);if(r>=25&&alive(e))t+=shareOf(e)*r*12;}return Math.round(t*(1+.1*perkCount('trade'))/10)*10;}
@@ -3096,7 +3099,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.12.3';
+var SCR_boot=1;const VERSION='0.12.4';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3155,7 +3158,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Salvage pay cut: 4% of each destroyed warship's value, capped at 15% of the contract's pay (half that if you lose the field)</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
+ <p><b>0.12.3</b></p><ul style="margin-top:0"><li>Salvage pay cut: 4% of each destroyed warship's value, capped at 15% of the contract's pay (half that if you lose the field)</li></ul>
  <p><b>0.12.2</b></p><ul style="margin-top:0"><li>Drone Swarm is now a passive module: its drones fly automatically all battle and there is no DRONES order</li></ul>
  <p><b>0.12.1</b></p><ul style="margin-top:0"><li>Music OFF now silences all music (the synthesized score no longer fades back in). Sound effects stay on</li></ul>
  <p><b>0.12.0</b></p><ul style="margin-top:0"><li>A recorded score: a title theme on the title and galaxy screens and a battle mix in combat (Options › Music)</li><li>Orders are grouped by department: Helm, Tactical, Operations and Fleet</li><li>Power: tap or drag a column to set it, tap ENG/WPN/SHLD to zero or fill it, and presets (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press</li><li>Ships fire by default. One-off actions drop back to Fire next turn</li><li>The first turn frames your whole squadron, known enemies and the objective. Drag with two fingers to pan (one finger while a turn plays); MAP becomes CENTRE to snap back</li><li>Keys 1 to 9 select ships, Space or Enter engages</li><li>A pause to retarget when a new enemy appears in range mid-turn (Options to turn it off)</li><li>Ships steer around each other instead of ramming, and lancers break off earlier</li><li>Salvage pay for every enemy warship you destroy (half if you lose the field)</li><li>Every empire starts with one shipyard, one trade hub and one forge world</li><li>Offers depend on the system: three jobs per client, and four new kinds: Bounty Hunt, Recon Sweep, Rescue and Blockade</li><li>Move weapons and modules between your ships in the shipyard (refit fee), and rename ships</li></ul>
@@ -3211,7 +3215,7 @@ function galPanels(){const g=save.g;
    <p style="opacity:.75">${T.d.replace('{E}',EMP[o].short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p style="color:#ffe066">${T.perk}${repOf(o)>=25?' · active now':''}</p>`:''}`;
   if(!cs.length)h+=`<p>Deep inside ${EMP[o].short} space. No other empire can reach it yet.</p>`;
   for(const c of cs){const E=EMP[c.client],F=EMP[c.foe];
-   if(c.refuses){h+=`<button class="ct" disabled><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)})</button>`;continue;}
+   if(c.refuses){h+=`<button class="ct" disabled><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)}) · send an envoy from Standings</button>`;continue;}
    h+=`<div style="margin:10px 0 0;font-size:12px;letter-spacing:.12em"><b style="color:${E.col}">${c.def?'DEFEND IT FOR':'FIGHT FOR'} THE ${E.short.toUpperCase()}</b>${c.def?` <span style="opacity:.7">· the <span style="color:${F.col}">${F.short}</span> are coming</span>`:''}</div>`;
    for(const ty of c.types){const k=contract(gal.sel,c.client,ty,c.foe),[tl,tc]=threat(k.ev,k.st),M=MT[ty];
     const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val;
@@ -3484,6 +3488,8 @@ function act(a,arg){
   case'rtgt':{const[i,j]=arg.split(':').map(Number),s=fleet[i],o=ships[j];if(!s||!o||!o.alive)return;s.tgt=o;s.wtgt={};if(s===player){enemy=o;updCrs();}msg(uname(s)+' TARGETS '+uname(o),'#ffe066');alertShow(alertShow.b&&alertShow.b.alive?alertShow.b:o);break;}
   case'rtgtoff':OPT.alerts=false;applyOpt();$('#scr').classList.remove('on');state=prevState;last=performance.now();msg('NEW-CONTACT PAUSES OFF · OPTIONS TO TURN BACK ON','#ffe066');break;
   case'opt:alerts':OPT.alerts=OPT.alerts===false;applyOpt();optionsScreen();break;
+  case'envoy':{const e=arg,g=save.g,c=dipCost(e);if(!dipOK(e)||c>save.credits)return;save.credits-=c;g.dip=g.dip||{};g.dip[e]=g.n;const b=repOf(e);g.rep[e]=Math.min(0,b+15);
+   g.log=[`<i>${g.n}</i>Your envoy to the <span style="color:${EMP[e].col}">${EMP[e].short}</span> paid ${c} cr · ${b} → ${repOf(e)}`].concat(g.log).slice(0,14);persist();msg('ENVOY TO THE '+EMP[e].short.toUpperCase()+' · '+b+' → '+repOf(e),'#7dffb0');standings();break;}
   case'resume':$('#scr').classList.remove('on');state=prevState;last=performance.now();break;
   case'retreatq':if(state!=='pause'){prevState=state;state='pause';}
    show(`<h2>RETREAT?</h2><p style="font-size:14px;line-height:1.55;opacity:.9">Every ship still flying jumps out now. The mission counts as a loss with no pay, and the ${EMP[mission.client].short} think a little less of you.${MT[mission.type].def?' Without you, the sector falls.':''} Your ships keep the damage they've taken, but none are lost.</p>
@@ -5172,7 +5178,7 @@ function galPanels(){const g=save.g;
    <p class="gal-desc">${T.d.replace('{E}',O.short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p class="gal-perk">${T.perk}${repOf(o)>=25?' · <b>active now</b>':''}</p>`:''}</div><div class="gal-b">`;
   if(!cs.length)h+=`<p class="gal-deep">Deep inside ${O.short} space. No other empire can reach it yet.</p>`;
   for(const c of cs){const E=EMP[c.client],F=EMP[c.foe];
-   if(c.refuses){h+=`<button class="ct gal-ref" disabled style="--cc:${E.col}"><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)})</button>`;continue;}
+   if(c.refuses){h+=`<button class="ct gal-ref" disabled style="--cc:${E.col}"><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)}) · send an envoy from Standings</button>`;continue;}
    h+=`<div class="gal-grp" style="--cc:${E.col}"><b style="color:${E.col}">${c.def?'DEFEND IT FOR':'FIGHT FOR'} THE ${E.short.toUpperCase()}</b>${c.def?` <span>· the <span style="color:${F.col}">${F.short}</span> are coming</span>`:''}</div>`;
    for(const ty of c.types){const k=contract(gal.sel,c.client,ty,c.foe),[tl,tc]=threat(k.ev,k.st),M=MT[ty];
     const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val;
@@ -5216,9 +5222,10 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
  <div class="gal-sec">THE SIX EMPIRES</div>
  ${EORD.map(e=>{const E=EMP[e],r=repOf(e),[sl,sc]=st(r),a=alive(e),sh=shareOf(e);return`<div class="gal-emp${a?'':' dead'}" style="--c:${E.col};--crgb:${E.rgb}"><div class="gal-eh"><b>${E.name.toUpperCase()}</b><span style="color:${sc}">${sl}</span></div>
   <div class="gal-er"><div><div class="gal-cl"><span>${a?'of the galaxy':'<b>Destroyed</b>'}</span><b class="num">${a?pc(sh):'0%'}</b></div>${bar(sh,1,E.col,[.25,2/3])}</div><div class="gal-rep"><small>REPUTATION</small><b class="num" style="color:${sc}">${r>0?'+':''}${r}</b></div></div>
-  ${ladder(r)}<p>${E.bio}</p><div class="gal-uls"><small>Unlocks</small>${ul(e)}</div></div>`;}).join('')}
+  ${ladder(r)}${a&&r<0?`<div class="gal-dip" style="margin:10px 0 6px"><button class="btn sm ${dipOK(e)&&dipCost(e)<=save.credits?'gold':'alt'}" data-act="envoy" data-arg="${e}" ${dipOK(e)&&dipCost(e)<=save.credits?'':'disabled'}>${(save.g.dip||{})[e]===save.g.n?'ENVOY SENT · AGAIN AFTER YOUR NEXT CONTRACT':'SEND AN ENVOY · +'+Math.min(15,-r)+' REP · '+dipCost(e).toLocaleString()+' CR'}</button></div>`:''}<p>${E.bio}</p><div class="gal-uls"><small>Unlocks</small>${ul(e)}</div></div>`;}).join('')}
  <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>
  <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
+ <li><b>Diplomacy:</b> while an empire dislikes you, send an envoy with a gift: +15 reputation (up to 0), once per contract. The more they hate you and the later in the campaign, the more it costs.</li>
  <li>Every win pays patronage from each empire at +25 or better, scaled by their size. An empire at +40 or better gives you a shipyard discount based on its size.</li>
  <li>The galaxy fights on between your missions. Any empire above 40% faces a coalition: it loses ground faster, and contracts against it pay more.</li>
  <li><b>Conquest:</b> an empire you're allied with (+50) holds two thirds of the galaxy. <b>Balance of power:</b> after 15 contracts, two or more allied empires each hold at least 25%, together 75% or more.</li></ul>

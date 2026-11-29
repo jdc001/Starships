@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.12.3
+Version 0.12.4
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -57,6 +57,7 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Contracts:** tap any border system to see the missions on offer from each neighbouring empire, and the defence contract from its owner. Then pick your squadron in the briefing.
 - **Difficulty comes from the map:** how deep the sector is, how big the defending empire is, and how far into the campaign you are. Contracts also keep pace with your three best ships. Building a stronger squadron is how you push into the core.
 - **Reputation:** working for an empire raises your standing with it and lowers it with the one you hit. Below -40 an empire refuses to hire you; below -60 it sends its best against you.
+- **Diplomacy:** from Standings you can send an envoy with a gift to any empire that dislikes you: +15 reputation (never above 0), once per contract. It costs (400 + 40 per point below zero) cr, plus 5% per contract played, so buying your way back from -60 late in a campaign is expensive but possible.
 - **What reputation buys:** each empire unlocks its own hulls, modules and torpedo warheads. Friendly empires pay patronage after every win, scaled by their size, and allies give shipyard discounts.
 - **The galaxy moves without you:** border clashes happen between missions. Any empire above 40% faces a coalition.
 - **Winning:** Conquest (an allied empire holds two thirds of the galaxy) or Balance of Power (two or more allied empires each hold at least 25%, together 75%).
