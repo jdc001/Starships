@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.12.2
+Version 0.12.3
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -45,7 +45,7 @@ Damage stays with a ship after a mission and costs credits to repair. A destroye
 - **Territory:** Strike (destroy the squadron), Capture Planet (destroy three defence batteries, then hold a Lander in low orbit through the end of two turns), Capture Starbase (disable it, then hold a Lander alongside).
 - **Pay only:** Raid Planet (destroy the batteries), Escort Convoy (get at least two of your client's three freighters across the map), Intercept Convoy (destroy escorted freighters before they cross the map, paid per kill), Assault Starbase (destroy it outright), Bounty Hunt (destroy a named captain's ship), Recon Sweep (fly through three survey points), Rescue (get alongside a crippled ship at the end of a turn) and Blockade (keep a ship in the zone at the end of four turns).
 - **Offers fit the system:** each client offers three jobs: a territory job plus two that suit the kind of world (shipyards and fortresses want starbase assaults and blockades, trade hubs want convoy work, outposts and ruins want recon and rescues, and so on).
-- **Salvage:** every enemy warship you destroy pays 12% of its value, or half that if you lose the field.
+- **Salvage:** every enemy warship you destroy pays 4% of its value, capped at 15% of the contract's pay, or half that if you lose the field.
 - **Defence:** Defend Planet and Defend Starbase are offered by a sector's owner when a neighbour threatens it. Lose and the sector falls.
 
 ## The galaxy
