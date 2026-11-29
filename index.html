@@ -56,7 +56,12 @@ canvas{position:fixed;inset:0;display:block}
 .ac:disabled{opacity:.25}
 .wb .pips{font-size:9px;letter-spacing:1px;color:var(--wc)}
 #engRow{display:flex;gap:6px}#engRow #engBtn{flex:1}
-#nextBtn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.1em;color:#ffe066;background:rgba(8,16,28,.85);border:1px solid rgba(255,224,102,.55);border-radius:10px;padding:0 10px;white-space:nowrap}
+#shipSw{display:flex;gap:5px}#shipSw:empty{display:none}
+.sw{position:relative;font:inherit;width:58px;height:46px;padding:0;background:rgba(8,16,28,.88);border:1px solid rgba(95,227,255,.4);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sw img{width:50px;pointer-events:none}.sw b{position:absolute;left:4px;top:2px;font-size:11px;color:#cfe9f2}
+.sw i{position:absolute;left:0;bottom:0;height:3px;background:var(--cy)}
+.sw.on{border:2px solid #ffe066;box-shadow:0 0 12px rgba(255,224,102,.5);background:rgba(40,34,8,.85)}.sw.on b{color:#ffe066}
+.sw.dead{opacity:.3}
 #engBtn{position:relative;overflow:hidden;font:inherit;font-size:13px;font-weight:700;letter-spacing:.22em;color:#04060c;background:#ffe066;border:0;border-radius:10px;padding:11px 0;box-shadow:0 0 16px rgba(255,224,102,.45)}
 #engBtn span{position:relative}
 #engBar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
@@ -74,7 +79,7 @@ canvas{position:fixed;inset:0;display:block}
 @media (orientation:portrait){#orders{position:fixed;left:6px;right:6px;bottom:var(--ob,200px)}.ob{flex:1;width:auto;max-width:72px}}
 @media (orientation:landscape){#top{display:grid;grid-template-columns:minmax(0,190px) 1fr minmax(0,190px);grid-template-areas:"p t e" "p f e" "p o e";column-gap:8px;row-gap:5px;align-items:start}
  .cards{display:contents}#pCard{grid-area:p;width:auto}#enemyCard{grid-area:e;width:auto}#trow{grid-area:t}#orders{grid-area:o}#fleetw{grid-area:f}
- #engRow{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:330px;z-index:2}
+ #engRow{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(460px,56vw);z-index:2}
  #acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 50px);width:min(440px,52vw);z-index:2}
  #shw{display:none}}
 #trow .panel{display:flex;padding:3px;gap:3px;align-items:center}
@@ -220,7 +225,7 @@ ul{padding-left:18px;margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.85
    <button class="ib" id="retBtn" style="color:#ff9a6b;border-color:rgba(255,154,107,.5)">RETREAT</button>
   </div>
   <div id="fleetw"><div id="fleet"></div><div id="obj"></div></div>
-  <div id="orders"><div id="engRow"><button id="nextBtn">NEXT SHIP ▶</button><button id="engBtn"><i id="engBar"></i><span id="engL">ENGAGE</span></button></div><div id="acts"></div><div id="pats"></div></div>
+  <div id="orders"><div id="engRow"><div id="shipSw"></div><button id="engBtn"><i id="engBar"></i><span id="engL">ENGAGE</span></button></div><div id="acts"></div><div id="pats"></div></div>
  </div>
  <div id="bot">
   <div style="display:flex;gap:6px;align-items:flex-end">
@@ -1686,7 +1691,10 @@ function updFleetBar(force){const el=$('#fleet');if(!el||!player)return;
  el.innerHTML=fleet.map((s,i)=>{const hp=Math.max(0,s.hull/s.maxHull);return`<button class="fs${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}"><span class="n">${i+1} ${s.nm.toUpperCase()}</span>
   <span class="c">${s.alive?(s.auto?'AUTO CAPTAIN':HULLS[s.hk].cls.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
   ${s.alive?`<em class="au${s.auto?' on':''}" data-auto="${i}">AUTO</em>`:''}</button>`;}).join('');
- const o=$('#obj');if(o)o.textContent=objText();if(force)measure();}
+ const o=$('#obj');if(o)o.textContent=objText();
+ // ship switcher beside ENGAGE: one button per ship, right under your thumb
+ const sw=$('#shipSw');if(sw){sw.innerHTML=fleet.length>1?fleet.map((s,i)=>`<button class="sw${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}" ${s.alive?'':'disabled'}><img src="${shipPic('line',s.hk,s===player?'255,224,102':'95,227,255')}"><b>${i+1}</b><i style="width:${Math.max(0,s.hull/s.maxHull)*100}%"></i></button>`).join(''):'';}
+ if(force)measure();}
 function objText(){if(!mission)return'';const M=mission.type,cnt=(T,f)=>ships.filter(s=>s.alive&&s.team===T&&f(s)).length;
  switch(M){case'strike':return'DESTROY THE SQUADRON · '+cnt('e',s=>!s.fixed)+' LEFT';
   case'raid':return'DESTROY THE BATTERIES · '+cnt('e',s=>s.role==='bat')+' LEFT';
@@ -1733,7 +1741,7 @@ function updHUD(){
   b.style.background=`conic-gradient(${colOf(k)} ${ch/cp*100}%, rgba(255,255,255,.08) 0)`;
   b.querySelector('.pips').textContent='●'.repeat(Math.floor(ch))+'○'.repeat(cp-Math.floor(ch));
   b.querySelector('span').textContent=!ar?'OFF':state==='exec'&&firing(player)&&ts.st==='ok'?'FIRING':ch<1?Math.floor(ch*100)+'%':'READY';});
- const eb=$('#engBtn');eb.classList.toggle('run',state!=='plan');{const nb=$('#nextBtn'),n=fleet.filter(s=>s.alive).length;nb.style.display=n>1&&state==='plan'?'':'none';}
+ const eb=$('#engBtn');eb.classList.toggle('run',state!=='plan');
  $('#engL').textContent=state==='plan'?'ENGAGE · TURN '+turnN:state==='exec'?(turnT>=TURN?'TURN '+turnN+' · RESOLVING':'TURN '+turnN+(ffwd>1?' · 2X':' · TAP FOR 2X')):'';
  $('#engBar').style.width=(state==='exec'?Math.min(1,turnT/TURN)*100:0)+'%';
  const tp=player.thr*100;$('#thrF').style.height=tp+'%';$('#thrK').style.bottom=`calc(${tp}% - 2px)`;$('#thrV').textContent=flankOn(player)?'MAX':player.thrAuto&&player.ps.k!=='manual'?'AUTO':Math.round(tp);
@@ -1744,7 +1752,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-const VERSION='0.9.8';
+const VERSION='0.9.9';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -1803,7 +1811,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>After each mission the galaxy map replays what happened: each attack flashes in the attacker's colour, and borders shift when a system falls. Tap to skip</li><li>Galaxy news has its own section, numbered by contract</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A button for every ship in your squadron beside ENGAGE: tap one to switch straight to it</li></ul>
+ <p><b>0.9.8</b></p><ul style="margin-top:0"><li>After each mission the galaxy map replays what happened: each attack flashes in the attacker's colour, and borders shift when a system falls. Tap to skip</li><li>Galaxy news has its own section, numbered by contract</li></ul>
  <p><b>0.9.7</b></p><ul style="margin-top:0"><li>NEXT SHIP button beside ENGAGE to step through your squadron</li><li>RETREAT button in battle: your ships jump out, the mission is lost, but nobody is left behind</li><li>Pinching to zoom no longer changes the selected ship's orders</li></ul>
  <p><b>0.9.6</b></p><ul style="margin-top:0"><li>Zoom the galaxy map: pinch, scroll or use + and −, drag to move around. More system names appear the closer you zoom</li></ul>
  <p><b>0.9.5</b></p><ul style="margin-top:0"><li>Repair and salvage buttons for every ship on the results screen, plus REPAIR ALL</li></ul>
@@ -2149,7 +2158,7 @@ function updCrs(){const b=$('#crsBtn');if(!b)return;const m=player&&player.alive
  const f=$('#focusBtn');if(f&&player){f.textContent=player.focus?'FOCUS':'FREE';f.classList.toggle('on',!!player.focus);}}
 $('#crsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='plan'||!player)return;if(!player.wps||!player.wps.length){msg('TAP THE MAP TO START A COURSE FIRST','#ff9a6b');return;}if(player.wps.length>=5){msg('FIVE WAYPOINTS AT MOST','#ff9a6b');return;}addWP=!addWP;updCrs();if(addWP)msg('TAP THE MAP TO ADD A WAYPOINT','#5fe3ff');});
 function nextShip(){const L=fleet.filter(s=>s.alive);if(L.length<2)return;const n=L[(L.indexOf(player)+1)%L.length];select(n);msg(uname(n)+(n.auto?' · AUTO':'')+' SELECTED','#ffe066');}
-$('#nextBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();nextShip();});
+$('#shipSw').addEventListener('pointerdown',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();const s=fleet[+b.dataset.i];if(s&&s.alive&&s!==player){select(s);msg(uname(s)+(s.auto?' · AUTO':'')+' SELECTED','#ffe066');}});
 $('#retBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='plan'||state==='exec')act('retreatq');});
 $('#tPrev').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget(-1);});
 $('#tNext').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget(1);});
