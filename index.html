@@ -3096,7 +3096,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.12.0';
+var SCR_boot=1;const VERSION='0.12.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3155,7 +3155,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A recorded score: a title theme on the title and galaxy screens and a battle mix in combat (Options › Music)</li><li>Orders are grouped by department: Helm, Tactical, Operations and Fleet</li><li>Power: tap or drag a column to set it, tap ENG/WPN/SHLD to zero or fill it, and presets (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press</li><li>Ships fire by default. One-off actions drop back to Fire next turn</li><li>The first turn frames your whole squadron, known enemies and the objective. Drag with two fingers to pan (one finger while a turn plays); MAP becomes CENTRE to snap back</li><li>Keys 1 to 9 select ships, Space or Enter engages</li><li>A pause to retarget when a new enemy appears in range mid-turn (Options to turn it off)</li><li>Ships steer around each other instead of ramming, and lancers break off earlier</li><li>Salvage pay for every enemy warship you destroy (half if you lose the field)</li><li>Every empire starts with one shipyard, one trade hub and one forge world</li><li>Offers depend on the system: three jobs per client, and four new kinds: Bounty Hunt, Recon Sweep, Rescue and Blockade</li><li>Move weapons and modules between your ships in the shipyard (refit fee), and rename ships</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Music OFF now silences all music (the synthesized score no longer fades back in). Sound effects stay on</li></ul>
+ <p><b>0.12.0</b></p><ul style="margin-top:0"><li>A recorded score: a title theme on the title and galaxy screens and a battle mix in combat (Options › Music)</li><li>Orders are grouped by department: Helm, Tactical, Operations and Fleet</li><li>Power: tap or drag a column to set it, tap ENG/WPN/SHLD to zero or fill it, and presets (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press</li><li>Ships fire by default. One-off actions drop back to Fire next turn</li><li>The first turn frames your whole squadron, known enemies and the objective. Drag with two fingers to pan (one finger while a turn plays); MAP becomes CENTRE to snap back</li><li>Keys 1 to 9 select ships, Space or Enter engages</li><li>A pause to retarget when a new enemy appears in range mid-turn (Options to turn it off)</li><li>Ships steer around each other instead of ramming, and lancers break off earlier</li><li>Salvage pay for every enemy warship you destroy (half if you lose the field)</li><li>Every empire starts with one shipyard, one trade hub and one forge world</li><li>Offers depend on the system: three jobs per client, and four new kinds: Bounty Hunt, Recon Sweep, Rescue and Blockade</li><li>Move weapons and modules between your ships in the shipyard (refit fee), and rename ships</li></ul>
  <p><b>0.11.0</b></p><ul style="margin-top:0"><li>New art, HUD, screens, sound and battle camera</li></ul>
  <p><b>0.10.2</b></p><ul style="margin-top:0"><li>LEAVE: send any ship out of the system mid-mission. It escapes with the damage it has. If all your ships leave, the mission ends with no pay</li></ul>
  <p><b>0.10.1</b></p><ul style="margin-top:0"><li>Weapon ranges on the map: every armed weapon shows its reach inside its firing arc, with your shortest-range weapon drawn solid</li><li>Choose weapons each turn and give each its own target: tap a weapon to arm and select it, tap an enemy to aim it, tap the weapon again to hold it</li></ul>
@@ -5992,7 +5993,7 @@ function MUS_tick(){try{const E=AUD_S.E;if(!E||!AC||AC.state!=='running')return;
   MUS.cur=k;
   if(k){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUS.buf[k];s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);s.connect(g);g.connect(MUS.bus);s.start(t);MUS.src=s;MUS.g=g;}}
  // fade the generative score under a recorded track
- const gt=MUS.cur?0:.6;if(gt!==MUS.genT){MUS.genT=gt;E.mus.gain.cancelScheduledValues(t);E.mus.gain.setTargetAtTime(gt,t,.35);}
+ const gt=MUS.cur||OPT.music===false?0:.6;if(gt!==MUS.genT){MUS.genT=gt;E.mus.gain.cancelScheduledValues(t);E.mus.gain.setTargetAtTime(gt,t,.35);}
 }catch(e){}}
 setInterval(MUS_tick,150);
 </script>
