@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.10.2
+Version 0.12.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -13,8 +13,11 @@ On iPhone, open the link in Safari and choose Share > Add to Home Screen to play
 You take up to three ships on each mission. Each turn you give every ship a course and one action (or hand it to an AUTO captain), then tap ENGAGE. Every ship on both sides carries out its orders together for six seconds. The enemy chooses in secret.
 
 - **Course:** tap or drag in space (+ WAYPOINT adds up to five stops; tap the last one to brake to a stop there facing the target), or pick a tactical order (Strafe, Orbit, Lance, Evade, About, Stop). The dotted line shows exactly where you will go.
-- **Action:** Hold (bank weapon charge), Fire (release it when your guns bear), Scan (reveal the board, and yourself), Flank (top speed, no firing). A cloak adds Cloak, Strike (fire then cloak) and Ambush (decloak and fire). A tractor beam adds Tractor.
-- **Map:** pinch to zoom in or out, or tap MAP to see the whole battlefield.
+- **Orders by department:** HELM (Strafe, Orbit, Lance, Evade, About, Stop, Flank, Jump), TACTICAL (Hold to bank weapon charge, Fire to release it; a cloak adds Strike and Ambush), OPERATIONS (Scan, Cloak, Drones, Tractor) and FLEET (Leave, plus the ship switcher, AUTO, RETREAT and ENGAGE). Ships fire by default, and one-off actions drop back to Fire the next turn.
+- **Map:** pinch to zoom, drag with two fingers to pan (one finger while a turn plays), tap MAP to see the whole battlefield, or CENTRE to snap back after panning. The first turn frames your whole squadron, known enemies and the objective.
+- **Power:** tap or drag a column to set ENG, WPN or SHLD to that level (the bottom edge is zero), tap its label to zero or fill it, or pick a preset (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press.
+- **Keyboard:** 1 to 9 select ships, Space or Enter engages.
+- **New contacts:** if a new enemy appears within reach of one of your ships mid-turn, the turn pauses so you can retarget each ship (Options › New-contact pause turns it off).
 - **Squadron:** tap a ship or its button in the fleet bar to select it. Tap an enemy, or use ◀ ▶ on the target card, to set its target; FOCUS keeps its guns on that target, FREE lets them fire at anything in reach. Your ships share sensors.
 - **Jump, mines, drones:** Jump opens an aperture and brings the ship out anywhere you tap, but takes its weapons offline for two turns. Aft mines drop on top of any action every three turns. The Drone Swarm module launches four point-defence drones for three turns that can shoot down torpedoes.
 - **Railguns:** reach nearly across the battlefield (2,900). Slugs fly straight, so fast, jinking ships can dodge them, and you still need to see the target (your own sensors, a spotter or a scan).
@@ -35,19 +38,21 @@ You take up to three ships on each mission. Each turn you give every ship a cour
 | Longbow | Artillery | Twin railguns and the best sensors; lethal at range, helpless up close, so it jumps or cloaks when caught |
 | Leviathan | Capital ship | Slow and enormous, guns in every direction, most modules |
 
-Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships.
+Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships, rename them, and move fitted weapons and modules between them in the shipyard for a refit fee (so tech you can no longer buy stays in service).
 
 ## Missions
 
 - **Territory:** Strike (destroy the squadron), Capture Planet (destroy three defence batteries, then hold a Lander in low orbit through the end of two turns), Capture Starbase (disable it, then hold a Lander alongside).
-- **Pay only:** Raid Planet (destroy the batteries), Escort Convoy (get at least two of your client's three freighters across the map), Intercept Convoy (destroy escorted freighters before they cross the map, paid per kill), Assault Starbase (destroy it outright).
+- **Pay only:** Raid Planet (destroy the batteries), Escort Convoy (get at least two of your client's three freighters across the map), Intercept Convoy (destroy escorted freighters before they cross the map, paid per kill), Assault Starbase (destroy it outright), Bounty Hunt (destroy a named captain's ship), Recon Sweep (fly through three survey points), Rescue (get alongside a crippled ship at the end of a turn) and Blockade (keep a ship in the zone at the end of four turns).
+- **Offers fit the system:** each client offers three jobs: a territory job plus two that suit the kind of world (shipyards and fortresses want starbase assaults and blockades, trade hubs want convoy work, outposts and ruins want recon and rescues, and so on).
+- **Salvage:** every enemy warship you destroy pays 12% of its value, or half that if you lose the field.
 - **Defence:** Defend Planet and Defend Starbase are offered by a sector's owner when a neighbour threatens it. Lose and the sector falls.
 
 ## The galaxy
 
 Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Dominion (Khessaru), the Orrun Hegemony (Grul Anvil), the Vael Collective (The Bloom), the Thane Free Worlds (Freeport) and the Sylari Choir (Choirhold). The map has 96 named star systems strung along the spiral arms and joined by hyperlanes, and each empire's territory grows out from its capital, so borders follow the stars. Every system has a type (shipyard, trade hub, forge world, fortress world, ocean world, ancient ruins, nebula haven, frontier outpost and more), a population and a description, and battles there are fought over that kind of world. Core systems are worth three times a rim system and are defended by much stronger ships.
 
-- **Special systems:** shipyards (ships 3% cheaper each), trade hubs (patronage +10% each) and forge worlds (repairs 10% cheaper each, up to 40%) help you while an empire friendly to you (+25) holds them. They show as gold-ringed stars.
+- **Special systems:** shipyards (ships 3% cheaper each), trade hubs (patronage +10% each) and forge worlds (repairs 10% cheaper each, up to 40%) help you while an empire friendly to you (+25) holds them. They show as gold-ringed stars. Every empire starts with exactly one of each inside its borders.
 
 - **Contracts:** tap any border system to see the missions on offer from each neighbouring empire, and the defence contract from its owner. Then pick your squadron in the briefing.
 - **Difficulty comes from the map:** how deep the sector is, how big the defending empire is, and how far into the campaign you are. Contracts also keep pace with your three best ships. Building a stronger squadron is how you push into the core.
@@ -56,10 +61,38 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **The galaxy moves without you:** border clashes happen between missions. Any empire above 40% faces a coalition.
 - **Winning:** Conquest (an allied empire holds two thirds of the galaxy) or Balance of Power (two or more allied empires each hold at least 25%, together 75%).
 
-Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, screen shake, turn length, watch speed, tips) and the privacy policy.
+Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
 
 ## Files
 
 - `version.json`: the current version number. The game checks it on start and offers to update when it's newer than the copy the device has cached. Bump it together with `VERSION` in `index.html` on every release.
 
 - `index.html`: the whole game in one file (HTML, CSS and JavaScript, no build step).
+
+- `music/`: the two recorded music tracks (AAC).
+
+## Music
+
+- `music/title_theme.m4a` plays on the title and galaxy screens, `music/battle_mix.m4a` in battle. Both loop and crossfade, and the generative score fades out under them (it still plays the victory and defeat stingers). Turn music off in Options.
+
+## What changed in 0.12.0
+
+Built on the 0.11.0 presentation build, with: the recorded score; department-grouped battle orders; quick power controls; Fire as the default action; first-turn framing and map panning; number-key ship selection; a retarget pause for new contacts; ship-to-ship collision avoidance; salvage pay; one shipyard, trade hub and forge world per empire; system-specific offers and four new mission types; moving weapons and modules between ships; renaming ships.
+
+## What changed in 0.11.0 (presentation only)
+
+No rule, number, AI, mission, economy or save definition was changed. Every simulation function and data table is identical to 0.10.2 (machine-compared), and 24 seeded battles plus a campaign play out turn for turn the same as 0.10.2. Saves from 0.10.2 load as they are.
+
+- **Ships and space:** plated hull art, lit planets and nebulae, new weapon, shield, impact and destruction effects.
+- **Battle console:** rebuilt HUD for iPhone and iPad, with order rows above ENGAGE on phones, side rails on tablets and a first-turn coach strip (follows the Tips option).
+- **Galaxy map:** redrawn strategic plot with territories, fronts and campaign replay.
+- **Screens:** new title, shipyard, briefing, debrief, standings, saves and options.
+- **Sound:** re-synthesised effects and a generative score (still WebAudio, no audio files).
+- **Cinematics:** mission arrival card, engage commit, kill call-outs, victory and defeat banners, camera framing while a turn plays.
+- **Type:** Michroma, B612 and B612 Mono, embedded in the file (SIL Open Font License).
+
+Still one `index.html` with no build step. The file is larger (about 710 KB) because the fonts and new art code are inside it.
+
+Display fix: the torpedo range label is rounded (it could read "TORP 880.0000000000001").
+
+To put back the shield widget hiding 0.10.2 used on tablets in landscape, add `#hud #shw{display:none}` to the end of the last style block.
