@@ -1549,7 +1549,7 @@ const TIERC=[1200,2800],MC=[2200,4000],UPC=[800,1800,3500,6000],MK=['','I','II',
 const UPG={shd:{name:'Shields',d:'+20% shield strength per level'},arm:{name:'Armour',d:'+15% hull per level'},eng:{name:'Engines',d:'+8% speed, thrust and turning per level'},rct:{name:'Reactor',d:'+1 power to share between systems per level'}};
 const MODS={
  tractor:{name:'Tractor Beam',lab:'TRAC',price:2200,active:1,dur:3.5,cd:11,d:'Adds the Tractor order: pull the enemy toward you for a few seconds. Drag them into your forward guns or into a planet.'},
- drones:{name:'Drone Swarm',lab:'DRONES',price:2500,active:1,dur:18,cd:18,d:'Adds the Drones order: launch four point-defence drones that orbit you for three turns and shoot down torpedoes, missiles and bombs. You cannot fire on the turn you launch them.'},
+ drones:{name:'Drone Swarm',lab:'DRONES',price:2500,active:0,d:'Passive and automatic: four point-defence drones orbit the ship all battle and shoot down torpedoes, missiles and bombs. Nothing to order, and your guns keep firing. They pull in while you are cloaked.'},
  nanites:{name:'Repair Nanites',price:1800,active:0,d:'Slowly repairs hull during battle.'},
  phase:{name:'Phase Shifter',lab:'PHASE',price:3600,active:1,dur:1.6,cd:14,d:'Automatically slips out of phase when a hit is about to land, so shots and planets pass through you. Recharges in 14 seconds.'},
  cloak:{name:'Cloak',lab:'CLOAK',price:4500,active:1,dur:1e9,cd:12,d:'Adds the Cloak, Fire + Cloak and Ambush orders. Stay hidden as long as you like, but shields do not recharge and you cannot fire. Firing first from cloak earns the ambush bonus.'}
@@ -1581,7 +1581,7 @@ const ACT={
 function actList(s){const cl=isOn(s,'cloak');
  const lv=s.team==='p'&&!s.fixed&&s.role!=='frt'?['leave']:[];
  if(cl)return['hide','decloak','ambush'].concat(lv);
- const l=['hold','fire','scan','flank','fold'];if(s.hasMod.drones)l.push('drones');if(s.hasMod.tractor)l.push('tractor');if(s.hasMod.cloak)l.push('cloak','firecloak');return l.concat(lv);}
+ const l=['hold','fire','scan','flank','fold'];if(s.hasMod.tractor)l.push('tractor');if(s.hasMod.cloak)l.push('cloak','firecloak');return l.concat(lv);}
 function actOK(s,k){const A=ACT[k];if(k==='fold'&&s.foldCd>0)return false;if(k==='drones'&&isOn(s,'drones'))return false;if(A.mod&&(!s.hasMod[A.mod]||s.hasMod[A.mod].cd<1))return false;return true;}
 const firing=s=>turnT<TURN&&s.wpnLock<=0&&(s.act==='fire'||s.act==='ambush'||(s.act==='firecloak'&&turnT<TURN/2));
 function cloakOn(s){const m=s.hasMod.cloak;if(!m||m.act>0)return;m.act=MODS.cloak.dur;m.cd=0;sfx('cloak',vf(s));ring(s.x,s.y,50*s.scale,.4,s.S.rgb,2);
@@ -2060,7 +2060,7 @@ function buildShip(side,lo,x,y,a){
  s.fwd=H.arcs.beam<120&&!s.fixed;s.ps.side=s.orbit;s.style=side==='player'?'line':'raptor';
  return s;
 }
-const isOn=(s,k)=>!!(s&&s.hasMod[k]&&s.hasMod[k].act>0);
+const isOn=(s,k)=>!!(s&&s.hasMod[k]&&(k==='drones'?!(s.hasMod.cloak&&s.hasMod.cloak.act>0):s.hasMod[k].act>0));
 const eff=(s,k)=>.3+.7*s.sys[k]/100;
 const maxSpeed=s=>s.fixed?0:s.H.speed*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl);
 const accel=s=>s.H.accel*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl);
@@ -3096,7 +3096,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.12.1';
+var SCR_boot=1;const VERSION='0.12.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3155,7 +3155,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Music OFF now silences all music (the synthesized score no longer fades back in). Sound effects stay on</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Drone Swarm is now a passive module: its drones fly automatically all battle and there is no DRONES order</li></ul>
+ <p><b>0.12.1</b></p><ul style="margin-top:0"><li>Music OFF now silences all music (the synthesized score no longer fades back in). Sound effects stay on</li></ul>
  <p><b>0.12.0</b></p><ul style="margin-top:0"><li>A recorded score: a title theme on the title and galaxy screens and a battle mix in combat (Options › Music)</li><li>Orders are grouped by department: Helm, Tactical, Operations and Fleet</li><li>Power: tap or drag a column to set it, tap ENG/WPN/SHLD to zero or fill it, and presets (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press</li><li>Ships fire by default. One-off actions drop back to Fire next turn</li><li>The first turn frames your whole squadron, known enemies and the objective. Drag with two fingers to pan (one finger while a turn plays); MAP becomes CENTRE to snap back</li><li>Keys 1 to 9 select ships, Space or Enter engages</li><li>A pause to retarget when a new enemy appears in range mid-turn (Options to turn it off)</li><li>Ships steer around each other instead of ramming, and lancers break off earlier</li><li>Salvage pay for every enemy warship you destroy (half if you lose the field)</li><li>Every empire starts with one shipyard, one trade hub and one forge world</li><li>Offers depend on the system: three jobs per client, and four new kinds: Bounty Hunt, Recon Sweep, Rescue and Blockade</li><li>Move weapons and modules between your ships in the shipyard (refit fee), and rename ships</li></ul>
  <p><b>0.11.0</b></p><ul style="margin-top:0"><li>New art, HUD, screens, sound and battle camera</li></ul>
  <p><b>0.10.2</b></p><ul style="margin-top:0"><li>LEAVE: send any ship out of the system mid-mission. It escapes with the damage it has. If all your ships leave, the mission ends with no pay</li></ul>

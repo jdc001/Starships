@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.12.1
+Version 0.12.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -13,13 +13,13 @@ On iPhone, open the link in Safari and choose Share > Add to Home Screen to play
 You take up to three ships on each mission. Each turn you give every ship a course and one action (or hand it to an AUTO captain), then tap ENGAGE. Every ship on both sides carries out its orders together for six seconds. The enemy chooses in secret.
 
 - **Course:** tap or drag in space (+ WAYPOINT adds up to five stops; tap the last one to brake to a stop there facing the target), or pick a tactical order (Strafe, Orbit, Lance, Evade, About, Stop). The dotted line shows exactly where you will go.
-- **Orders by department:** HELM (Strafe, Orbit, Lance, Evade, About, Stop, Flank, Jump), TACTICAL (Hold to bank weapon charge, Fire to release it; a cloak adds Strike and Ambush), OPERATIONS (Scan, Cloak, Drones, Tractor) and FLEET (Leave, plus the ship switcher, AUTO, RETREAT and ENGAGE). Ships fire by default, and one-off actions drop back to Fire the next turn.
+- **Orders by department:** HELM (Strafe, Orbit, Lance, Evade, About, Stop, Flank, Jump), TACTICAL (Hold to bank weapon charge, Fire to release it; a cloak adds Strike and Ambush), OPERATIONS (Scan, Cloak, Tractor) and FLEET (Leave, plus the ship switcher, AUTO, RETREAT and ENGAGE). Ships fire by default, and one-off actions drop back to Fire the next turn.
 - **Map:** pinch to zoom, drag with two fingers to pan (one finger while a turn plays), tap MAP to see the whole battlefield, or CENTRE to snap back after panning. The first turn frames your whole squadron, known enemies and the objective.
 - **Power:** tap or drag a column to set ENG, WPN or SHLD to that level (the bottom edge is zero), tap its label to zero or fill it, or pick a preset (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press.
 - **Keyboard:** 1 to 9 select ships, Space or Enter engages.
 - **New contacts:** if a new enemy appears within reach of one of your ships mid-turn, the turn pauses so you can retarget each ship (Options › New-contact pause turns it off).
 - **Squadron:** tap a ship or its button in the fleet bar to select it. Tap an enemy, or use ◀ ▶ on the target card, to set its target; FOCUS keeps its guns on that target, FREE lets them fire at anything in reach. Your ships share sensors.
-- **Jump, mines, drones:** Jump opens an aperture and brings the ship out anywhere you tap, but takes its weapons offline for two turns. Aft mines drop on top of any action every three turns. The Drone Swarm module launches four point-defence drones for three turns that can shoot down torpedoes.
+- **Jump, mines, drones:** Jump opens an aperture and brings the ship out anywhere you tap, but takes its weapons offline for two turns. Aft mines drop on top of any action every three turns. The Drone Swarm module is passive: four point-defence drones fly with the ship all battle (except while cloaked) and shoot down torpedoes.
 - **Railguns:** reach nearly across the battlefield (2,900). Slugs fly straight, so fast, jinking ships can dodge them, and you still need to see the target (your own sensors, a spotter or a scan).
 - **Torpedoes:** Fusion (yellow, balanced), Antimatter (red, heavy but slow and short-ranged), Gravitational (blue, light but knocks the target off course and toward planets). Each mount upgrades Mk I to III.
 - **Weapons and ranges:** tap a weapon to arm and select it, tap again to hold it. Each armed weapon shows its range inside its firing arc on the map, with the shortest drawn solid. With a weapon selected, tap an enemy to give that weapon its own target.
