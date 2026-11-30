@@ -1547,6 +1547,7 @@ for(const r in RACEV){const t=RACEV[r];HORDER.forEach((k,i)=>{const B=HULLS[k];l
   price:Math.round((B.price*t.price+(t.free?MODS_P[t.free]*.6:0)+(t.wh?WH_P[t.wh]*stock.filter(x=>x==='torp').length:0))/100)*100,desc:t.trait+' '+B.desc});
  delete X.kesh;HULLS[vkey(k,r)]=X;});}
 const ROLE={esc:'Escort',sk:'Skirmisher',trans:'Transport',gun:'Gunship',line:'Line ship',art:'Artillery',cap:'Capital ship',base:'Starbase',bat:'Battery',frt:'Freighter'};
+for(const k in HULLS){const H=HULLS[k];H.tn=ROLE[H.role]&&!H.fixed&&!['frt','base','bat'].includes(H.role)?H.name+' ('+ROLE[H.role]+')':H.name;}
 const ROLEPREF={esc:300,sk:480,trans:650,gun:230,line:380,art:2300,cap:330,base:0,bat:0,frt:0};
 const WD={
  beam:{name:'Beam',price:1000,cd:2.4,range:520,dmg:17,dur:.6},
@@ -1697,7 +1698,7 @@ const EMP={
 const EORD=['terran','kesh','orrun','vael','thane','sylari'];
 const ename=()=>mission&&mission.foe?EMP[mission.foe].short.toUpperCase():'ENEMY';
 // what a unit is called in messages
-function uname(s){if(!s)return'';if(s.ace)return s.ace.toUpperCase();if(s.team==='p')return s.nm?s.nm.toUpperCase():s.H.name.toUpperCase();return(s.emp?EMP[s.emp].short.toUpperCase()+' ':'')+s.H.cls.toUpperCase();}
+function uname(s){if(!s)return'';if(s.ace)return s.ace.toUpperCase();if(s.team==='p')return s.nm?s.nm.toUpperCase():s.H.tn.toUpperCase();return(s.emp?EMP[s.emp].short.toUpperCase()+' ':'')+(s.H.tn||s.H.cls).toUpperCase();}
 // rep needed with ANY one of the listed empires to buy an item
 const UNLOCK={
  hull:{wasp:[['thane',10],['kesh',10]],lander:[['terran',10],['orrun',10]],warhound:[['thane',15],['terran',15]],halberd:[['terran',30],['kesh',30]],longbow:[['terran',25],['vael',20]],leviathan:[['orrun',45],['terran',55]]},
@@ -2696,7 +2697,7 @@ function start(c,idx){
  else c.fleet.forEach((f,k)=>{const[fx,fy]=FORM[k];mk(f.lo,ex-fx,ey+fy,Math.PI,f.pers);});
  mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.reinfDone=false;mission._mk=mk;mission.reinf=deepIn(c)?genEnemy(Math.max(2500,c.ev*.4),c.foe):null;
  {const n=allyCount(c),CE=EMP[c.client],L=fleet[0];for(let k=0;k<n;k++){const a=buildShip('player',genEnemy(allyBudget(c),c.client),L.x-140,L.y+(k?-1:1)*360,L.a);
-  a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.name;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
+  a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
   if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');}
 
  if(M==='bounty'){const es=ships.filter(s=>s.team==='e'&&!s.fixed),a=es.sort((x,y)=>y.maxHull-x.maxHull)[0];
@@ -2728,8 +2729,8 @@ function endBattle(r){
  // your ships come home with their damage, or they don't come home
  const lines=[];resDep=[];
  for(const s of fleet){const f=save.fleet[s.fi];if(!f)continue;
-  resDep.push(s.fi);if(s.alive||s.left){f.dmg=clamp(1-s.hull/s.maxHull,0,1);lines.push(`${f.n} (${HULLS[f.lo.hull].name}) · hull ${Math.round(100-f.dmg*100)}%${f.dmg>.005?' · repair '+repairCost(f).toLocaleString()+' cr':''}`);}
-  else{f.wreck=1;f.dmg=1;lines.push(`<span style="color:#ff6b5a">${f.n} (${HULLS[f.lo.hull].name}) destroyed · salvage ${salvageCost(f).toLocaleString()} cr</span>`);}}
+  resDep.push(s.fi);if(s.alive||s.left){f.dmg=clamp(1-s.hull/s.maxHull,0,1);lines.push(`${f.n} (${HULLS[f.lo.hull].tn}) · hull ${Math.round(100-f.dmg*100)}%${f.dmg>.005?' · repair '+repairCost(f).toLocaleString()+' cr':''}`);}
+  else{f.wreck=1;f.dmg=1;lines.push(`<span style="color:#ff6b5a">${f.n} (${HULLS[f.lo.hull].tn}) destroyed · salvage ${salvageCost(f).toLocaleString()} cr</span>`);}}
  // salvage: every enemy warship you destroy is worth something to the breakers (all of it if you hold the field, half if you don't)
  const sk=ships.filter(s=>s.team==='e'&&!s.alive&&!s.left&&!s.escaped&&!s.fixed&&s.role!=='frt');
  let salv=Math.round(Math.min(sk.reduce((a,s)=>a+(s.loV||s.H.price),0)*.04,m.reward*.15)*(win?1:.5)/10)*10;r.salvN=sk.length;
@@ -2773,7 +2774,7 @@ let resDep=[];
 function resLines(){const dmg=save.fleet.filter(f=>!f.wreck&&f.dmg>.005),tot=dmg.reduce((a,f)=>a+repairCost(f),0);
  let h=resDep.map(i=>{const f=save.fleet[i];if(!f)return'';const X=HULLS[f.lo.hull];
   return`<div class="row" style="display:flex;align-items:center;gap:10px;padding:8px 10px"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:80px;opacity:${f.wreck?.3:1}">
-   <div style="flex:1"><b style="font-size:14px;letter-spacing:.08em">${f.n.toUpperCase()}</b> <span style="opacity:.6;font-size:12px">${X.name}</span><br>
+   <div style="flex:1"><b style="font-size:14px;letter-spacing:.08em">${f.n.toUpperCase()}</b> <span style="opacity:.6;font-size:12px">${X.tn}</span><br>
    ${f.wreck?'<span style="color:#ff6b5a">Destroyed</span>':`Hull <b style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`}</div>
    ${f.wreck?`<button class="btn sm" data-act="rsalv" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE ${salvageCost(f).toLocaleString()}</button>`:f.dmg>.005?`<button class="btn sm gold" data-act="rrep" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR ${repairCost(f).toLocaleString()}</button>`:'<span style="color:#7dffb0;font-size:12px">READY</span>'}</div>`;}).join('');
  if(dmg.length)h+=`<button class="btn gold" data-act="rrepall" ${dmg.some(f=>repairCost(f)<=save.credits)?'':'disabled'}>REPAIR ALL${dmg.length>resDep.length?' '+dmg.length+' SHIPS':''} · ${tot.toLocaleString()} cr</button>${tot>save.credits?'<div style="font-size:12px;opacity:.7;margin-top:4px">Not enough for everything: the cheapest repairs go first.</div>':''}`;
@@ -3092,7 +3093,7 @@ let fbK='';
 function updFleetBar(force){const el=$('#fleet');if(!el||!player)return;
  const k=fleet.map(s=>[s.alive,s===player,s.auto,s.act,Math.round(s.hull/s.maxHull*20)].join()).join('|')+state;if(!force&&k===fbK)return;fbK=k;
  el.innerHTML=fleet.map((s,i)=>{const hp=Math.max(0,s.hull/s.maxHull);return`<button class="fs${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}"><span class="n">${i+1} ${s.nm.toUpperCase()}</span>
-  <span class="c">${s.left?'LEFT THE SYSTEM':s.alive?(s.auto?'AUTO CAPTAIN':HULLS[s.hk].cls.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
+  <span class="c">${s.left?'LEFT THE SYSTEM':s.alive?(s.auto?'AUTO CAPTAIN':s.H.tn.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
   ${s.alive?`<em class="au${s.auto?' on':''}" data-auto="${i}">AUTO</em>`:''}</button>`;}).join('');
  const o=$('#obj');if(o)o.textContent=objText();
  // ship switcher beside ENGAGE: one button per ship, right under your thumb
@@ -3133,7 +3134,7 @@ function updHUD(){
  if(state==='galaxy')return;if(!player||++hf%3)return;
  const T=player.tgt&&player.tgt.alive?player.tgt:null;enemy=T;
  const pc=player.hull/player.maxHull;
- $('#pName').textContent=(player.nm||'').toUpperCase()+' · '+player.H.name.toUpperCase();
+ $('#pName').textContent=(player.nm||'').toUpperCase()+' · '+player.H.tn.toUpperCase();
  $('#pBar').style.width=Math.max(0,pc*100)+'%';$('#pBar').style.background=pc<.3?'#ff5a4a':'var(--cy)';$('#pHp').textContent=Math.max(0,Math.round(pc*100))+'%';
  if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;$('#eName').textContent=uname(T);$('#eBar').style.width=Math.max(0,ec*100)+'%';$('#eHp').textContent=sv?Math.max(0,Math.round(ec*100))+'%':'??';}
  else{$('#eName').textContent='NO TARGET';$('#eBar').style.width='0%';$('#eHp').textContent='';}
@@ -3160,12 +3161,12 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.14.0';
+var SCR_boot=1;const VERSION='0.14.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
 function slotSummary(d){if(!d||!d.g)return'Empty';const top=EORD.slice().sort((a,b)=>(d.g.rep[b]||0)-(d.g.rep[a]||0))[0];
- const fl=d.fleet||(d.lo?[{lo:d.lo}]:[]);return`${fl.length} ship${fl.length===1?'':'s'}${fl[0]?' ('+fl.map(f=>HULLS[f.lo.hull]?HULLS[f.lo.hull].name:'?').slice(0,3).join(', ')+')':''} · ${d.g.n} contracts · closest to the ${EMP[top].short}`;}
+ const fl=d.fleet||(d.lo?[{lo:d.lo}]:[]);return`${fl.length} ship${fl.length===1?'':'s'}${fl[0]?' ('+fl.map(f=>HULLS[f.lo.hull]?HULLS[f.lo.hull].tn:'?').slice(0,3).join(', ')+')':''} · ${d.g.n} contracts · closest to the ${EMP[top].short}`;}
 function fmtDate(t){try{return new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return'';}}
 function sanitize(s){if(!s||!s.g||!s.g.own||s.g.own.length!==SECT.length)return null;s=migrate(s);if(!s)return null;s.g.offers={};return s;}
 let titleBack='title',lineup=null;
@@ -3219,7 +3220,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Holdings: every system you capture for a client becomes yours. It pays you after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Gold diamonds on the galaxy map mark them</li><li>Allied support: a client at +10 sends one of its ships to fight beside you, two at +25 if it holds 15% of the galaxy</li><li>Deep in hostile space the enemy calls in reinforcements mid-battle</li><li>Tech level from size: bigger empires field stronger fleets and build cheaper ships; below 10% of the galaxy an empire can't build artillery or capital ships, and a fallen empire builds nothing</li><li>Capital ships cost 5 command points, so you can field two</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Every ship's class shows its type in brackets, for example Mortar (Artillery), in battle, in the briefing and in the shipyard</li><li>Command points show as the ship's cost out of the 10 allowed (for example 3/10 CP) in the briefing, the Buy tab and the shipyard</li></ul>
+ <p><b>0.14.0</b></p><ul style="margin-top:0"><li>Holdings: every system you capture for a client becomes yours. It pays you after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Gold diamonds on the galaxy map mark them</li><li>Allied support: a client at +10 sends one of its ships to fight beside you, two at +25 if it holds 15% of the galaxy</li><li>Deep in hostile space the enemy calls in reinforcements mid-battle</li><li>Tech level from size: bigger empires field stronger fleets and build cheaper ships; below 10% of the galaxy an empire can't build artillery or capital ships, and a fallen empire builds nothing</li><li>Capital ships cost 5 command points, so you can field two</li></ul>
  <p><b>0.13.0</b></p><ul style="margin-top:0"><li>Every empire now builds its own version of each class (escort, skirmisher, transport, gunship, line ship, artillery, capital ship), with its own stats, stock weapons and fitted modules. The shipyard's Buy tab picks a class, then shows all six</li><li>Ships unlock by your standing with the empire that builds them (escorts at 0 up to capital ships at +45) and get cheaper the better you stand, up to 20% off</li><li>Command points: up to 4 ships per mission within 10 points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5)</li><li>Torpedoes are now cheap starter weapons. Fusion warheads hit lighter, Antimatter is the heavy hitter, and the new Singularity warhead pulls nearby enemy ships toward the blast and damages them all (it replaces Gravitational)</li><li>Bombs are now Siege Bombs: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small ships</li><li>Each weapon's role is explained in the shipyard</li></ul>
  <p><b>0.12.4</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
  <p><b>0.12.3</b></p><ul style="margin-top:0"><li>Salvage pay cut: 4% of each destroyed warship's value, capped at 15% of the contract's pay (half that if you lose the field)</li></ul>
@@ -3271,7 +3273,7 @@ function galPanels(){const g=save.g;
  $('#greps').innerHTML=EORD.map(e=>{const r=repOf(e),a=alive(e);return`<span style="color:${EMP[e].col};opacity:${a?1:.35}"><b>${EMP[e].short}</b><i>${Math.round(shareOf(e)*100)}% · ${r>0?'+':''}${r}</i></span>`;}).join('');
  let h='';
  if(gal.sel<0){const ok=save.fleet.filter(opOK).length,hurt=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).length,wr=save.fleet.length-ok;
-  h=`<h3>FLEET OF ${save.fleet.length} · RATING ${Math.round(fleetValue()).toLocaleString()}</h3><p>${save.fleet.map(f=>`${f.n} <span style="opacity:.6">${HULLS[f.lo.hull].name}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join(' · ')}</p>${hurt||wr?`<p style="color:#ffd166">${hurt?hurt+' damaged':''}${hurt&&wr?', ':''}${wr?wr+' wrecked':''}. The shipyard can fix that.</p>`:''}<p>Tap a star near a border to see the work on offer there. Gold-ringed stars are shipyards, trade hubs and forge worlds that help you while a friendly empire holds them. Core systems pay more and fight harder.</p>
+  h=`<h3>FLEET OF ${save.fleet.length} · RATING ${Math.round(fleetValue()).toLocaleString()}</h3><p>${save.fleet.map(f=>`${f.n} <span style="opacity:.6">${HULLS[f.lo.hull].tn}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join(' · ')}</p>${hurt||wr?`<p style="color:#ffd166">${hurt?hurt+' damaged':''}${hurt&&wr?', ':''}${wr?wr+' wrecked':''}. The shipyard can fix that.</p>`:''}<p>Tap a star near a border to see the work on offer there. Gold-ringed stars are shipyards, trade hubs and forge worlds that help you while a friendly empire holds them. Core systems pay more and fight harder.</p>
   ${g.log.length?`<div class="news"><div class="nh">GALAXY NEWS${gal.anim?' · REPLAYING':''}</div>${g.log.slice(0,8).map(l=>`<div class="ni">${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:''}`;}
  else{const S=SECT[gal.sel],o=g.own[gal.sel],cs=contractsFor(gal.sel);
   const T=STYPE[S.type];h=`<h3 style="color:${EMP[o].col}">${S.name.toUpperCase()}</h3><p><b>${T.n}</b> · ${RNAME[S.r].toLowerCase()} system · worth ${'★'.repeat(S.val)} · population ${S.pop} · held by the <span style="color:${EMP[o].col}">${EMP[o].name}</span></p>
@@ -3283,7 +3285,7 @@ function galPanels(){const g=save.g;
    for(const ty of c.types){const k=contract(gal.sel,c.client,ty,c.foe),[tl,tc]=threat(k.ev,k.st),M=MT[ty];
     const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val;
     h+=`<button class="ct" data-gact="go" data-arg="${gal.sel}:${c.client}:${ty}:${c.foe}"><div style="display:flex;justify-content:space-between;gap:6px"><b>${M.name.toUpperCase()}</b><span>${ty==='convoy'?'<small style="opacity:.6">up to </small>':''}${cr(k.reward)}</span></div>
-     <p>${M.terr?'Wins the sector':M.def?'Keeps the sector':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].name).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
+     <p>${M.terr?'Wins the sector':M.def?'Keeps the sector':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].tn).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
      <p><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span> <span class="stars">${'★'.repeat(k.st)}${'☆'.repeat(4-k.st)}</span> · ${E.short} +${rg}, ${F.short} −${rl}${k.coal?' · COALITION BOUNTY':''}${k.marked?' · THEY ARE HUNTING YOU':''}</p></button>`;}}
   h+=`<button class="btn alt sm" data-gact="desel" style="margin-top:8px">CLOSE</button>`;}
  $('#gbot').innerHTML=h;gal.k='';galGeom();
@@ -3386,13 +3388,13 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  let h=`<div class="hdr"><h2>${M.name.toUpperCase()}</h2>${cr(save.credits)}</div><div class="tag">${S.name.toUpperCase()} · FOR THE <span style="color:${E.col}">${E.short.toUpperCase()}</span> · AGAINST THE <span style="color:${F.col}">${F.short.toUpperCase()}</span></div>
  <p style="font-size:13.5px;line-height:1.5;opacity:.88">${M.d}</p>
  <div class="row"><div class="t"><b style="color:${F.col}">OPPOSITION</b><span class="stars">${'★'.repeat(c.st)}${'☆'.repeat(4-c.st)}</span></div>
- ${c.fleet.map(f=>`<p><b>${HULLS[f.lo.hull].name}</b> ${ROLE[HULLS[f.lo.hull].role].toLowerCase()}, ${AIS[f.pers].label.toLowerCase()} captain · ${loSummary(f.lo)}</p>`).join('')}
+ ${c.fleet.map(f=>`<p><b>${HULLS[f.lo.hull].tn}</b> · ${AIS[f.pers].label.toLowerCase()} captain · ${loSummary(f.lo)}</p>`).join('')}
  ${M.st==='base'&&!M.def?'<p><b>Starbase</b> with beams, torpedoes and a missile battery, and heavy shields</p>':''}${M.st==='planet'&&!M.def?'<p><b>Three defence batteries</b> in orbit, each with a beam and a torpedo tube</p>':''}${M.st==='convoy'?'<p><b>Three freighters</b>, unarmed, making for the far edge of the map</p>':''}${M.st==='escort'?'<p style="color:#7dffb0">On your side: three unarmed freighters. They fly themselves to the far edge.</p>':''}
  ${M.def?`<p style="color:#7dffb0">On your side: ${M.st==='base'?'the starbase':'three defence batteries'}, fighting on their own.</p>`:''}</div>
  <p style="font-size:13px">Pay ${cr(c.reward)}${c.type==='convoy'?' if all three freighters die, a third of it per kill':''} · against this squadron: <span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span></p>
  <div class="tag" style="margin-bottom:2px">CHOOSE UP TO ${MAXDEPLOY} SHIPS · DAMAGE CARRIES OVER</div>`;
  save.fleet.forEach((f,i)=>{const on=brief.pick.includes(i),X=HULLS[f.lo.hull];
-  h+=`<div class="row ${on?'cur':''}"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.6">${X.name.toUpperCase()} · ${ROLE[X.role].toUpperCase()}</span></div>
+  h+=`<div class="row ${on?'cur':''}"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.6">${X.tn.toUpperCase()}</span></div>
   <div style="display:flex;gap:8px;align-items:center"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:96px;opacity:${f.wreck?.3:1}">
   <p style="margin:0">${f.wreck?'<b style="color:#ff6b5a">Wrecked</b>':`Hull <b style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`} · ${loSummary(f.lo)}</p></div>
   ${f.wreck?`<button class="btn alt sm" data-act="bsalvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE · ${salvageCost(f).toLocaleString()} cr</button>`:`<button class="btn sm ${on?'':'alt'}" data-act="bpick" data-arg="${i}">${on?'✓ DEPLOYED':'DEPLOY'}</button>`}
@@ -3402,7 +3404,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  const st=$('#scrBox').scrollTop,same=$('#scrBox').dataset.k==='brief';show(h);$('#scrBox').dataset.k='brief';if(same)$('#scrBox').scrollTop=st;}
 function standings(){const g=save.g,pat=patronage(),dsc=discount();
  const st=r=>r>=50?['ALLIED','#7dffb0']:r>=25?['FRIENDLY','#5fe3ff']:r>-40?['NEUTRAL','#cfe9f2']:r>-60?['HOSTILE · REFUSES WORK','#ff9a6b']:['HUNTING YOU','#ff5a4a'];
- const ul=e=>{const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].name:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push(`<span style="opacity:${repOf(e)>=r?1:.45}">${nm} (${r})</span>`);}return o.join(', ');};
+ const ul=e=>{const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].tn:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push(`<span style="opacity:${repOf(e)>=r?1:.45}">${nm} (${r})</span>`);}return o.join(', ');};
  show(`<div class="hdr"><h2>STANDINGS</h2>${cr(save.credits)}</div><div class="tag">${g.n} CONTRACTS · ${save.wins}W ${save.losses}L · PATRONAGE ${pat} CR PER WIN · SHIPYARD DISCOUNT ${dsc}%</div>
  <p style="font-size:13px;opacity:.85">Friendly-held special systems: <b>${perkCount('shipyard')}</b> shipyards (ships 3% cheaper each), <b>${perkCount('trade')}</b> trade hubs (patronage +10% each), <b>${perkCount('forge')}</b> forge worlds (repairs 10% cheaper each, up to 40%). Gold-ringed stars on the map are special systems.</p>
  ${EORD.map(e=>{const E=EMP[e],r=repOf(e),[sl,sc]=st(r);return`<div class="row"><div class="t"><b style="color:${E.col}">${E.name.toUpperCase()}</b><span style="color:${sc};font-size:12px">${sl}</span></div>
@@ -3417,12 +3419,12 @@ function yard(){
  save.sel=clamp(save.sel|0,0,save.fleet.length-1);
  const f=curShip(),lo=f.lo,H=HULLS[lo.hull],tabs=['ship','buy','systems','weapons','modules'];
  let h=`<div class="hdr"><h2>SHIPYARD</h2>${cr(save.credits)}</div>
- <div class="chips" style="margin-bottom:6px">${save.fleet.map((x,i)=>`<button class="btn sm ${i===save.sel?'':'alt'}" data-act="selship" data-arg="${i}">${x.n.toUpperCase()}<span style="opacity:.7"> · ${HULLS[x.lo.hull].name.toUpperCase()}${x.wreck?' · WRECK':x.dmg>.005?' · '+Math.round(100-x.dmg*100)+'%':''}</span></button>`).join('')}</div>
+ <div class="chips" style="margin-bottom:6px">${save.fleet.map((x,i)=>`<button class="btn sm ${i===save.sel?'':'alt'}" data-act="selship" data-arg="${i}">${x.n.toUpperCase()}<span style="opacity:.7"> · ${HULLS[x.lo.hull].tn.toUpperCase()}${x.wreck?' · WRECK':x.dmg>.005?' · '+Math.round(100-x.dmg*100)+'%':''}</span></button>`).join('')}</div>
  <div class="tabs">${tabs.map(t=>`<button class="${t===yardTab?'on':''}" data-act="tab" data-arg="${t}">${t==='ship'?f.n.toUpperCase():t==='buy'?'BUY SHIPS':t.toUpperCase()}</button>`).join('')}</div>`;
  const wrecked=f.wreck&&['systems','weapons','modules'].includes(yardTab);
  if(wrecked)h+=`<p style="font-size:13px;color:#ff9a6b">${f.n} is a wreck. Salvage it before refitting.</p>`;
  if(yardTab==='ship'){
-  h+=`<div class="row cur"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.6">${H.name.toUpperCase()} · ${ROLE[H.role].toUpperCase()}</span></div>
+  h+=`<div class="row cur"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.6">${H.tn.toUpperCase()}</span></div>
   <img src="${shipPic('line',lo.hull,'95,227,255',lo.mounts.filter(m=>m.t))}" style="width:170px;display:block;margin:2px 0;opacity:${f.wreck?.3:1}"><p>${H.desc}</p><p>${loSummary(lo)}</p>
   <div class="kv"><span>Hull <b>${f.wreck?0:Math.round(100-f.dmg*100)}%</b></span><span>Value <b>${loValue(lo).toLocaleString()}</b></span><span>Sensors <b>${Math.round((H.sens||1)*100)}%</b></span></div>
   ${f.wreck?`<button class="btn gold sm" data-act="salvage" data-arg="${save.sel}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE AND REBUILD · ${salvageCost(f).toLocaleString()} cr</button>`:f.dmg>.005?`<button class="btn gold sm" data-act="repair" data-arg="${save.sel}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:'<p style="color:var(--cy)">Fully repaired</p>'}
@@ -3431,7 +3433,7 @@ function yard(){
  if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET;
   h+=`<p style="font-size:13px;opacity:.8">Every hull fills a different role. Empires that like you sell their designs. New ships come with stock weapons. Hangar ${save.fleet.length}/${MAXFLEET}.${discount()?` <span style="color:#ffe066">Patron discount ${discount()}%.</span>`:''}</p>`;
   for(const k of HORDER){const X=HULLS[k],lk=!unlocked('hull',k),p=hullPrice(k),rc=ROLECOL[X.role];
-   h+=`<div class="shipcard" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.name.toUpperCase()}</b><span class="sc-role">${ROLE[X.role].toUpperCase()}</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
+   h+=`<div class="shipcard" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.tn.toUpperCase()}</b><span class="sc-role">${ROLE[X.role].toUpperCase()}</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
    <div class="sc-body"><img src="${shipPic('line',k,'95,227,255')}" class="sc-img" style="opacity:${lk?.55:1}">${statBars(X)}</div>
    <p class="sc-desc">${X.desc}</p>
    <div class="sc-kit"><span>Weapons <b>${X.stock.map(t=>WD[t].name).join(', ')}</b></span><span>Mounts <b>${X.mounts}+2</b></span><span>Modules <b>${X.mods}</b></span><span>Beams <b>${arcTxt(X.arcs.beam)}</b></span></div>
@@ -3508,25 +3510,25 @@ function act(a,arg){
   case'rrep':case'rsalv':{const f=save.fleet[+arg];if(!f)return;const c=a==='rrep'?repairCost(f):salvageCost(f);if(c>save.credits)return;save.credits-=c;if(a==='rrep')f.dmg=0;else{f.wreck=0;f.dmg=0;}persist();resRefresh();msg(f.n.toUpperCase()+(a==='rrep'?' REPAIRED':' REBUILT'),'#7dffb0');break;}
   case'rrepall':{const L=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).sort((x,y)=>repairCost(x)-repairCost(y));let n=0;for(const f of L){const c=repairCost(f);if(c>save.credits)continue;save.credits-=c;f.dmg=0;n++;}persist();resRefresh();msg(n?n+' SHIP'+(n>1?'S':'')+' REPAIRED':'NOT ENOUGH CREDITS',n?'#7dffb0':'#ff9a6b');break;}
   case'buyq':{const X=HULLS[arg],p=hullPrice(arg);if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET||p>save.credits)return;
-   show(`<h2>BUY A ${X.name.toUpperCase()}?</h2><img src="${shipPic('line',arg,'95,227,255')}" style="width:200px;display:block;margin:6px auto">
+   show(`<h2>BUY A ${X.tn.toUpperCase()}?</h2><img src="${shipPic('line',arg,'95,227,255')}" style="width:200px;display:block;margin:6px auto">
    <div class="stats"><div><span>Price</span><span class="cr">${p.toLocaleString()} cr</span></div><div><span>Your credits</span><span>${save.credits.toLocaleString()} cr</span></div><div><span>Left after</span><span class="cr">${(save.credits-p).toLocaleString()} cr</span></div><div><span>Hangar</span><span>${save.fleet.length+1}/${MAXFLEET}</span></div></div>
    <button class="btn gold" data-act="buyship" data-arg="${arg}">BUY IT</button><button class="btn alt" data-act="tab" data-arg="buy">CANCEL</button>`);break;}
   case'tradepick':{const X=HULLS[arg],p=hullPrice(arg);if(!unlocked('hull',arg))return;
-   show(`<h2>TRADE IN FOR A ${X.name.toUpperCase()}</h2><div class="tag">PRICE ${p.toLocaleString()} CR · YOU HAVE ${save.credits.toLocaleString()} CR</div><p style="font-size:13px;opacity:.8">Choose the ship you want to hand over. It goes with everything fitted to it, and its value comes off the price.</p>
-   ${save.fleet.map((f,i)=>{const v=sellVal(f),net=p-v,ok=net<=save.credits;return`<div class="row"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.65">${HULLS[f.lo.hull].name.toUpperCase()}${f.wreck?' · WRECK':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span></div>
+   show(`<h2>TRADE IN FOR A ${X.tn.toUpperCase()}</h2><div class="tag">PRICE ${p.toLocaleString()} CR · YOU HAVE ${save.credits.toLocaleString()} CR</div><p style="font-size:13px;opacity:.8">Choose the ship you want to hand over. It goes with everything fitted to it, and its value comes off the price.</p>
+   ${save.fleet.map((f,i)=>{const v=sellVal(f),net=p-v,ok=net<=save.credits;return`<div class="row"><div class="t"><b>${f.n.toUpperCase()}</b><span style="font-size:12px;opacity:.65">${HULLS[f.lo.hull].tn.toUpperCase()}${f.wreck?' · WRECK':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span></div>
     <div style="display:flex;gap:10px;align-items:center"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:110px;opacity:${f.wreck?.35:1}"><p style="margin:0">Trade-in value <b class="cr">${v.toLocaleString()} cr</b><br>${net>=0?`You pay <b class="cr">${net.toLocaleString()} cr</b>`:`You get back <b class="cr">${(-net).toLocaleString()} cr</b>`}</p></div>
     <button class="btn sm ${ok?'gold':''}" data-act="tradeq" data-arg="${arg}:${i}" ${ok?'':'disabled'}>${ok?'TRADE THIS SHIP':'NOT ENOUGH CREDITS'}</button></div>`;}).join('')}
    <button class="btn alt" data-act="tab" data-arg="buy">CANCEL</button>`);break;}
   case'tradeq':{const[hk,si]=arg.split(':'),f=save.fleet[+si],X=HULLS[hk],p=hullPrice(hk),v=sellVal(f),net=p-v;if(!f||net>save.credits)return;
    show(`<h2>CONFIRM TRADE-IN</h2><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0"><img src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}" style="width:120px;opacity:.7"><b style="font-size:22px;color:#ffe066">→</b><img src="${shipPic('line',hk,'95,227,255')}" style="width:120px"></div>
-   <div class="stats"><div><span>You hand over</span><span>${f.n} (${HULLS[f.lo.hull].name})</span></div><div><span>Trade-in value</span><span class="cr">${v.toLocaleString()} cr</span></div><div><span>${X.name} price</span><span class="cr">${p.toLocaleString()} cr</span></div>
+   <div class="stats"><div><span>You hand over</span><span>${f.n} (${HULLS[f.lo.hull].tn})</span></div><div><span>Trade-in value</span><span class="cr">${v.toLocaleString()} cr</span></div><div><span>${X.tn} price</span><span class="cr">${p.toLocaleString()} cr</span></div>
    <div><span>${net>=0?'You pay':'You get back'}</span><span class="cr">${Math.abs(net).toLocaleString()} cr</span></div><div><span>Credits after</span><span class="cr">${(save.credits-net).toLocaleString()} cr</span></div></div>
-   <p style="font-size:13px;opacity:.8">The new ${X.name} keeps the name ${f.n} and comes with stock weapons. Upgrades, weapons and modules on the old ship go with it.</p>
+   <p style="font-size:13px;opacity:.8">The new ${X.tn} keeps the name ${f.n} and comes with stock weapons. Upgrades, weapons and modules on the old ship go with it.</p>
    <button class="btn gold" data-act="tradeship" data-arg="${arg}">TRADE IT IN</button><button class="btn alt" data-act="tradepick" data-arg="${hk}">BACK</button>`);break;}
   case'tradeship':{const[hk,si]=arg.split(':'),i=+si,f=save.fleet[i],p=hullPrice(hk),net=p-(f?sellVal(f):0);if(!f||!unlocked('hull',hk)||net>save.credits)return;
-   save.credits-=net;save.fleet[i]={n:f.n,lo:newLo(hk),dmg:0,wreck:0};save.sel=i;persist();msg(f.n.toUpperCase()+' IS NOW A '+HULLS[hk].name.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
-  case'buyship':{if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET)return;const p=hullPrice(arg);if(p>save.credits)return;save.credits-=p;save.fleet.push(newShipRec(arg));save.sel=save.fleet.length-1;persist();msg('NEW SHIP: '+curShip().n.toUpperCase()+' · '+HULLS[arg].name.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
-  case'sellship':{if(save.fleet.length<2)return;show(`<h2>${cf.wreck?'SCRAP':'SELL'} ${cf.n.toUpperCase()}?</h2><p style="font-size:14px;opacity:.8">You get ${sellVal(cf).toLocaleString()} cr for the ${HULLS[lo.hull].name} and everything fitted to it.</p><button class="btn" data-act="sellship2">${cf.wreck?'SCRAP':'SELL'}</button><button class="btn alt" data-act="yard">CANCEL</button>`);break;}
+   save.credits-=net;save.fleet[i]={n:f.n,lo:newLo(hk),dmg:0,wreck:0};save.sel=i;persist();msg(f.n.toUpperCase()+' IS NOW A '+HULLS[hk].tn.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
+  case'buyship':{if(!unlocked('hull',arg)||save.fleet.length>=MAXFLEET)return;const p=hullPrice(arg);if(p>save.credits)return;save.credits-=p;save.fleet.push(newShipRec(arg));save.sel=save.fleet.length-1;persist();msg('NEW SHIP: '+curShip().n.toUpperCase()+' · '+HULLS[arg].tn.toUpperCase(),'#ffe066');yardTab='ship';yard();$('#scrBox').scrollTop=0;break;}
+  case'sellship':{if(save.fleet.length<2)return;show(`<h2>${cf.wreck?'SCRAP':'SELL'} ${cf.n.toUpperCase()}?</h2><p style="font-size:14px;opacity:.8">You get ${sellVal(cf).toLocaleString()} cr for the ${HULLS[lo.hull].tn} and everything fitted to it.</p><button class="btn" data-act="sellship2">${cf.wreck?'SCRAP':'SELL'}</button><button class="btn alt" data-act="yard">CANCEL</button>`);break;}
   case'sellship2':{if(save.fleet.length<2)return;save.credits+=sellVal(cf);save.fleet.splice(save.sel,1);save.sel=0;persist();yardTab='ship';yard();break;}
   case'repair':case'brepair':{const f=save.fleet[+arg],c=f?repairCost(f):0;if(!f||f.wreck||c>save.credits)return;save.credits-=c;f.dmg=0;persist();a==='repair'?yard():briefScreen();break;}
   case'salvage':case'bsalvage':{const f=save.fleet[+arg],c=f?salvageCost(f):0;if(!f||!f.wreck||c>save.credits)return;save.credits-=c;f.wreck=0;f.dmg=0;persist();msg(f.n.toUpperCase()+' REBUILT','#7dffb0');a==='salvage'?yard():briefScreen();break;}
@@ -4846,7 +4848,7 @@ function buildHUD(){
 function updFleetBar(force){const el=$('#fleet');if(!el||!player)return;
  const k=fleet.map(s=>[s.alive,s===player,s.auto,s.act,Math.round(s.hull/s.maxHull*20)].join()).join('|')+state;if(!force&&k===fbK)return;fbK=k;
  el.innerHTML=fleet.map((s,i)=>{const hp=Math.max(0,s.hull/s.maxHull);return`<button class="fs${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}"><span class="n">${i+1} ${HUD_esc(s.nm.toUpperCase())}</span>
-  <span class="c">${s.left?'LEFT THE SYSTEM':s.alive?(s.auto?'AUTO CAPTAIN':HULLS[s.hk].cls.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
+  <span class="c">${s.left?'LEFT THE SYSTEM':s.alive?(s.auto?'AUTO CAPTAIN':s.H.tn.toUpperCase()+' · '+ACT[s.act].lab):'LOST'}</span><i style="width:${hp*100}%;background:${hp<.3?'#ff5a4a':'var(--cy)'}"></i>
   ${s.alive?`<em class="au${s.auto?' on':''}" data-auto="${i}">AUTO</em>`:''}</button>`;}).join('');
  const o=$('#obj');if(o)HUD_put(o,'text',objText());
  const sw=$('#shipSw');if(sw){sw.innerHTML=fleet.length>1?fleet.map((s,i)=>`<button class="sw${s===player?' on':''}${s.alive?'':' dead'}" data-i="${i}" ${s.alive?'':'disabled'}><img src="${shipPic('line',s.hk,s===player?'255,224,102':'95,227,255')}"><b>${i+1}</b><i style="width:${Math.max(0,s.hull/s.maxHull)*100}%"></i></button>`).join(''):'';}
@@ -4857,7 +4859,7 @@ function updHUD(){
  if(state==='galaxy')return;if(!player||++hf%3)return;
  const T=player.tgt&&player.tgt.alive?player.tgt:null;enemy=T;
  const pc=player.hull/player.maxHull;
- HUD_put($('#pName'),'html','<b>'+HUD_esc((player.nm||'').toUpperCase())+'</b><em> · '+HUD_esc(player.H.name.toUpperCase())+'</em>');
+ HUD_put($('#pName'),'html','<b>'+HUD_esc((player.nm||'').toUpperCase())+'</b><em> · '+HUD_esc(player.H.tn.toUpperCase())+'</em>');
  HUD_put($('#pBar'),'width',Math.max(0,pc*100)+'%');HUD_put($('#pBar'),'background',pc<.3?'#ff5a4a':'var(--cy)');HUD_put($('#pHp'),'text',Math.max(0,Math.round(pc*100))+'%');
  HUD_put($('#pCard'),'.HUD_low',pc<.3);
  if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;HUD_put($('#eName'),'text',uname(T));HUD_put($('#eBar'),'width',Math.max(0,ec*100)+'%');HUD_put($('#eHp'),'text',sv?Math.max(0,Math.round(ec*100))+'%':'??');}
@@ -5235,7 +5237,7 @@ function galPanels(){const g=save.g;
  const news=g.log.length?`<div class="news"><div class="nh"><span>GALAXY NEWS${gal.anim?' · REPLAYING':''}</span><span class="gal-nhr">WIRE</span></div>${g.log.slice(0,8).map(l=>`<div class="ni">${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:'';
  if(gal.sel<0){const ok=save.fleet.filter(opOK).length,hurt=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).length,wr=save.fleet.length-ok;
   h=`<div class="gal-dos"><div class="gal-a"><div class="gal-eye">YOUR SQUADRON</div><h3>FLEET OF ${save.fleet.length} · RATING <span class="num">${Math.round(fleetValue()).toLocaleString().replace(/,/g,'<span class="gal-cm">,</span>')}</span></h3>
-  <div class="gal-ships">${save.fleet.map(f=>`<span class="${f.wreck?'wr':f.dmg>.005?'dm':''}"><b>${f.n}</b> ${HULLS[f.lo.hull].name}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join('')}</div>
+  <div class="gal-ships">${save.fleet.map(f=>`<span class="${f.wreck?'wr':f.dmg>.005?'dm':''}"><b>${f.n}</b> ${HULLS[f.lo.hull].tn}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join('')}</div>
   ${hurt||wr?`<p class="gal-warn">${hurt?hurt+' damaged':''}${hurt&&wr?', ':''}${wr?wr+' wrecked':''}. The shipyard can fix that.</p>`:''}
   <p class="gal-hint">Tap a star near a border to see the work on offer there. Gold-ringed stars are shipyards, trade hubs and forge worlds that help you while a friendly empire holds them. Core systems pay more and fight harder.</p>
   <div class="gal-key"><span><i class="k-w"></i>Work on offer, in the client's colour</span><span><i class="k-g"></i>Shipyard, trade hub, forge world</span><span><i class="k-c"></i>Capital</span><span><i class="k-f"></i>Fortress</span></div></div>
@@ -5251,7 +5253,7 @@ function galPanels(){const g=save.g;
    for(const ty of c.types){const k=contract(gal.sel,c.client,ty,c.foe),[tl,tc]=threat(k.ev,k.st),M=MT[ty];
     const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val;
     h+=`<button class="ct" data-gact="go" data-arg="${gal.sel}:${c.client}:${ty}:${c.foe}" style="--cc:${E.col}"><div class="gal-ct1"><b>${M.name.toUpperCase()}</b><span>${ty==='convoy'?'<small style="opacity:.6">up to </small>':''}${GAL_cr(k.reward)}</span></div>
-     <p>${M.terr?'<b class="gal-out">Wins the sector · becomes your holding</b>':M.def?'<b class="gal-out">Keeps the sector</b>':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].name).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
+     <p>${M.terr?'<b class="gal-out">Wins the sector · becomes your holding</b>':M.def?'<b class="gal-out">Keeps the sector</b>':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].tn).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
      <p class="gal-ct3"><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span> <span class="stars">${'★'.repeat(k.st)}${'☆'.repeat(4-k.st)}</span> <span class="gal-rd">· <span style="color:${E.col}">${E.short} +${rg}</span>, <span style="color:${F.col}">${F.short} −${rl}</span></span>${k.coal?' <span class="gal-flag">· COALITION BOUNTY</span>':''}${k.marked?' <span class="gal-flag bad">· THEY ARE HUNTING YOU</span>':''}</p><span class="gal-go"></span></button>`;}}
   h+=`</div></div>`;}
  const gb=$('#gbot');gb.innerHTML=h;gb.classList.toggle('gal-sel',gal.sel>=0);$('#gal').classList.toggle('gal-anim',!!gal.anim);galGeom();
@@ -5261,7 +5263,7 @@ $('#gal').addEventListener('click',e=>{const b=e.target.closest('[data-gact]');i
 /* ---------- standings ---------- */
 function standings(){const g=save.g,pat=patronage(),dsc=discount();
  const st=r=>r>=50?['ALLIED','#7dffb0']:r>=25?['FRIENDLY','#5fe3ff']:r>-40?['NEUTRAL','#cfe9f2']:r>-60?['HOSTILE · REFUSES WORK','#ff9a6b']:['HUNTING YOU','#ff5a4a'];
- const ul=e=>{const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].name:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push([r,`<span class="gal-ul${repOf(e)>=r?' on':''}">${nm} <i class="num">(${r})</i></span>`]);}return o.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');};
+ const ul=e=>{const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].tn:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push([r,`<span class="gal-ul${repOf(e)>=r?' on':''}">${nm} <i class="num">(${r})</i></span>`]);}return o.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');};
  // the ladder: what each standing means, and the reputation where it starts
  const RUNG=[[-100,-60,'≤ −60','HUNTED','var(--bad)'],[-60,-40,'≤ −40','NO WORK','var(--warn)'],[-40,25,'','NEUTRAL','var(--ink-dim)'],[25,40,'+25','PATRONAGE','var(--cy)'],[40,50,'+40','DISCOUNT','var(--cy)'],[50,100,'+50','ALLIED','var(--ok)']];
  const rungOf=r=>r<=-60?0:r<=-40?1:r<25?2:r<40?3:r<50?4:5;
@@ -5327,7 +5329,7 @@ const SCR_SIG={
  sylari:'<path d="M4 23 A12 12 0 0 1 28 23"/><path d="M8.5 23 A7.5 7.5 0 0 1 23.5 23"/><circle cx="16" cy="22.4" r="2" fill="currentColor" stroke="none"/><path d="M16 3.5 V8"/><path d="M4 27.5 H28"/>'
 };
 function SCR_sigil(e,px){return`<svg class="scr-sig" viewBox="0 0 32 32" width="${px||28}" height="${px||28}" style="color:${EMP[e].col}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SCR_SIG[e]}</svg>`;}
-function SCR_unlocks(e){const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].name:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push([nm,r]);}return o.sort((a,b)=>a[1]-b[1]);}
+function SCR_unlocks(e){const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].tn:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push([nm,r]);}return o.sort((a,b)=>a[1]-b[1]);}
 function SCR_hd(t,o){o=o||{};return`<header class="scr-hd">${o.back?`<button class="scr-back" data-act="${o.back}"${o.arg?` data-arg="${o.arg}"`:''}><i>‹</i><span>${o.label||'BACK'}</span></button>`:''}<div class="scr-hd-t"><h2>${t}</h2>${o.tag?`<div class="tag">${o.tag}</div>`:''}</div>${o.right||''}</header>`;}
 const SCR_condCol=f=>f.wreck?'#ff6b5a':f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0';
 const SCR_pic=(f,cls)=>`<img class="${cls||''}" alt="" src="${shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t))}">`;
@@ -5435,8 +5437,8 @@ function optionsScreen(){const o=OPT,v=Math.round(o.vol*10);SCR_next='options';
 /* ---------- SHIPYARD ---------- */
 function SCR_hero(f,i){const lo=f.lo,H=HULLS[lo.hull],pct=f.wreck?0:Math.round(100-f.dmg*100),cc=SCR_condCol(f);
  return`<section class="scr-hero ${f.wreck?'scr-wreck':''}" style="--rc:${ROLECOL[H.role]}">
- <div class="scr-stage"><span class="scr-stage-l">BERTH ${i+1}</span><span class="scr-stage-r">${H.name.toUpperCase()} CLASS</span>${SCR_pic(f,'scr-hero-img')}${f.wreck?'<span class="scr-stamp">WRECK</span>':''}</div>
- <div class="scr-hero-id"><h3 class="scr-ship">${f.n.toUpperCase()}</h3><span class="scr-role">${H.name.toUpperCase()} · ${ROLE[H.role].toUpperCase()}</span></div>
+ <div class="scr-stage"><span class="scr-stage-l">BERTH ${i+1}</span><span class="scr-stage-r">${H.tn.toUpperCase()} · ${CP[H.role]}/${CPMAX} CP</span>${SCR_pic(f,'scr-hero-img')}${f.wreck?'<span class="scr-stamp">WRECK</span>':''}</div>
+ <div class="scr-hero-id"><h3 class="scr-ship">${f.n.toUpperCase()}</h3><span class="scr-role">${H.tn.toUpperCase()}</span></div>
  <div class="scr-cond"><span>HULL</span><div class="scr-condbar"><i style="width:${pct}%;background:${cc}"></i></div><b class="num" style="color:${cc}">${pct}%</b></div>
  <p class="scr-desc">${H.desc}</p>
  ${statBars(H)}
@@ -5457,7 +5459,7 @@ function yard(){
  save.sel=clamp(save.sel|0,0,save.fleet.length-1);
  const f=curShip(),lo=f.lo,H=HULLS[lo.hull],tabs=['ship','buy','systems','weapons','modules'],wide=SCR_wide();SCR_wideWas=wide;
  const hangar=`<div class="scr-hangar"><div class="scr-hangar-l"><span>HANGAR</span><b class="num">${save.fleet.length}/${MAXFLEET}</b></div><div class="scr-berths">${save.fleet.map((x,i)=>{const p=x.wreck?0:Math.round(100-x.dmg*100);
-   return`<button class="scr-berth ${i===save.sel?'on':''} ${x.wreck?'scr-wreck':''}" data-act="selship" data-arg="${i}">${SCR_pic(x)}${x.wreck?'<em class="scr-bw">WRECK</em>':x.dmg>.005?`<em class="num" style="color:${SCR_condCol(x)}">${p}%</em>`:''}<b>${x.n.toUpperCase()}</b><small>${HULLS[x.lo.hull].name.toUpperCase()}</small><i><u style="width:${p}%;background:${SCR_condCol(x)}"></u></i></button>`;}).join('')}${wide?Array.from({length:MAXFLEET-save.fleet.length},()=>'<span class="scr-berth scr-free"><em>EMPTY BERTH</em></span>').join(''):''}</div></div>`;
+   return`<button class="scr-berth ${i===save.sel?'on':''} ${x.wreck?'scr-wreck':''}" data-act="selship" data-arg="${i}">${SCR_pic(x)}${x.wreck?'<em class="scr-bw">WRECK</em>':x.dmg>.005?`<em class="num" style="color:${SCR_condCol(x)}">${p}%</em>`:''}<b>${x.n.toUpperCase()}</b><small>${HULLS[x.lo.hull].tn.toUpperCase()} · ${CP[HULLS[x.lo.hull].role]}/${CPMAX} CP</small><i><u style="width:${p}%;background:${SCR_condCol(x)}"></u></i></button>`;}).join('')}${wide?Array.from({length:MAXFLEET-save.fleet.length},()=>'<span class="scr-berth scr-free"><em>EMPTY BERTH</em></span>').join(''):''}</div></div>`;
  const tabbar=`<div class="tabs scr-tabs">${tabs.map(t=>`<button class="${t===yardTab?'on':''}" data-act="tab" data-arg="${t}">${t==='ship'?(wide?'FIT-OUT':f.n.toUpperCase()):t==='buy'?'BUY SHIPS':t.toUpperCase()}</button>`).join('')}</div>`;
  const wrecked=f.wreck&&['systems','weapons','modules'].includes(yardTab);let h='';
  if(wrecked)h+=`<p class="scr-warn">${f.n} is a wreck. Salvage it before refitting.</p>`;
@@ -5471,9 +5473,9 @@ function yard(){
   <p class="scr-note">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
  if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET,R=buyRole,bk=HORDER.find(k=>HULLS[k].role===R)||'kestrel';
   h+=`<p class="scr-lede">Every empire builds its own version of each class, shaped by how it fights. An empire sells you its ships once it likes you enough, and the better you stand with it the cheaper they are (up to 20% off, plus 3% per friendly shipyard). Hangar ${save.fleet.length}/${MAXFLEET}.</p>
-  <div class="scr-chips scr-roles">${HORDER.map(k=>{const r=HULLS[k].role;return`<button class="scr-chip ${r===R?'on':''}" style="--cc:${ROLECOL[r]}" data-act="buyrole" data-arg="${r}"><b>${ROLE[r].toUpperCase()}</b><small>${CP[r]} CP · rep ${HTIER[r]}</small></button>`;}).join('')}</div><div class="scr-specs">`;
+  <div class="scr-chips scr-roles">${HORDER.map(k=>{const r=HULLS[k].role;return`<button class="scr-chip ${r===R?'on':''}" style="--cc:${ROLECOL[r]}" data-act="buyrole" data-arg="${r}"><b>${ROLE[r].toUpperCase()}</b><small>${CP[r]}/${CPMAX} CP · rep ${HTIER[r]}</small></button>`;}).join('')}</div><div class="scr-specs">`;
   for(const e of EORD){const k=vkey(bk,e),X=HULLS[k],lk=!unlocked('hull',k),p=hullPrice(k),rc=EMP[e].col;
-   h+=`<div class="shipcard scr-spec ${lk?'scr-locked':''}" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.name.toUpperCase()}</b><span class="sc-role" style="color:${rc}">${EMP[e].short.toUpperCase()} ${ROLE[X.role].toUpperCase()} · ${CP[X.role]} CP</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
+   h+=`<div class="shipcard scr-spec ${lk?'scr-locked':''}" style="--rc:${rc}"><div class="sc-top"><div><b class="sc-name">${X.tn.toUpperCase()}</b><span class="sc-role" style="color:${rc}">${EMP[e].short.toUpperCase()} BUILD · ${CP[X.role]}/${CPMAX} CP</span></div><span class="sc-price">${p.toLocaleString()} cr${p<X.price?` <s>${X.price.toLocaleString()}</s>`:''}</span></div>
    <div class="sc-body"><div class="scr-spec-pic"><img alt="" src="${shipPic(EMP[e].style,k,'95,227,255')}" class="sc-img">${lk?'<span class="scr-lockmark">LOCKED</span>':''}</div>${statBars(X)}</div>
    <p class="sc-desc">${X.desc}</p>
    <div class="sc-kit"><span>Weapons <b>${X.stock.map(t=>t==='torp'&&X.wh?TV[X.wh].name+' '+WD[t].name:WD[t].name).join(', ')}</b></span><span>Mounts <b>${X.mounts}+2</b></span><span>Modules <b>${X.mods}${X.free?' ('+MODS[X.free].name+' fitted)':''}</b></span><span>Sensors <b>${Math.round((X.sens||1)*100)}%</b></span></div>
@@ -5518,7 +5520,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  <div class="scr-sysline"><b>${S.name.toUpperCase()}</b><span>${T.n}</span><span>${M.terr?'Wins the sector':M.def?'Keeps the sector':'Pay only'}</span></div>
  <div class="scr-lbl">OBJECTIVE</div><p class="scr-obj">${M.d}</p>
  <div class="scr-opp" style="--ec:${F.col};--er:${F.rgb}"><div class="scr-card-h"><b style="color:${F.col}">OPPOSITION</b><span class="stars">${'★'.repeat(c.st)}${'☆'.repeat(4-c.st)}</span></div>
- ${c.fleet.map(f=>`<div class="scr-foe">${epic(f)}<p><b>${HULLS[f.lo.hull].name}</b> ${ROLE[HULLS[f.lo.hull].role].toLowerCase()}, ${AIS[f.pers].label.toLowerCase()} captain · ${loSummary(f.lo)}</p></div>`).join('')}
+ ${c.fleet.map(f=>`<div class="scr-foe">${epic(f)}<p><b>${HULLS[f.lo.hull].tn}</b> · ${AIS[f.pers].label.toLowerCase()} captain · ${loSummary(f.lo)}</p></div>`).join('')}
  ${M.st==='base'&&!M.def?'<p><b>Starbase</b> with beams, torpedoes and a missile battery, and heavy shields</p>':''}${M.st==='planet'&&!M.def?'<p><b>Three defence batteries</b> in orbit, each with a beam and a torpedo tube</p>':''}${M.st==='convoy'?'<p><b>Three freighters</b>, unarmed, making for the far edge of the map</p>':''}${M.st==='escort'?'<p style="color:#7dffb0">On your side: three unarmed freighters. They fly themselves to the far edge.</p>':''}
  ${allyCount(c)?`<p style="color:#7dffb0">Allied support: ${allyCount(c)} ${E.short} ship${allyCount(c)>1?'s':''} will fight alongside you (no command points needed).</p>`:''}${deepIn(c)?`<p style="color:#ff9a6b">Deep in ${F.short} space: expect enemy reinforcements mid-battle.</p>`:''}
  ${M.def?`<p style="color:#7dffb0">On your side: ${M.st==='base'?'the starbase':'three defence batteries'}, fighting on their own.</p>`:''}</div>
@@ -5527,7 +5529,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  <div><em>REPUTATION</em><b class="scr-rep"><span style="color:${E.col}">${E.short} +${rg}</span><span style="color:${F.col}">${F.short} −${rl}</span></b>${c.coal?'<small>COALITION BOUNTY</small>':''}${c.marked?'<small style="color:#ff9a6b">THEY ARE HUNTING YOU</small>':''}</div></div>
  </section><section class="scr-squad"><div class="scr-lbl">YOUR SQUADRON · COMMAND POINTS <b class="num">${cpSum(brief.pick)}/${CPMAX}</b></div><p class="scr-note" style="margin:0 0 8px">Up to ${MAXDEPLOY} ships within ${CPMAX} command points: escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5. Damage carries over.</p>`;
  save.fleet.forEach((f,i)=>{const on=brief.pick.includes(i),X=HULLS[f.lo.hull];
-  h+=`<div class="scr-pick ${on?'on':''} ${f.wreck?'scr-wreck':''}"><div class="scr-pick-h"><b>${f.n.toUpperCase()}</b><span>${X.name.toUpperCase()} · ${ROLE[X.role].toUpperCase()} · <b style="color:#ffe066">${cpOf(f)} CP</b></span></div>
+  h+=`<div class="scr-pick ${on?'on':''} ${f.wreck?'scr-wreck':''}"><div class="scr-pick-h"><b>${f.n.toUpperCase()}</b><span>${X.tn.toUpperCase()} · <b style="color:#ffe066">${cpOf(f)}/${CPMAX} CP</b></span></div>
   <div class="scr-pick-b">${SCR_pic(f)}<p>${f.wreck?'<b style="color:#ff6b5a">Wrecked</b>':`Hull <b class="num" style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`} · ${loSummary(f.lo)}</p></div>
   <div class="scr-acts">${f.wreck?`<button class="btn alt sm" data-act="bsalvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE · ${salvageCost(f).toLocaleString()} cr</button>`:`<button class="btn sm ${on?'':'alt'} scr-dep" data-act="bpick" data-arg="${i}" ${!on&&(brief.pick.length>=MAXDEPLOY||cpSum(brief.pick)+cpOf(f)>CPMAX)?'disabled':''}>${on?'✓ DEPLOYED':!on&&cpSum(brief.pick)+cpOf(f)>CPMAX?'NEEDS '+cpOf(f)+' CP':'DEPLOY'}</button>`}
   ${!f.wreck&&f.dmg>.005?`<button class="btn alt sm" data-act="brepair" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:''}</div></div>`;});
@@ -5539,7 +5541,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
 function resLines(){const dmg=save.fleet.filter(f=>!f.wreck&&f.dmg>.005),tot=dmg.reduce((a,f)=>a+repairCost(f),0);
  let h=resDep.map(i=>{const f=save.fleet[i];if(!f)return'';const X=HULLS[f.lo.hull],p=f.wreck?0:Math.round(100-f.dmg*100),cc=SCR_condCol(f);
   return`<div class="scr-rship ${f.wreck?'scr-wreck':''}">${SCR_pic(f)}
-   <div class="scr-rship-m"><b>${f.n.toUpperCase()}</b> <span>${X.name}</span><div class="scr-condbar"><i style="width:${p}%;background:${cc}"></i></div>
+   <div class="scr-rship-m"><b>${f.n.toUpperCase()}</b> <span>${X.tn}</span><div class="scr-condbar"><i style="width:${p}%;background:${cc}"></i></div>
    <small>${f.wreck?'<span style="color:#ff6b5a">Destroyed</span>':`Hull <b class="num" style="color:${cc}">${p}%</b>`}</small></div>
    ${f.wreck?`<button class="btn sm" data-act="rsalv" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE ${salvageCost(f).toLocaleString()}</button>`:f.dmg>.005?`<button class="btn sm gold" data-act="rrep" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR ${repairCost(f).toLocaleString()}</button>`:'<span class="scr-ready">READY</span>'}</div>`;}).join('');
  if(dmg.length)h+=`<button class="btn gold scr-repall" data-act="rrepall" ${dmg.some(f=>repairCost(f)<=save.credits)?'':'disabled'}>REPAIR ALL${dmg.length>resDep.length?' '+dmg.length+' SHIPS':''} · ${tot.toLocaleString()} cr</button>${tot>save.credits?'<div class="scr-note">Not enough for everything: the cheapest repairs go first.</div>':''}`;
