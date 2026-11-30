@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.14.2
+Version 0.14.3
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -58,7 +58,7 @@ Damage stays with a ship after a mission and costs credits to repair. A destroye
 - **Torpedo:** cheap guided weapon (600 cr). Warheads: Fusion (starter, light), Antimatter (heavy hitter), Singularity (a solid hit, then pulls every enemy ship nearby toward the blast and damages them all).
 - **Swarm:** ten small missiles in any direction; good against shields and drones.
 - **Siege Bomb:** slow, shootable area blast: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small fast ships.
-- **Railgun:** huge reach (2,900), flies straight, needs the target in sight.
+- **Railgun:** huge reach (2,900) and very fast slugs (4,200). The gunner allows for the target's turn; ships flying straight are hit nearly every time, while hard turns and Evade can still dodge some. Needs the target in sight.
 
 ## Missions
 
