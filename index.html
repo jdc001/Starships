@@ -1923,7 +1923,7 @@ function newShipRec(hk){const used=save&&save.fleet?save.fleet.map(f=>f.n):[],fr
 function defSave(home){const s={b082:1,credits:1500,wins:0,losses:0,home:home||'terran',fleet:[],sel:0,g:newGalaxy(home)};s.fleet.push({n:'Resolute',lo:newLo('kestrel'),dmg:0,wreck:0});return s;}
 // older saves had one ship in s.lo
 function migrate(s){if(!s)return null;if(s.lo&&!s.fleet){s.fleet=[{n:'Resolute',lo:s.lo,dmg:0,wreck:0}];delete s.lo;}
- if(!Array.isArray(s.fleet))return null;s.fleet=s.fleet.filter(f=>f&&f.lo&&HULLS[f.lo.hull]&&HORDER.includes(f.lo.hull));
+ if(!Array.isArray(s.fleet))return null;s.fleet=s.fleet.filter(f=>f&&f.lo&&HULLS[f.lo.hull]&&HULLS[f.lo.hull].base);
  for(const f of s.fleet){f.lo.mods=(f.lo.mods||[]).filter(k=>MODS[k]);f.lo.mounts=f.lo.mounts.filter(m=>!m.t||WD[m.t]);f.dmg=clamp(+f.dmg||0,0,1);f.wreck=f.wreck?1:0;if(!f.n)f.n=pick(SNAMES);}
  if(!s.fleet.length)s.fleet.push({n:'Resolute',lo:newLo('kestrel'),dmg:0,wreck:0});
  // 0.8.2 rebalanced the early game: campaigns from before it get the new starting purse
@@ -3167,7 +3167,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.14.3';
+var SCR_boot=1;const VERSION='0.14.4';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3226,7 +3226,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Railguns hit far more often: faster slugs (4,200), aim that allows for a target's turn, and a spread that no longer grows with range. Ships flying straight are hit nearly every time; ships that turn hard or fly Evade can still dodge some</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Fixed: ships built by empires other than the Concord (added in 0.13.0) were deleted from your hangar whenever the game was reloaded or updated</li></ul>
+ <p><b>0.14.3</b></p><ul style="margin-top:0"><li>Railguns hit far more often: faster slugs (4,200), aim that allows for a target's turn, and a spread that no longer grows with range. Ships flying straight are hit nearly every time; ships that turn hard or fly Evade can still dodge some</li></ul>
  <p><b>0.14.2</b></p><ul style="margin-top:0"><li>The battle camera follows the fighting: it frames the ships that are firing or being hit, the beams and the torpedoes closing on their targets, rather than your whole squadron. Zooming during planning no longer switches it off</li><li>Upgrading or swapping a weapon in the shipyard no longer jumps back to the top of the page on iPad</li></ul>
  <p><b>0.14.1</b></p><ul style="margin-top:0"><li>Every ship's class shows its type in brackets, for example Mortar (Artillery), in battle, in the briefing and in the shipyard</li><li>Command points show as the ship's cost out of the 10 allowed (for example 3/10 CP) in the briefing, the Buy tab and the shipyard</li></ul>
  <p><b>0.14.0</b></p><ul style="margin-top:0"><li>Holdings: every system you capture for a client becomes yours. It pays you after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Gold diamonds on the galaxy map mark them</li><li>Allied support: a client at +10 sends one of its ships to fight beside you, two at +25 if it holds 15% of the galaxy</li><li>Deep in hostile space the enemy calls in reinforcements mid-battle</li><li>Tech level from size: bigger empires field stronger fleets and build cheaper ships; below 10% of the galaxy an empire can't build artillery or capital ships, and a fallen empire builds nothing</li><li>Capital ships cost 5 command points, so you can field two</li></ul>
