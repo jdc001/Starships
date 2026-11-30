@@ -1708,9 +1708,9 @@ const UNLOCK={
 const HTIER={esc:0,sk:10,trans:10,gun:20,line:25,art:30,cap:45};
 UNLOCK.hull={};for(const r of ['terran','kesh','orrun','vael','thane','sylari'])for(const k of HORDER){const v=vkey(k,r);if(v!=='kestrel')UNLOCK.hull[v]=[[r,HTIER[HULLS[k].role]]];}
 const repOf=e=>save.g?save.g.rep[e]||0:0;
-function unlocked(cat,k){const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf(e)>=r);}
+function unlocked(cat,k){if(cat==='hull'&&!hullTechOK(k))return false;const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf(e)>=r);}
 // who sells it: each empire in its own colour, with your standing next to the rep they ask for
-function lockTxt(cat,k){return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
+function lockTxt(cat,k){if(cat==='hull'&&!hullTechOK(k)){const e=HULLS[k].race;return alive(e)?`<span style="color:${EMP[e].col}"><b>${EMP[e].short.toUpperCase()}</b></span> <span style="opacity:.7">CAN'T BUILD THESE UNTIL THEY HOLD 10% OF THE GALAXY</span>`:`<span style="opacity:.7">THE ${EMP[e].short.toUpperCase()} HAVE FALLEN · NO LONGER BUILT</span>`;}return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
 const ROLECOL={esc:'#5fe3ff',sk:'#ff8fd0',trans:'#ffd166',gun:'#ff9a6b',line:'#7dffb0',art:'#c9a8ff',cap:'#4f8cff'};
 const SMAX={hull:860,sh:250,speed:335,turn:2.7,sens:2.3};
 function statBars(X){const b=(l,v,m,t)=>`<span>${l}</span><div class="bar"><i style="width:${Math.round(Math.min(1,v/m)*100)}%"></i></div><b>${t}</b>`;
@@ -1798,7 +1798,19 @@ function growOwn(target,seed){const q=mulb(seed||777),own=SECT.map(()=>null),cnt
 function newGalaxy(home){const rep={};EORD.forEach(e=>rep[e]=0);rep[home||'terran']=15;const t={};EORD.forEach(e=>t[e]=16);return{map:2,own:growOwn(t),rep,n:0,log:[],offers:{},won:null};}
 const shareOf=e=>save.g.own.reduce((a,o,i)=>a+(o===e?SECT[i].val:0),0)/TOTV;
 // friendly-held special systems
-function perkCount(type){let n=0;save.g.own.forEach((o,i)=>{if(SECT[i].type===type&&repOf(o)>=25)n++;});return n;}
+function perkCount(type){let n=0;save.g.own.forEach((o,i)=>{if(SECT[i].type===type&&(repOf(o)>=25||holdOK(i)))n++;});return n;}
+// holdings: a system you captured for a client pays you after every contract while that client holds it and doesn't turn on you
+const holdOK=sid=>{const g=save.g,h=g&&g.hold&&g.hold[sid];return !!h&&g.own[sid]===h&&repOf(h)>=0;};
+const holdings=()=>save.g&&save.g.hold?Object.keys(save.g.hold).map(Number).filter(holdOK):[];
+const holdVal=sid=>40+40*SECT[sid].val;
+const holdPay=()=>Math.round(holdings().reduce((a,i)=>a+holdVal(i),0)/10)*10;
+// an empire's size sets its tech: bigger empires field better fleets and build better, cheaper ships
+const techOf=e=>{if(!alive(e))return -1;const x=shareOf(e);return x<.1?0:x<.18?1:x<.3?2:3;};
+const hullTechOK=k=>{const H=HULLS[k],t=techOf(H.race||'terran');return k==='kestrel'||(t>=0&&!((H.role==='art'||H.role==='cap')&&t<1));};
+// allied support: a client you stand well with sends ships of its own; deep in hostile space the enemy calls in more
+const allyCount=c=>{if(!c||MT[c.type].def&&false)return 0;const r=repOf(c.client);return r<10||!alive(c.client)?0:r>=25&&shareOf(c.client)>=.15?2:1;};
+const allyBudget=c=>(1500+8000*shareOf(c.client)+300*save.g.n)*(repOf(c.client)>=25?1:.7);
+const deepIn=c=>{if(MT[c.type].def)return false;const nb=SECT[c.sid].nb;return nb.filter(n=>save.g.own[n]===c.foe).length/nb.length>=.7;};
 const alive=e=>save.g.own.includes(e);
 
 /* ================= SHIP ART ================= */
@@ -1923,7 +1935,7 @@ function loValue(lo){let v=HULLS[lo.hull].price;for(const k in lo.upg)for(let l=
  for(let i=0;i<(lo.extra||0);i++)v+=MC[i];for(const m of lo.mounts)v+=mountVal(m);for(const k of lo.mods)v+=MODS[k].price;return v;}
 const MAXFLEET=5,MAXDEPLOY=4;
 // command points: what a squadron can bring to one mission
-const CP={esc:2,sk:2,trans:3,gun:3,line:3,art:3,cap:6},CPMAX=10;
+const CP={esc:2,sk:2,trans:3,gun:3,line:3,art:3,cap:5},CPMAX=10;
 const cpOf=f=>CP[HULLS[f.lo.hull].role]||3;
 const cpSum=idx=>idx.reduce((a,i)=>a+(save.fleet[i]?cpOf(save.fleet[i]):0),0);
 function bestPick(ok,must){const p=[];let c=0;const add=i=>{if(i==null||p.includes(i)||p.length>=MAXDEPLOY||c+cpOf(save.fleet[i])>CPMAX)return;p.push(i);c+=cpOf(save.fleet[i]);};add(must);ok.forEach(add);return p;}
@@ -2007,12 +2019,12 @@ function contract(sid,client,type,foe){
  const S=SECT[sid],M=MT[type],RK=S.cap?0:S.r;foe=foe||g.own[sid];const sf=shareOf(foe),sc=shareOf(client);
  // the map sets a floor; each ring also keeps pace with your fleet, so the core always outclasses you and the rim never does
  const rf=[3.2,2,1.3,1][RK],mapB=450*Math.pow(rf,2.2)+sf*1500*rf+g.n*110,pv=fleetValue(),relB=pv*[1.3,.95,.7,.45][RK]*(.85+sf*.9);
- let B=Math.max(mapB,relB);if(repOf(foe)<=-60)B*=1.25;if(sc>.4&&!M.def)B*=1.2;
+ let B=Math.max(mapB,relB)*(.85+.1*Math.max(0,techOf(foe)));if(repOf(foe)<=-60)B*=1.25;if(sc>.4&&!M.def)B*=1.2;
  const st=relB>mapB?clamp([3,2,1,1][RK]+(sf>.3?1:0)+(repOf(foe)<=-60?1:0),1,4):clamp(Math.round(1+(B-700)/3500),1,4);
  // fixed defences soak up part of the budget; defenders get help, so attackers come in strength
  const FB=B*(M.def?1.4:M.st==='base'?.55:M.st==='planet'?.72:M.st==='convoy'?.7:M.st==='escort'?.9:M.st==='zone'?1.3:1),n=['planet','base','convoy'].includes(M.st)&&!M.def&&FB<900?0:Math.min(3,(FB<6500?1:FB<20000?2:3)+(M.def&&FB>=2500?1:0)),fleet=[],sm=clamp(B/7000,.3,1.25),nbat=B<2500?2:3;
  for(let i=0;i<n;i++){const lo=genEnemy(FB/n*rand(.85,1.15),foe);fleet.push({lo,pers:Math.random()<.6?EMP[foe].pers:pick(Object.keys(AIS))});}
- let ev=fleet.reduce((a,f)=>a+loValue(f.lo),0)*(M.def?.72:1);
+ let ev=fleet.reduce((a,f)=>a+loValue(f.lo),0)*(M.def?.72:1)*(!M.def&&nbrs(sid).filter(n=>g.own[n]===foe).length/nbrs(sid).length>=.7?1.25:1);
  if(M.st==='base')ev+=(M.def?0:4000*(.8+.25*st)*sm);if(M.st==='planet')ev+=M.def?0:nbat*800*(.8+.2*st)*sm;if(M.st==='convoy')ev+=600;if(M.st==='escort')ev*=.85;
  const reward=Math.round(((mapB*.35+350)*(sf>.4?1.3:1)+Math.max(0,B-mapB)*.03)*M.pay/10)*10;
  const pl=genPlanets(type,sid);if(pl.length&&!pl[0].obj)pl[0].t=SECT[sid].pt;
@@ -2028,7 +2040,7 @@ function discount(){let b=0;for(const e of EORD)if(repOf(e)>=40)b=Math.max(b,sha
 const price=p=>Math.round(p*(1-discount()/100)/10)*10;
 // a ship costs less the better you stand with the empire that builds it (up to 20%), plus 3% per friendly shipyard
 const hullDisc=k=>{const H=HULLS[k];return Math.min(.32,Math.max(0,Math.min(50,repOf(H.race||'terran'))/50*.2)+.03*perkCount('shipyard'));};
-const hullPrice=k=>Math.round(HULLS[k].price*(1-hullDisc(k))/10)*10;
+const hullPrice=k=>Math.round(HULLS[k].price*(1-hullDisc(k))*(1.1-.08*Math.max(0,techOf(HULLS[k].race||'terran')))/10)*10;
 // the rest of the galaxy fights while you're busy
 function galDrift(lines,evs){const g=save.g;evs=evs||[];
  for(let k=0;k<2;k++){const pairs=[];for(let i=0;i<SECT.length;i++)for(const n of nbrs(i))if(g.own[i]!==g.own[n])pairs.push([i,n]);if(!pairs.length)return;
@@ -2599,6 +2611,7 @@ function objTurn(){const z=landZone();
   else{if(mission.hold)msg('LANDING ABORTED','#ff9a6b');mission.hold=0;}}
  if(mission.type==='rescue'&&!mission.rescued){const d=ships.find(s=>s.alive&&s.rescue);if(d&&fleet.some(s=>s.alive&&dist(s,d)<s.rad+d.rad+170)){mission.rescued=true;msg('CREW TAKEN OFF · RESCUE COMPLETE','#7dffb0');}}
  if(mission.type==='blockade'&&mission.zone){const z=mission.zone;if(fleet.some(s=>s.alive&&Math.hypot(s.x-z.x,s.y-z.y)<z.r)){mission.zh++;msg(mission.zh>=4?'THE BLOCKADE HELD':'BLOCKADE HOLDING · '+mission.zh+'/4','#ffe066');}else if(mission.zh)msg('NO SHIP ON STATION · THE BLOCKADE IS OPEN','#ff9a6b');}
+ if(mission.reinf&&!mission.reinfDone&&turnN>=2&&!mission.result){mission.reinfDone=true;const e=mission._mk(mission.reinf,1950,rand(-900,900),Math.PI,EMP[mission.foe].pers);e.known=false;e.ctm.p={x:e.x,y:e.y,vx:0,vy:0,a:e.a,t:gameTime};msg('ENEMY REINFORCEMENTS INBOUND · '+uname(e),'#ff9a6b');}
  checkEnd();
  if(!mission.result&&turnN>30){msg('THE ENEMY IS REINFORCING · WITHDRAW','#ff9a6b');finish({win:false,retreat:true,timeout:true});}}
 function objTick(){for(const p of mission.svy)if(!p.done&&fleet.some(s=>s.alive&&Math.hypot(s.x-p.x,s.y-p.y)<230)){p.done=true;const n=mission.svy.filter(p=>p.done).length;msg('SURVEY POINT '+p.n+' LOGGED · '+n+'/3','#7dffb0');checkEnd();}}
@@ -2681,7 +2694,11 @@ function start(c,idx){
  else if(M==='convoy'){mission.exit={x:o.x,y:2650};for(let k=0;k<3;k++){const f=mk(newLo('freighter'),o.x+rand(-50,50),-2450-k*230,Math.PI/2,'warden');f.obj=true;f.known=true;}
   c.fleet.forEach((f,k)=>mk(f.lo,o.x+(k%2?-170:170),-2150-k*120,Math.PI/2,f.pers));}
  else c.fleet.forEach((f,k)=>{const[fx,fy]=FORM[k];mk(f.lo,ex-fx,ey+fy,Math.PI,f.pers);});
- mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;
+ mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.reinfDone=false;mission._mk=mk;mission.reinf=deepIn(c)?genEnemy(Math.max(2500,c.ev*.4),c.foe):null;
+ {const n=allyCount(c),CE=EMP[c.client],L=fleet[0];for(let k=0;k<n;k++){const a=buildShip('player',genEnemy(allyBudget(c),c.client),L.x-140,L.y+(k?-1:1)*360,L.a);
+  a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.name;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
+  if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');}
+
  if(M==='bounty'){const es=ships.filter(s=>s.team==='e'&&!s.fixed),a=es.sort((x,y)=>y.maxHull-x.maxHull)[0];
   if(a){a.bounty=true;a.known=true;a.obj=true;a.ace=pick(['Captain Vey','The Red Widow','Commodore Hask','Iron Mol','Captain Sarrow','The Pale Duke','Raider Osk','Captain Lunn'])+"'s "+a.H.cls;a.maxHull=a.hull=Math.round(a.maxHull*1.35);a.dmgMul*=1.1;}}
  if(M==='recon'){const P=[[-250,-950],[650,700],[1300,-450]];mission.svy=P.map(([x,y],i)=>{let p={x:x+rand(-200,200),y:y+rand(-200,200),done:false,n:i+1};
@@ -2716,8 +2733,9 @@ function endBattle(r){
  // salvage: every enemy warship you destroy is worth something to the breakers (all of it if you hold the field, half if you don't)
  const sk=ships.filter(s=>s.team==='e'&&!s.alive&&!s.left&&!s.escaped&&!s.fixed&&s.role!=='frt');
  let salv=Math.round(Math.min(sk.reduce((a,s)=>a+(s.loV||s.H.price),0)*.04,m.reward*.15)*(win?1:.5)/10)*10;r.salvN=sk.length;
+ const hold0=holdings();
  if(win){earned=m.type==='convoy'?Math.round(m.reward*(r.kills||0)/3/10)*10:m.reward;save.wins++;
-  if(M.terr&&g.own[m.sid]===m.foe){g.own[m.sid]=m.client;news.push(`<b style="color:${EMP[m.client].col}">${EMP[m.client].short}</b> took ${S.name} from the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
+  if(M.terr&&g.own[m.sid]===m.foe){g.own[m.sid]=m.client;g.hold=g.hold||{};g.hold[m.sid]=m.client;news.push(`${S.name} is now <b style="color:#ffe066">your holding</b>: +${holdVal(m.sid)} cr after every contract while the ${EMP[m.client].short} hold it`);news.push(`<b style="color:${EMP[m.client].col}">${EMP[m.client].short}</b> took ${S.name} from the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
    if(!alive(m.foe))news.push(`<b style="color:${EMP[m.foe].col}">The ${EMP[m.foe].name} has fallen.</b>`);}
   if(M.def)news.push(`The <span style="color:${EMP[m.client].col}">${EMP[m.client].short}</span> held ${S.name} against the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
   repAdd(m.client,M.terr||M.def?repGain(m.client,S.val):Math.ceil(repGain(m.client,S.val)*.6),ch);repAdd(m.foe,-(M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val),ch);
@@ -2728,7 +2746,10 @@ function endBattle(r){
    if(!alive(m.client))news.push(`<b style="color:${EMP[m.client].col}">The ${EMP[m.client].name} has fallen.</b>`);}}
  // what the map does next: your own result first, then the rest of the galaxy's moves, played out on the map
  const evs=[];if(M.terr||M.def){const took=g.own[m.sid]!==own0[m.sid],att=M.def?m.foe:m.client,def=M.def?m.client:m.foe;evs.push({att,def,sid:m.sid,src:SECT[m.sid].nb.find(n=>own0[n]===att),took,you:true,held:M.def&&!took});}
- g.n++;save.credits+=earned+salv;galDrift(news,evs);g.offers={};
+ g.n++;galDrift(news,evs);g.offers={};
+ if(g.hold)for(const i of Object.keys(g.hold).map(Number))if(g.own[i]!==g.hold[i]){news.push(`<span style="color:#ff9a6b">You lost your holding ${SECT[i].name}</span> to the <span style="color:${EMP[g.own[i]].col}">${EMP[g.own[i]].short}</span>`);delete g.hold[i];}
+ for(const i of hold0)if(g.hold&&g.hold[i]&&!holdOK(i))news.push(`<span style="color:#ff9a6b">Your holding ${SECT[i].name} has stopped paying</span>: the ${EMP[g.hold[i]].short} no longer trust you`);
+ const hp=holdPay(),hn=holdings().length;save.credits+=earned+salv+hp;
  galAnim={own0,evs,i:0,t:0};
  g.log=news.map(l=>`<i>${g.n}</i>`+l).concat(g.log).slice(0,14);
  const won=checkWin();persist();
@@ -2739,7 +2760,7 @@ function endBattle(r){
  <div class="tag">${sub}</div>
  <div class="stats">${row('Battle time',`${t/60|0}:${String(t%60).padStart(2,'0')}`)}${row('Damage dealt',Math.round(teamDealt('p')))}${row('Damage taken',Math.round(teamDealt('e')))}
  ${m.type==='convoy'?row('Freighters destroyed',(m.kills||0)+' of 3'):''}${m.type==='escort'?row('Freighters lost',(m.lostF||0)+' of 3'):''}
- ${row(win?'Contract pay':'Partial pay','<span class="cr">+'+(earned-pat)+' cr</span>')}${sk.length?row('Salvage pay','<span class="cr">+'+salv+' cr</span> · '+sk.length+' ship'+(sk.length>1?'s':'')+(win?'':' (half, you lost the field)')):''}${pat?row('Patronage','<span class="cr">+'+pat+' cr</span>'):''}${row('Balance','<span class="cr" id="rbal">'+save.credits+' cr</span>')}
+ ${row(win?'Contract pay':'Partial pay','<span class="cr">+'+(earned-pat)+' cr</span>')}${hp?row('Holdings pay','<span class="cr">+'+hp+' cr</span> · '+hn+' system'+(hn>1?'s':'')):''}${sk.length?row('Salvage pay','<span class="cr">+'+salv+' cr</span> · '+sk.length+' ship'+(sk.length>1?'s':'')+(win?'':' (half, you lost the field)')):''}${pat?row('Patronage','<span class="cr">+'+pat+' cr</span>'):''}${row('Balance','<span class="cr" id="rbal">'+save.credits+' cr</span>')}
  ${ch.map(([e,d])=>row(`<span style="color:${EMP[e].col}">${EMP[e].name}</span>`,`${d>0?'+':''}${d} → ${repOf(e)}`)).join('')}</div>
  <div id="rlines" style="margin-bottom:12px">${resLines()}</div>
  <div style="font-size:13px;line-height:1.6;opacity:.85">${news.join('<br>')}</div>
@@ -3139,7 +3160,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.13.0';
+var SCR_boot=1;const VERSION='0.14.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3198,7 +3219,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Every empire now builds its own version of each class (escort, skirmisher, transport, gunship, line ship, artillery, capital ship), with its own stats, stock weapons and fitted modules. The shipyard's Buy tab picks a class, then shows all six</li><li>Ships unlock by your standing with the empire that builds them (escorts at 0 up to capital ships at +45) and get cheaper the better you stand, up to 20% off</li><li>Command points: up to 4 ships per mission within 10 points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6)</li><li>Torpedoes are now cheap starter weapons. Fusion warheads hit lighter, Antimatter is the heavy hitter, and the new Singularity warhead pulls nearby enemy ships toward the blast and damages them all (it replaces Gravitational)</li><li>Bombs are now Siege Bombs: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small ships</li><li>Each weapon's role is explained in the shipyard</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Holdings: every system you capture for a client becomes yours. It pays you after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Gold diamonds on the galaxy map mark them</li><li>Allied support: a client at +10 sends one of its ships to fight beside you, two at +25 if it holds 15% of the galaxy</li><li>Deep in hostile space the enemy calls in reinforcements mid-battle</li><li>Tech level from size: bigger empires field stronger fleets and build cheaper ships; below 10% of the galaxy an empire can't build artillery or capital ships, and a fallen empire builds nothing</li><li>Capital ships cost 5 command points, so you can field two</li></ul>
+ <p><b>0.13.0</b></p><ul style="margin-top:0"><li>Every empire now builds its own version of each class (escort, skirmisher, transport, gunship, line ship, artillery, capital ship), with its own stats, stock weapons and fitted modules. The shipyard's Buy tab picks a class, then shows all six</li><li>Ships unlock by your standing with the empire that builds them (escorts at 0 up to capital ships at +45) and get cheaper the better you stand, up to 20% off</li><li>Command points: up to 4 ships per mission within 10 points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5)</li><li>Torpedoes are now cheap starter weapons. Fusion warheads hit lighter, Antimatter is the heavy hitter, and the new Singularity warhead pulls nearby enemy ships toward the blast and damages them all (it replaces Gravitational)</li><li>Bombs are now Siege Bombs: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small ships</li><li>Each weapon's role is explained in the shipyard</li></ul>
  <p><b>0.12.4</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
  <p><b>0.12.3</b></p><ul style="margin-top:0"><li>Salvage pay cut: 4% of each destroyed warship's value, capped at 15% of the contract's pay (half that if you lose the field)</li></ul>
  <p><b>0.12.2</b></p><ul style="margin-top:0"><li>Drone Swarm is now a passive module: its drones fly automatically all battle and there is no DRONES order</li></ul>
@@ -3405,7 +3427,7 @@ function yard(){
   <div class="kv"><span>Hull <b>${f.wreck?0:Math.round(100-f.dmg*100)}%</b></span><span>Value <b>${loValue(lo).toLocaleString()}</b></span><span>Sensors <b>${Math.round((H.sens||1)*100)}%</b></span></div>
   ${f.wreck?`<button class="btn gold sm" data-act="salvage" data-arg="${save.sel}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE AND REBUILD · ${salvageCost(f).toLocaleString()} cr</button>`:f.dmg>.005?`<button class="btn gold sm" data-act="repair" data-arg="${save.sel}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:'<p style="color:var(--cy)">Fully repaired</p>'}
   <button class="btn alt sm" data-act="sellship" ${save.fleet.length<2?'disabled':''}>${f.wreck?'SCRAP':'SELL'} · +${sellVal(f).toLocaleString()} cr</button></div>
-  <p style="font-size:13px;opacity:.7">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
+  <p style="font-size:13px;opacity:.7">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
  if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET;
   h+=`<p style="font-size:13px;opacity:.8">Every hull fills a different role. Empires that like you sell their designs. New ships come with stock weapons. Hangar ${save.fleet.length}/${MAXFLEET}.${discount()?` <span style="color:#ffe066">Patron discount ${discount()}%.</span>`:''}</p>`;
   for(const k of HORDER){const X=HULLS[k],lk=!unlocked('hull',k),p=hullPrice(k),rc=ROLECOL[X.role];
@@ -5118,6 +5140,9 @@ function drawGalaxy(){
  for(const S of SECT){const p=P[S.id];if(!vis(p))continue;const m=GAL_mark(S,own[S.id],zs),w=m.w,wk=work[S.id];
   ctx.globalAlpha=wk&&wk.any||S.cap||S.id===sel?1:.62;ctx.drawImage(m.c,snap(p.x-w/2),snap(p.y-w/2),w,w);}
  ctx.globalAlpha=1;
+ // your holdings: a small gold diamond above-right of the star
+ if(save.g&&save.g.hold)for(const k in save.g.hold){const i=+k,p=P[i];if(!p||!vis(p))continue;const ok=holdOK(i),d=Math.max(3,3.2*zs),x=p.x+GAL_mark(SECT[i],own[i],zs).ring*.8+d,y=p.y-GAL_mark(SECT[i],own[i],zs).ring*.8-d;
+  ctx.fillStyle=ok?'#ffe066':'rgba(255,154,107,.8)';ctx.strokeStyle='rgba(5,8,14,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-d);ctx.lineTo(x+d,y);ctx.lineTo(x,y+d);ctx.lineTo(x-d,y);ctx.closePath();ctx.stroke();ctx.fill();}
  // work on offer: one pip under the star for each empire that would hire you there, in its colour
  {const pr=Math.min(2.1,.95+.3*Z)*U,gp=pr*2+1.5;
   for(const S of SECT){const wk=work[S.id];if(!wk||!wk.hire.length)continue;const p=P[S.id];if(!vis(p))continue;const y=p.y+GAL_mark(S,own[S.id],zs).ring+pr+2.2,x0=p.x-(wk.hire.length-1)*gp/2;
@@ -5218,7 +5243,7 @@ function galPanels(){const g=save.g;
  else{const S=SECT[gal.sel],o=g.own[gal.sel],cs=contractsFor(gal.sel),T=STYPE[S.type],O=EMP[o];
   h=`<div class="gal-dos" style="--ec:${O.col};--ergb:${O.rgb}"><div class="gal-a"><div class="gal-dh"><div><div class="gal-eye"><span class="gal-badge${T.perk?' gold':''}">${T.n}</span><span>${RNAME[S.r].toLowerCase()} system</span></div><h3 style="color:${O.col}">${S.name.toUpperCase()}</h3></div><button class="gal-x" data-gact="desel">CLOSE</button></div>
    <div class="gal-facts"><span><small>WORTH</small><b class="stars">${'★'.repeat(S.val)}</b></span><span><small>POPULATION</small><b>${S.pop}</b></span><span><small>HELD BY THE</small><b style="color:${O.col}">${O.name}</b></span></div>
-   <p class="gal-desc">${T.d.replace('{E}',O.short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p class="gal-perk">${T.perk}${repOf(o)>=25?' · <b>active now</b>':''}</p>`:''}</div><div class="gal-b">`;
+   <p class="gal-desc">${T.d.replace('{E}',O.short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p class="gal-perk">${T.perk}${repOf(o)>=25||holdOK(S.id)?' · <b>active now</b>':''}</p>`:''}${holdOK(S.id)?`<p class="gal-perk"><b>YOUR HOLDING</b> · pays ${holdVal(S.id)} cr after every contract</p>`:g.hold&&g.hold[S.id]?`<p class="gal-perk" style="color:#ff9a6b"><b>YOUR HOLDING</b> · not paying while the ${EMP[g.hold[S.id]].short} dislike you</p>`:''}</div><div class="gal-b">`;
   if(!cs.length)h+=`<p class="gal-deep">Deep inside ${O.short} space. No other empire can reach it yet.</p>`;
   for(const c of cs){const E=EMP[c.client],F=EMP[c.foe];
    if(c.refuses){h+=`<button class="ct gal-ref" disabled style="--cc:${E.col}"><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)}) · send an envoy from Standings</button>`;continue;}
@@ -5226,7 +5251,7 @@ function galPanels(){const g=save.g;
    for(const ty of c.types){const k=contract(gal.sel,c.client,ty,c.foe),[tl,tc]=threat(k.ev,k.st),M=MT[ty];
     const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val;
     h+=`<button class="ct" data-gact="go" data-arg="${gal.sel}:${c.client}:${ty}:${c.foe}" style="--cc:${E.col}"><div class="gal-ct1"><b>${M.name.toUpperCase()}</b><span>${ty==='convoy'?'<small style="opacity:.6">up to </small>':''}${GAL_cr(k.reward)}</span></div>
-     <p>${M.terr?'<b class="gal-out">Wins the sector</b>':M.def?'<b class="gal-out">Keeps the sector</b>':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].name).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
+     <p>${M.terr?'<b class="gal-out">Wins the sector · becomes your holding</b>':M.def?'<b class="gal-out">Keeps the sector</b>':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].name).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
      <p class="gal-ct3"><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span> <span class="stars">${'★'.repeat(k.st)}${'☆'.repeat(4-k.st)}</span> <span class="gal-rd">· <span style="color:${E.col}">${E.short} +${rg}</span>, <span style="color:${F.col}">${F.short} −${rl}</span></span>${k.coal?' <span class="gal-flag">· COALITION BOUNTY</span>':''}${k.marked?' <span class="gal-flag bad">· THEY ARE HUNTING YOU</span>':''}</p><span class="gal-go"></span></button>`;}}
   h+=`</div></div>`;}
  const gb=$('#gbot');gb.innerHTML=h;gb.classList.toggle('gal-sel',gal.sel>=0);$('#gal').classList.toggle('gal-anim',!!gal.anim);galGeom();
@@ -5257,7 +5282,7 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
   ${chk(alA.length>0&&alA.every(e=>shareOf(e)>=.25),'Each holds at least 25%',alA.length?alA.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short} ${pc(shareOf(e))}</span>`).join(' · '):'none allied yet',bar(mn,.5,'var(--ok)',[.25]))}
   ${chk(alA.length>0&&sum>=.75,'Together 75% or more',`${pc(sum)} / 75%`,bar(sum,1,'var(--ok)',[.75]))}</div>`;
  show(`<div class="gal-st"><div class="hdr"><h2>STANDINGS</h2>${GAL_cr(save.credits)}</div>
- <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span></div>
+ <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div>
  ${won?`<div class="gal-won"><b>${won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='conquest'?`The ${EMP[won.e[0]].name} rules two thirds of the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p></div>`:''}
  <div class="gal-sec">SPECIAL SYSTEMS HELD BY FRIENDLY EMPIRES</div>
  <div class="gal-perks"><span><b class="num">${perkCount('shipyard')}</b><em>shipyards</em><small>ships 3% cheaper each</small></span><span><b class="num">${perkCount('trade')}</b><em>trade hubs</em><small>patronage +10% each</small></span><span><b class="num">${perkCount('forge')}</b><em>forge worlds</em><small>repairs 10% cheaper each, up to 40%</small></span></div>
@@ -5265,9 +5290,12 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
  <div class="gal-sec">THE SIX EMPIRES</div>
  ${EORD.map(e=>{const E=EMP[e],r=repOf(e),[sl,sc]=st(r),a=alive(e),sh=shareOf(e);return`<div class="gal-emp${a?'':' dead'}" style="--c:${E.col};--crgb:${E.rgb}"><div class="gal-eh"><b>${E.name.toUpperCase()}</b><span style="color:${sc}">${sl}</span></div>
   <div class="gal-er"><div><div class="gal-cl"><span>${a?'of the galaxy':'<b>Destroyed</b>'}</span><b class="num">${a?pc(sh):'0%'}</b></div>${bar(sh,1,E.col,[.25,2/3])}</div><div class="gal-rep"><small>REPUTATION</small><b class="num" style="color:${sc}">${r>0?'+':''}${r}</b></div></div>
+  <p class="gal-tech" style="margin:6px 0 0;font-size:13px;opacity:.85">${a?`<b>Tech level ${techOf(e)}/3</b> from their size: ${techOf(e)>=2?'strong fleets and cheaper ships':techOf(e)===1?'average fleets and prices':'weak fleets, dear ships, no artillery or capital ships'}`:'Fallen: their ships are no longer built'}</p>
   ${ladder(r)}${a&&r<0?`<div class="gal-dip" style="margin:10px 0 6px"><button class="btn sm ${dipOK(e)&&dipCost(e)<=save.credits?'gold':'alt'}" data-act="envoy" data-arg="${e}" ${dipOK(e)&&dipCost(e)<=save.credits?'':'disabled'}>${(save.g.dip||{})[e]===save.g.n?'ENVOY SENT · AGAIN AFTER YOUR NEXT CONTRACT':'SEND AN ENVOY · +'+Math.min(15,-r)+' REP · '+dipCost(e).toLocaleString()+' CR'}</button></div>`:''}<p>${E.bio}</p><div class="gal-uls"><small>Unlocks</small>${ul(e)}</div></div>`;}).join('')}
  <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>
  <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
+ <li><b>Holdings:</b> every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you.</li>
+ <li><b>Size is strength:</b> an empire's share of the galaxy sets its tech level (0 to 3). Bigger empires field stronger fleets and build cheaper ships; below 10% they can't build artillery or capital ships. A client you stand at +10 with sends a ship to fight beside you (two at +25 if it holds 15%), and deep in hostile space the enemy calls in reinforcements.</li>
  <li><b>Diplomacy:</b> while an empire dislikes you, send an envoy with a gift: +15 reputation (up to 0), once per contract. The more they hate you and the later in the campaign, the more it costs.</li>
  <li>Every win pays patronage from each empire at +25 or better, scaled by their size. An empire at +40 or better gives you a shipyard discount based on its size.</li>
  <li>The galaxy fights on between your missions. Any empire above 40% faces a coalition: it loses ground faster, and contracts against it pay more.</li>
@@ -5440,7 +5468,7 @@ function yard(){
   <div class="scr-fit-c"><em>MODULES · ${lo.mods.length}/${H.mods}</em>${lo.mods.length?lo.mods.map(k=>`<div class="scr-fit-r"><span class="scr-dot" style="background:var(--ok)"></span><span>${MODS[k].active?'Active':'Passive'}</span><b>${MODS[k].name.toUpperCase()}</b></div>`).join(''):'<div class="scr-fit-r scr-dim"><span class="scr-dot"></span><span>None fitted</span></div>'}</div>
   <div class="scr-fit-c"><em>SYSTEMS</em>${Object.keys(UPG).map(k=>`<div class="scr-fit-r"><span class="scr-dot" style="background:${lo.upg[k]?'var(--cy)':''}"></span><span>${UPG[k].name}</span><b class="scr-pips">${'<i class="on"></i>'.repeat(lo.upg[k])}${'<i></i>'.repeat(4-lo.upg[k])}</b></div>`).join('')}</div></div>
   <p class="scr-sum">${loSummary(lo)}</p>
-  <p class="scr-note">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
+  <p class="scr-note">You can keep up to ${MAXFLEET} ships and send up to ${MAXDEPLOY} on a mission within ${CPMAX} command points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5). Damage stays with a ship until you repair it, and a destroyed ship stays a wreck until you salvage it.</p>`;}
  if(yardTab==='buy'){const full=save.fleet.length>=MAXFLEET,R=buyRole,bk=HORDER.find(k=>HULLS[k].role===R)||'kestrel';
   h+=`<p class="scr-lede">Every empire builds its own version of each class, shaped by how it fights. An empire sells you its ships once it likes you enough, and the better you stand with it the cheaper they are (up to 20% off, plus 3% per friendly shipyard). Hangar ${save.fleet.length}/${MAXFLEET}.</p>
   <div class="scr-chips scr-roles">${HORDER.map(k=>{const r=HULLS[k].role;return`<button class="scr-chip ${r===R?'on':''}" style="--cc:${ROLECOL[r]}" data-act="buyrole" data-arg="${r}"><b>${ROLE[r].toUpperCase()}</b><small>${CP[r]} CP · rep ${HTIER[r]}</small></button>`;}).join('')}</div><div class="scr-specs">`;
@@ -5492,11 +5520,12 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  <div class="scr-opp" style="--ec:${F.col};--er:${F.rgb}"><div class="scr-card-h"><b style="color:${F.col}">OPPOSITION</b><span class="stars">${'★'.repeat(c.st)}${'☆'.repeat(4-c.st)}</span></div>
  ${c.fleet.map(f=>`<div class="scr-foe">${epic(f)}<p><b>${HULLS[f.lo.hull].name}</b> ${ROLE[HULLS[f.lo.hull].role].toLowerCase()}, ${AIS[f.pers].label.toLowerCase()} captain · ${loSummary(f.lo)}</p></div>`).join('')}
  ${M.st==='base'&&!M.def?'<p><b>Starbase</b> with beams, torpedoes and a missile battery, and heavy shields</p>':''}${M.st==='planet'&&!M.def?'<p><b>Three defence batteries</b> in orbit, each with a beam and a torpedo tube</p>':''}${M.st==='convoy'?'<p><b>Three freighters</b>, unarmed, making for the far edge of the map</p>':''}${M.st==='escort'?'<p style="color:#7dffb0">On your side: three unarmed freighters. They fly themselves to the far edge.</p>':''}
+ ${allyCount(c)?`<p style="color:#7dffb0">Allied support: ${allyCount(c)} ${E.short} ship${allyCount(c)>1?'s':''} will fight alongside you (no command points needed).</p>`:''}${deepIn(c)?`<p style="color:#ff9a6b">Deep in ${F.short} space: expect enemy reinforcements mid-battle.</p>`:''}
  ${M.def?`<p style="color:#7dffb0">On your side: ${M.st==='base'?'the starbase':'three defence batteries'}, fighting on their own.</p>`:''}</div>
  <div class="scr-terms"><div><em>PAY</em><b>${cr(c.reward)}</b>${c.type==='convoy'?'<small>if all three freighters die, a third of it per kill</small>':''}</div>
  <div><em>AGAINST THIS SQUADRON</em><b><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span></b></div>
  <div><em>REPUTATION</em><b class="scr-rep"><span style="color:${E.col}">${E.short} +${rg}</span><span style="color:${F.col}">${F.short} −${rl}</span></b>${c.coal?'<small>COALITION BOUNTY</small>':''}${c.marked?'<small style="color:#ff9a6b">THEY ARE HUNTING YOU</small>':''}</div></div>
- </section><section class="scr-squad"><div class="scr-lbl">YOUR SQUADRON · COMMAND POINTS <b class="num">${cpSum(brief.pick)}/${CPMAX}</b></div><p class="scr-note" style="margin:0 0 8px">Up to ${MAXDEPLOY} ships within ${CPMAX} command points: escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 6. Damage carries over.</p>`;
+ </section><section class="scr-squad"><div class="scr-lbl">YOUR SQUADRON · COMMAND POINTS <b class="num">${cpSum(brief.pick)}/${CPMAX}</b></div><p class="scr-note" style="margin:0 0 8px">Up to ${MAXDEPLOY} ships within ${CPMAX} command points: escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5. Damage carries over.</p>`;
  save.fleet.forEach((f,i)=>{const on=brief.pick.includes(i),X=HULLS[f.lo.hull];
   h+=`<div class="scr-pick ${on?'on':''} ${f.wreck?'scr-wreck':''}"><div class="scr-pick-h"><b>${f.n.toUpperCase()}</b><span>${X.name.toUpperCase()} · ${ROLE[X.role].toUpperCase()} · <b style="color:#ffe066">${cpOf(f)} CP</b></span></div>
   <div class="scr-pick-b">${SCR_pic(f)}<p>${f.wreck?'<b style="color:#ff6b5a">Wrecked</b>':`Hull <b class="num" style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`} · ${loSummary(f.lo)}</p></div>

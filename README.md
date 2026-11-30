@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.13.0
+Version 0.14.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -38,7 +38,7 @@ There are seven classes, and every empire builds its own version of each. The Co
 | Gunship | 3 | Warhound | Fang | Maul | Thorn | Buccaneer | Cantor |
 | Line ship | 3 | Halberd | Raider | Ironclad | Bloomguard | Privateer | Choir |
 | Artillery | 3 | Longbow | Whisper | Mortar | Lancewood | Longshot | Psalm |
-| Capital ship | 6 | Leviathan | Dreadnought | Hegemon | Hive | Freeholder | Cathedral |
+| Capital ship | 5 | Leviathan | Dreadnought | Hegemon | Hive | Freeholder | Cathedral |
 
 - **Kesh:** lighter and quicker, with a cloak fitted free.
 - **Orrun:** heavy armour and antimatter warheads, slow to turn; big hulls swap swarms for siege bombs.
@@ -48,7 +48,7 @@ There are seven classes, and every empire builds its own version of each. The Co
 
 An empire sells you its escorts at reputation 0, skirmishers and transports at +10, gunships at +20, line ships at +25, artillery at +30 and capital ships at +45. Ships cost up to 20% less the better you stand with their builder, plus 3% per friendly shipyard. Any transport can carry out a capture.
 
-**Command points:** each mission takes up to four ships within 10 command points, so one capital ship leaves room for a gunship or two escorts, never a second capital.
+**Command points:** each mission takes up to four ships within 10 command points (capital ships 5), so two capital ships fill the squadron on their own.
 
 Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships, rename them, and move fitted weapons and modules between them in the shipyard for a refit fee (so tech you can no longer buy stays in service).
 
@@ -78,6 +78,9 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Difficulty comes from the map:** how deep the sector is, how big the defending empire is, and how far into the campaign you are. Contracts also keep pace with your three best ships. Building a stronger squadron is how you push into the core.
 - **Reputation:** working for an empire raises your standing with it and lowers it with the one you hit. Below -40 an empire refuses to hire you; below -60 it sends its best against you.
 - **Diplomacy:** from Standings you can send an envoy with a gift to any empire that dislikes you: +15 reputation (never above 0), once per contract. It costs (400 + 40 per point below zero) cr, plus 5% per contract played, so buying your way back from -60 late in a campaign is expensive but possible.
+- **Holdings:** every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Lose the system and the holding goes with it. Gold diamonds on the galaxy map mark them.
+- **Size is strength:** an empire's share of the galaxy sets its tech level (0 to 3). Bigger empires field stronger fleets and build cheaper ships (up to 14% off at level 3, 10% dearer at level 0); below 10% an empire can't build artillery or capital ships, and a fallen empire builds nothing.
+- **Allies and reinforcements:** a client you stand at +10 with sends one of its own ships to fight beside you (two at +25 if it holds 15% of the galaxy). Deep in hostile space (most neighbouring systems held by the enemy), the enemy calls in a reinforcement mid-battle.
 - **What reputation buys:** each empire unlocks its own hulls, modules and torpedo warheads. Friendly empires pay patronage after every win, scaled by their size, and allies give shipyard discounts.
 - **The galaxy moves without you:** border clashes happen between missions. Any empire above 40% faces a coalition.
 - **Winning:** Conquest (an allied empire holds two thirds of the galaxy) or Balance of Power (two or more allied empires each hold at least 25%, together 75%).
