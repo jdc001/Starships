@@ -1569,13 +1569,21 @@ const TV={
 const tvOf=m=>TV[m.v]||TV.fusion;
 const mRange=m=>WD[m.t].range*(m.t==='torp'?tvOf(m).rng:1);
 const WCOL={beam:'#5fe3ff',torp:'#c08aff',barr:'#eaf6ff',bomb:'#ff8c28',rail:'#dff3ff'},WLAB={beam:'BEAM',torp:'TORP',barr:'SWARM',bomb:'BOMB',rail:'RAIL'};
-const TIERC=[1200,2800],MC=[2200,4000],UPC=[800,1800,3500,6000],MK=['','I','II','III'];
+const TIERC=[1200,2800,7000],MC=[2200,4000],UPC=[800,1800,3500,6000],MK=['','I','II','III','IV'];
+// Mk IV is a prototype: sold only while an allied empire (+50) has tech level 2 or more
+const maxTier=()=>EORD.some(e=>repOf(e)>=50&&techOf(e)>=2)?4:3;
 const UPG={shd:{name:'Shields',d:'+20% shield strength per level'},arm:{name:'Armour',d:'+15% hull per level'},eng:{name:'Engines',d:'+8% speed, thrust and turning per level'},rct:{name:'Reactor',d:'+1 power to share between systems per level'}};
 const MODS={
  tractor:{name:'Tractor Beam',lab:'TRAC',price:2200,active:1,dur:3.5,cd:11,d:'Adds the Tractor order: pull the enemy toward you for a few seconds. Drag them into your forward guns or into a planet.'},
  drones:{name:'Drone Swarm',lab:'DRONES',price:2500,active:0,d:'Passive and automatic: four point-defence drones orbit the ship all battle and shoot down torpedoes, missiles and bombs. Nothing to order, and your guns keep firing. They pull in while you are cloaked.'},
  nanites:{name:'Repair Nanites',price:1800,active:0,d:'Slowly repairs hull during battle.'},
  phase:{name:'Phase Shifter',lab:'PHASE',price:3600,active:1,dur:1.6,cd:14,d:'Automatically slips out of phase when a hit is about to land, so shots and planets pass through you. Recharges in 14 seconds.'},
+ aegis:{name:'Aegis Shields',price:9000,active:0,proto:'terran',d:'Concord prototype. Shields 30% stronger and recharge 25% faster.'},
+ shroud:{name:'Ghost Shroud',price:9500,active:0,proto:'kesh',d:'Kesh prototype. Enemy sensors pick you up at only two thirds of their normal range.'},
+ armour:{name:'Reactive Armour',price:9000,active:0,proto:'orrun',d:'Orrun prototype. Hull damage you take is cut by 18%.'},
+ regen:{name:'Living Hull',price:9500,active:0,proto:'vael',d:'Vael prototype. The hull regrows quickly in battle, much faster than nanites.'},
+ overdrive:{name:'Overdrive',price:8500,active:0,proto:'thane',d:'Thane prototype. 22% more speed, acceleration and turn.'},
+ choir:{name:'Choir Targeting',price:10000,active:0,proto:'sylari',d:'Sylari prototype. Every weapon hits 15% harder and railgun spread is halved.'},
  cloak:{name:'Cloak',lab:'CLOAK',price:4500,active:1,dur:1e9,cd:12,d:'Adds the Cloak, Fire + Cloak and Ambush orders. Stay hidden as long as you like, but shields do not recharge and you cannot fire. Firing first from cloak earns the ambush bonus.'}
 };
 const PAT={
@@ -1709,9 +1717,9 @@ const UNLOCK={
 const HTIER={esc:0,sk:10,trans:10,gun:20,line:25,art:30,cap:45};
 UNLOCK.hull={};for(const r of ['terran','kesh','orrun','vael','thane','sylari'])for(const k of HORDER){const v=vkey(k,r);if(v!=='kestrel')UNLOCK.hull[v]=[[r,HTIER[HULLS[k].role]]];}
 const repOf=e=>save.g?save.g.rep[e]||0:0;
-function unlocked(cat,k){if(cat==='hull'&&!hullTechOK(k))return false;const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf(e)>=r);}
+function unlocked(cat,k){if(cat==='hull'&&!hullTechOK(k))return false;if(cat==='mod'&&MODS[k]&&MODS[k].proto){const e=MODS[k].proto;return repOf(e)>=50&&techOf(e)>=2;}const u=UNLOCK[cat][k];return !u||u.some(([e,r])=>repOf(e)>=r);}
 // who sells it: each empire in its own colour, with your standing next to the rep they ask for
-function lockTxt(cat,k){if(cat==='hull'&&!hullTechOK(k)){const e=HULLS[k].race;return alive(e)?`<span style="color:${EMP[e].col}"><b>${EMP[e].short.toUpperCase()}</b></span> <span style="opacity:.7">CAN'T BUILD THESE UNTIL THEY HOLD 10% OF THE GALAXY</span>`:`<span style="opacity:.7">THE ${EMP[e].short.toUpperCase()} HAVE FALLEN · NO LONGER BUILT</span>`;}return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
+function lockTxt(cat,k){if(cat==='mod'&&MODS[k]&&MODS[k].proto){const e=MODS[k].proto;return `<span style="opacity:.7">PROTOTYPE · NEEDS</span> <span style="color:${EMP[e].col}"><b>${EMP[e].short.toUpperCase()}</b> 50 (YOU ${repOf(e)})</span> <span style="opacity:.7">AND THEIR TECH LEVEL 2+ (NOW ${Math.max(0,techOf(e))})</span>`;}if(cat==='hull'&&!hullTechOK(k)){const e=HULLS[k].race;return alive(e)?`<span style="color:${EMP[e].col}"><b>${EMP[e].short.toUpperCase()}</b></span> <span style="opacity:.7">CAN'T BUILD THESE UNTIL THEY HOLD 10% OF THE GALAXY</span>`:`<span style="opacity:.7">THE ${EMP[e].short.toUpperCase()} HAVE FALLEN · NO LONGER BUILT</span>`;}return '<span style="opacity:.7">NEEDS</span> '+UNLOCK[cat][k].map(([e,r])=>`<span style="color:${EMP[e].col};white-space:nowrap"><b>${EMP[e].short.toUpperCase()}</b> ${r}<span style="opacity:.65"> (YOU ${repOf(e)})</span></span>`).join(' <span style="opacity:.6">OR</span> ');}
 const ROLECOL={esc:'#5fe3ff',sk:'#ff8fd0',trans:'#ffd166',gun:'#ff9a6b',line:'#7dffb0',art:'#c9a8ff',cap:'#4f8cff'};
 const SMAX={hull:860,sh:250,speed:335,turn:2.7,sens:2.3};
 function statBars(X){const b=(l,v,m,t)=>`<span>${l}</span><div class="bar"><i style="width:${Math.round(Math.min(1,v/m)*100)}%"></i></div><b>${t}</b>`;
@@ -1803,7 +1811,14 @@ function perkCount(type){let n=0;save.g.own.forEach((o,i)=>{if(SECT[i].type===ty
 // holdings: a system you captured for a client pays you after every contract while that client holds it and doesn't turn on you
 const holdOK=sid=>{const g=save.g,h=g&&g.hold&&g.hold[sid];return !!h&&g.own[sid]===h&&repOf(h)>=0;};
 const holdings=()=>save.g&&save.g.hold?Object.keys(save.g.hold).map(Number).filter(holdOK):[];
-const holdVal=sid=>40+40*SECT[sid].val;
+const hdev=sid=>{const g=save.g;g.hdev=g.hdev||{};return g.hdev[sid]||(g.hdev[sid]={gar:0,trd:0,stn:0});};
+const holdVal=sid=>Math.round((40+40*SECT[sid].val)*(1+.4*((save.g.hdev&&save.g.hdev[sid]||{}).trd||0)));
+const HDEV={gar:{n:'Garrison',max:2,c:(S,l)=>1500*(l+1),d:'Troops dug in: 30% less likely to fall in the fighting between your contracts, per level.'},
+ trd:{n:'Trade Post',max:2,c:(S,l)=>(1000+600*S.val)*(l+1),d:'+40% income from this holding per level.'},
+ stn:{n:'Defence Station',max:1,c:()=>6000,d:'An orbital fortress: halves the chance it falls between contracts, and any defence contract here is fought at its starbase.'}};
+// funding an offensive: pay an empire to attack a system between contracts. Bigger, friendlier empires do better; a win becomes your holding
+const fundCost=sid=>Math.round((1000+900*SECT[sid].val)*(1+.05*save.g.n)/100)*100;
+const fundOdds=(sid,e)=>{const o=save.g.own[sid],h=save.g.hdev&&save.g.hdev[sid];return clamp(.3+.8*(shareOf(e)-shareOf(o))+(repOf(e)>=25?.1:0)-(h&&holdOK(sid)?.15*h.gar+.25*h.stn:0),.12,.8);};
 const holdPay=()=>Math.round(holdings().reduce((a,i)=>a+holdVal(i),0)/10)*10;
 // an empire's size sets its tech: bigger empires field better fleets and build better, cheaper ships
 const techOf=e=>{if(!alive(e))return -1;const x=shareOf(e);return x<.1?0:x<.18?1:x<.3?2:3;};
@@ -1932,7 +1947,7 @@ function migrate(s){if(!s)return null;if(s.lo&&!s.fleet){s.fleet=[{n:'Resolute',
 let save=(()=>{try{const s=migrate(JSON.parse(localStorage.getItem(KEY)));if(s){if(!s.g)s.g=newGalaxy();s.g.offers={};return s;}}catch(e){}return defSave();})();
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
 function mountVal(m){if(!m.t)return 0;let v=(m.stock?0:WD[m.t].price)+(m.t==='torp'?tvOf(m).price:0);for(let t=1;t<m.tier;t++)v+=TIERC[t-1];return v;}
-function loValue(lo){let v=HULLS[lo.hull].price;for(const k in lo.upg)for(let l=0;l<lo.upg[k];l++)v+=UPC[l];
+function loValue(lo){let v=HULLS[lo.hull].price;if(lo.crew)for(const k in lo.crew)for(let l=0;l<lo.crew[k];l++)v+=crewCost(l)*.5;for(const k in lo.upg)for(let l=0;l<lo.upg[k];l++)v+=UPC[l];
  for(let i=0;i<(lo.extra||0);i++)v+=MC[i];for(const m of lo.mounts)v+=mountVal(m);for(const k of lo.mods)v+=MODS[k].price;return v;}
 const MAXFLEET=5,MAXDEPLOY=4;
 // command points: what a squadron can bring to one mission
@@ -1962,7 +1977,7 @@ function genEnemy(B,emp){const E=EMP[emp]||EMP.kesh,wp=()=>Math.random()<.7?pick
   for(const k in lo.upg)if(lo.upg[k]<4)o.push({c:UPC[lo.upg[k]],f:()=>lo.upg[k]++});
   lo.mounts.forEach(m=>{if(m.t&&m.tier<3)o.push({c:TIERC[m.tier-1],f:()=>m.tier++});if(!m.t){const t=wp();o.push({c:WD[t].price,f:()=>{m.t=t;m.tier=1;}});}});
   if(lo.extra<2)o.push({c:MC[lo.extra],f:()=>{lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});}});
-  if(lo.mods.length<HULLS[hk].mods){const pf=E.mods.filter(k=>!lo.mods.includes(k)),ks=Object.keys(MODS).filter(k=>!lo.mods.includes(k));const k=pf.length&&Math.random()<.75?pick(pf):pick(ks);o.push({c:MODS[k].price,f:()=>lo.mods.push(k)});}
+  if(lo.mods.length<HULLS[hk].mods){const pf=E.mods.filter(k=>!lo.mods.includes(k)),ks=Object.keys(MODS).filter(k=>!lo.mods.includes(k)&&(!MODS[k].proto||MODS[k].proto===emp));const k=pf.length&&Math.random()<.75?pick(pf):pick(ks);o.push({c:MODS[k].price,f:()=>lo.mods.push(k)});}
   const af=o.filter(x=>x.c<=rem);if(!af.length)break;const x=pick(af);x.f();rem-=x.c;}
  lo.mounts.forEach(m=>{if(!m.t){m.t=wp();}if(m.t==='torp'&&!m.v){const v=Math.random()<.6?E.tv:pick(['fusion','anti','grav']);m.v=TV[v].price<=rem?v:'fusion';rem-=TV[m.v].price;}});
  return lo;
@@ -2012,7 +2027,7 @@ function missionTypes(sid,client){const S=SECT[sid],q=mulb(sid*131+save.g.n*17+E
  const pool=(MPOOL[S.type]||['raid','convoy','bounty']).slice(),out=[t];while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(q()*pool.length),1)[0]);return out;}
 function contractsFor(sid){const g=save.g,o=g.own[sid],cl=[...new Set(nbrs(sid).map(n=>g.own[n]).filter(e=>e!==o))],out=[];
  for(const c of cl)out.push({client:c,foe:o,types:missionTypes(sid,c),refuses:repOf(c)<=-40});
- if(cl.length){const foe=cl.slice().sort((a,b)=>shareOf(b)-shareOf(a))[0],q=mulb(sid*71+g.n*13+5);out.push({client:o,foe,def:1,types:[pick2(['defplanet','defbase'],q)],refuses:repOf(o)<=-40});}
+ if(cl.length){const foe=cl.slice().sort((a,b)=>shareOf(b)-shareOf(a))[0],q=mulb(sid*71+g.n*13+5);out.push({client:o,foe,def:1,types:[g.hdev&&g.hdev[sid]&&g.hdev[sid].stn&&g.hold&&g.hold[sid]===o?'defbase':pick2(['defplanet','defbase'],q)],refuses:repOf(o)<=-40});}
  return out;}
 // a contract: fight for `client` against `foe` in sector `sid`
 function contract(sid,client,type,foe){
@@ -2047,6 +2062,7 @@ function galDrift(lines,evs){const g=save.g;evs=evs||[];
  for(let k=0;k<2;k++){const pairs=[];for(let i=0;i<SECT.length;i++)for(const n of nbrs(i))if(g.own[i]!==g.own[n])pairs.push([i,n]);if(!pairs.length)return;
   const[a,b]=pick(pairs),att=g.own[a],def=g.own[b],sa=shareOf(att),sd=shareOf(def);
   let p=clamp(.5+(sa-sd)*.6,.25,.7);if(sa>.4)p*=.6;if(sd>.4)p=Math.min(.8,p*1.3);
+  if(g.hdev&&g.hdev[b]&&g.hold&&g.hold[b]===def){const h=g.hdev[b];p*=(1-.3*h.gar)*(h.stn?.5:1);}
   const took=Math.random()<p;evs.push({att,def,sid:b,src:a,took});
   if(took){g.own[b]=att;lines.push(`<span style="color:${EMP[att].col}">${EMP[att].short}</span> took ${SECT[b].name} from the <span style="color:${EMP[def].col}">${EMP[def].short}</span>`);
    if(!alive(def))lines.push(`<b style="color:${EMP[def].col}">The ${EMP[def].name} has fallen.</b>`);}
@@ -2107,15 +2123,20 @@ function buildShip(side,lo,x,y,a){
  s.hull=s.maxHull;s.sh=[s.maxSh,s.maxSh,s.maxSh,s.maxSh];s.flash=[0,0,0,0];
  const b=Math.floor(tot/3);s.pips={eng:b,wpn:b,shd:tot-2*b};
  for(const m of s.mods)s.hasMod[m.k]=m;
+ {const c=lo.crew||{};s.cg=c.gun||0;s.ce=c.eng||0;s.cdc=c.dc||0;}
+ if(s.hasMod.aegis){s.maxSh=Math.round(s.maxSh*1.3);s.sh=s.sh.map(()=>s.maxSh);}
  s.fwd=H.arcs.beam<120&&!s.fixed;s.ps.side=s.orbit;s.style=side==='player'?(H.race&&EMP[H.race]?EMP[H.race].style:'line'):'raptor';
  return s;
 }
 const isOn=(s,k)=>!!(s&&s.hasMod[k]&&(k==='drones'?!(s.hasMod.cloak&&s.hasMod.cloak.act>0):s.hasMod[k].act>0));
 const eff=(s,k)=>.3+.7*s.sys[k]/100;
-const maxSpeed=s=>s.fixed?0:s.H.speed*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl);
-const accel=s=>s.H.accel*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl);
-const turnRate=s=>s.H.turn*(.6+.135*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl);
+const maxSpeed=s=>s.fixed?0:s.H.speed*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl+.04*(s.ce||0))*(s.hasMod&&s.hasMod.overdrive?1.22:1);
+const accel=s=>s.H.accel*(.55+.15*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl+.04*(s.ce||0))*(s.hasMod&&s.hasMod.overdrive?1.22:1);
+const turnRate=s=>s.H.turn*(.6+.135*s.pips.eng)*eff(s,'eng')*(1+.08*s.engLvl+.04*(s.ce||0))*(s.hasMod&&s.hasMod.overdrive?1.22:1);
 const wRate=s=>(.35+.22*s.pips.wpn)*eff(s,'wpn');
+// crew training on each ship: gunnery, engineering, damage control (0 to 5), paid in the shipyard
+const CREW={gun:{n:'Gunnery',d:'Every weapon hits 5% harder per rank, and railgun spread tightens.'},eng:{n:'Engineering',d:'4% more speed, acceleration and turn per rank.'},dc:{n:'Damage Control',d:'4% less hull damage taken and 6% faster shield recharge per rank.'}};
+const crewOf=lo=>lo.crew||(lo.crew={gun:0,eng:0,dc:0});const crewCost=l=>700*Math.pow(2,l);
 const wdmg=m=>WD[m.t].dmg*(1+.3*(m.tier-1)),wcd=m=>WD[m.t].cd*(1-.12*(m.tier-1));
 function facingOf(s,x,y){const r=wrap(Math.atan2(y-s.y,x-s.x)-s.a),d=Math.abs(r);if(d<=Math.PI/4)return 0;if(d>=3*Math.PI/4)return 2;return r>0?1:3;}
 function local(s,lx,ly){lx*=s.scale;ly*=s.scale;const c=Math.cos(s.a),n=Math.sin(s.a);return{x:s.x+lx*c-ly*n,y:s.y+lx*n+ly*c};}
@@ -2126,7 +2147,7 @@ function blocked(a,b){for(const p of planets){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*
  const cx=a.x+dx*t-p.x,cy=a.y+dy*t-p.y;if(cx*cx+cy*cy<p.r*p.r*.85)return true;}return false;}
 // railgun aim: the spread is a sideways distance at the target, not an angle, so range alone doesn't make it miss.
 // A target flying straight is hit nearly every time; one that turns hard or flies Evade gets missed more often
-const railErr=(s,t)=>{const j=clamp(Math.abs(t.w||0)/(turnRate(t)||1),0,1),lat=16+70*j+(t.ps&&t.ps.k==='evade'?45:0)+(s.ai&&(s.team==='e'||s.auto)?60*(1-s.ai.skill):0);return lat/Math.max(300,dist(s,t));};
+const railErr=(s,t)=>{const j=clamp(Math.abs(t.w||0)/(turnRate(t)||1),0,1),lat=16+70*j+(t.ps&&t.ps.k==='evade'?45:0)+(s.ai&&(s.team==='e'||s.auto)?60*(1-s.ai.skill):0);return lat*(1-.08*(s.cg||0))*(s.hasMod&&s.hasMod.choir?.5:1)/Math.max(300,dist(s,t));};
 // second-order lead for fast slugs: where a turning or accelerating ship will be, not just where its velocity points
 function lead2(s,t,spd,err=0){const ax=t.ax||0,ay=t.ay||0,P=k=>({x:t.x+(t.vx||0)*k+.5*ax*k*k,y:t.y+(t.vy||0)*k+.5*ay*k*k});let tt=dist(s,t)/spd;for(let i=0;i<4;i++){const q=P(tt);tt=Math.hypot(q.x-s.x,q.y-s.y)/spd;}const q=P(tt);return Math.atan2(q.y-s.y,q.x-s.x)+rand(-err,err);}
 function lead(s,t,spd,err=0){let tt=dist(s,t)/spd;for(let i=0;i<3;i++)tt=Math.hypot(t.x+t.vx*tt-s.x,t.y+t.vy*tt-s.y)/spd;
@@ -2149,7 +2170,7 @@ function fireType(s,type,t){let n=0,alt=null;const amb=gameTime-s.seenAt>2.5&&s.
  if(n){s.lit=Math.max(s.lit,1.5);if(amb&&!s.ambSaid){s.ambSaid=1;msg(s.team==='p'?uname(s)+' AMBUSH · +50% DAMAGE':'AMBUSHED BY A '+uname(s),'#ffe066');}}
  return n;}
 // steady platforms shoot straighter: fast ships hit softer, stopped ships hit harder
-function gunnery(s){if(s.fixed)return 1.1;return 1.2-.3*clamp(Math.hypot(s.vx,s.vy)/s.H.speed,0,1.2);}
+function gunnery(s){const k=(1+.05*(s.cg||0))*(s.hasMod&&s.hasMod.choir?1.15:1);if(s.fixed)return 1.1*k;return (1.2-.3*clamp(Math.hypot(s.vx,s.vy)/s.H.speed,0,1.2))*k;}
 function fireMount(s,m,t,idx,amb){
  const ch=Math.max(1,Math.floor(m.cd));m.cd-=ch;const w=WD[m.t],dmg=wdmg(m)*1.2*(s.dmgMul||1)*s.H.wmul*(amb?1.5:1)*gunnery(s),err=(s.ai&&(s.team==='e'||s.auto)?(1-s.ai.skill)*.18:0)+(t.ps&&t.ps.k==='evade'?.22:0)+.35*clamp(Math.abs(t.w||0)/(turnRate(t)||1),0,1),del=idx*.1;
  if(m.t==='beam'){s.queue.push({t:del,fn:()=>{if(!s.alive||!t.alive)return;const side=(idx%2?-1:1)*(wrap(angTo(s,t)-s.a)>0?1:-1);beams.push({s,t,side,time:0,dur:w.dur*(1+.25*(ch-1)),dps:dmg*ch/(w.dur*(1+.25*(ch-1))),ch});sfx('beam',vf(s));}});}
@@ -2179,7 +2200,7 @@ function hit(s,dmg,fx,fy,att,kind){if(s)s.actT=gameTime;if(att)att.actT=gameTime
  if(before>1&&s.sh[f]<=1&&(s===player||s===(player&&player.tgt))){if(s.team==='p')msg(uname(s)+' '+FACE[f]+' SHIELD DOWN','#ff6b5a');else msg('ENEMY '+FACE[f]+' SHIELD DOWN','#5fe3ff');}
  att.dealt+=dmg;
  if(rest>0){const ts=att.tgtSys,sysHit=ts!=='hull';
-  s.hull-=rest*(sysHit?.75:1);
+  s.hull-=rest*(sysHit?.75:1)*(1-.04*(s.cdc||0))*(s.hasMod.armour?.82:1);
   const key=sysHit&&Math.random()<.75?ts:['eng','wpn','shd'][Math.random()*3|0];
   dmgSys(s,key,rest*(sysHit&&key===ts?1.1:.35));s.hitFlash=1;
   if(s===player)shake=Math.min(12,shake+rest*.15);
@@ -2231,7 +2252,7 @@ function updShip(s,dt){
  if(s.hasMod.phase&&s.hasMod.phase.cd>=1&&!isOn(s,'phase'))for(const p of projs){if(p.owner.team===s.team)continue;const d=dist(p,s);if(d<(p.kind==='bomb'?p.fuse+40:s.rad+30)){activate(s,'phase');if(s.team==='p')msg(uname(s)+' PHASE SHIFT','#c9a8ff');break;}}
  if(s.shAuto){const t=tgtOf(s);s.reinforce=t?facingOf(s,t.x,t.y):-1;}
  if(s.disabled){s.sh=[0,0,0,0];return;}
- if(!isOn(s,'cloak')&&!inNeb(s)){const reg=s.maxSh*.032*s.pips.shd*eff(s,'shd')*dt*(s.ps.k==='evade'?1.5:1);
+ if(!isOn(s,'cloak')&&!inNeb(s)){const reg=s.maxSh*.032*s.pips.shd*eff(s,'shd')*dt*(s.ps.k==='evade'?1.5:1)*(1+.06*(s.cdc||0))*(s.hasMod.aegis?1.25:1);
   if(s.reinforce>=0){const rf=s.reinforce;s.sh[rf]+=reg*.6;for(let i=0;i<4;i++)if(i!==rf)s.sh[i]+=reg*.4/3;const op=(rf+2)%4,tr=Math.min(s.sh[op],s.maxSh*.08*dt);s.sh[op]-=tr;s.sh[rf]+=tr;}
   else for(let i=0;i<4;i++)s.sh[i]+=reg/4;}
  for(let i=0;i<4;i++){s.sh[i]=clamp(s.sh[i],0,s.maxSh*(i===s.reinforce?1.3:1));s.flash[i]=Math.max(0,s.flash[i]-dt*2.5);}
@@ -2239,6 +2260,7 @@ function updShip(s,dt){
  let ct=s.crew;if(ct==='auto'){ct=null;let lo=100;for(const k in s.sys)if(s.sys[k]<lo){lo=s.sys[k];ct=k;}}
  if(ct)s.sys[ct]=Math.min(100,s.sys[ct]+5*dt);
  if(s.hasMod.nanites)s.hull=Math.min(s.maxHull,s.hull+2.5*dt);
+ if(s.hasMod.regen)s.hull=Math.min(s.maxHull,s.hull+6.5*dt);
  if(s.jump){updJump(s,dt);s.speed=Math.hypot(s.vx,s.vy);return;}
  if(s.fixed){s.vx=s.vy=0;s.speed=0;if(s.role==='base')s.a=wrap(s.a+dt*.04);
   if(!isOn(s,'phase')){s.pd-=dt;if(s.pd<=0){s.pd=.15;pdShot(s,s.x,s.y,s.rad+190,.42*eff(s,'wpn'));}}return;}
@@ -2282,7 +2304,7 @@ function sense(a,b){
  if(!b.alive)return false;const d=dist(a,b);
  if(isOn(b,'cloak'))return d<70||(a.scanT>0&&d<750);
  if(b.lit>0||a.scanT>0)return true;
- let R=SENSOR*(a.H.sens||1);if(flankOn(b))R*=1.8;if(inNeb(a))R=Math.min(R,280);if(inNeb(b))R=Math.min(R,170);
+ let R=SENSOR*(a.H.sens||1);if(flankOn(b))R*=1.8;if(b.hasMod&&b.hasMod.shroud)R*=.66;if(inNeb(a))R=Math.min(R,280);if(inNeb(b))R=Math.min(R,170);
  return d<R;
 }
 // each side pools what its ships can see
@@ -2704,7 +2726,8 @@ function start(c,idx){
  mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.reinfDone=false;mission._mk=mk;mission.reinf=deepIn(c)?genEnemy(Math.max(2500,c.ev*.4),c.foe):null;
  {const n=allyCount(c),CE=EMP[c.client],L=fleet[0];for(let k=0;k<n;k++){const a=buildShip('player',genEnemy(allyBudget(c),c.client),L.x-140,L.y+(k?-1:1)*360,L.a);
   a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
-  if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');}
+  if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');
+  if(c.mercLo){const ME=EMP[c.mercLo.e],a=buildShip('player',c.mercLo.lo,L.x-260,L.y,L.a);a.style=ME.style;a.auto=true;a.ally=true;a.merc=true;a.ai=mkAI(a,ME.pers,.65);a.nm='Mercenary '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:1};ships.push(a);delete c.mercLo;msg('MERCENARY '+a.H.tn.toUpperCase()+' JOINS YOU','#ffe066');}}
 
  if(M==='bounty'){const es=ships.filter(s=>s.team==='e'&&!s.fixed),a=es.sort((x,y)=>y.maxHull-x.maxHull)[0];
   if(a){a.bounty=true;a.known=true;a.obj=true;a.ace=pick(['Captain Vey','The Red Widow','Commodore Hask','Iron Mol','Captain Sarrow','The Pale Duke','Raider Osk','Captain Lunn'])+"'s "+a.H.cls;a.maxHull=a.hull=Math.round(a.maxHull*1.35);a.dmgMul*=1.1;}}
@@ -2754,9 +2777,9 @@ function endBattle(r){
  // what the map does next: your own result first, then the rest of the galaxy's moves, played out on the map
  const evs=[];if(M.terr||M.def){const took=g.own[m.sid]!==own0[m.sid],att=M.def?m.foe:m.client,def=M.def?m.client:m.foe;evs.push({att,def,sid:m.sid,src:SECT[m.sid].nb.find(n=>own0[n]===att),took,you:true,held:M.def&&!took});}
  g.n++;galDrift(news,evs);g.offers={};
- if(g.hold)for(const i of Object.keys(g.hold).map(Number))if(g.own[i]!==g.hold[i]){news.push(`<span style="color:#ff9a6b">You lost your holding ${SECT[i].name}</span> to the <span style="color:${EMP[g.own[i]].col}">${EMP[g.own[i]].short}</span>`);delete g.hold[i];}
+ if(g.hold)for(const i of Object.keys(g.hold).map(Number))if(g.own[i]!==g.hold[i]){news.push(`<span style="color:#ff9a6b">You lost your holding ${SECT[i].name}</span> to the <span style="color:${EMP[g.own[i]].col}">${EMP[g.own[i]].short}</span>`);delete g.hold[i];if(g.hdev)delete g.hdev[i];}
  for(const i of hold0)if(g.hold&&g.hold[i]&&!holdOK(i))news.push(`<span style="color:#ff9a6b">Your holding ${SECT[i].name} has stopped paying</span>: the ${EMP[g.hold[i]].short} no longer trust you`);
- const hp=holdPay(),hn=holdings().length;save.credits+=earned+salv+hp;
+ const hp=holdPay(),hn=holdings().length,upk=Math.round(save.fleet.filter(f=>!f.wreck).reduce((a,f)=>a+loValue(f.lo),0)*.012/10)*10;save.credits=Math.max(0,save.credits+earned+salv+hp-upk);
  galAnim={own0,evs,i:0,t:0};
  g.log=news.map(l=>`<i>${g.n}</i>`+l).concat(g.log).slice(0,14);
  const won=checkWin();persist();
@@ -2767,7 +2790,7 @@ function endBattle(r){
  <div class="tag">${sub}</div>
  <div class="stats">${row('Battle time',`${t/60|0}:${String(t%60).padStart(2,'0')}`)}${row('Damage dealt',Math.round(teamDealt('p')))}${row('Damage taken',Math.round(teamDealt('e')))}
  ${m.type==='convoy'?row('Freighters destroyed',(m.kills||0)+' of 3'):''}${m.type==='escort'?row('Freighters lost',(m.lostF||0)+' of 3'):''}
- ${row(win?'Contract pay':'Partial pay','<span class="cr">+'+(earned-pat)+' cr</span>')}${hp?row('Holdings pay','<span class="cr">+'+hp+' cr</span> · '+hn+' system'+(hn>1?'s':'')):''}${sk.length?row('Salvage pay','<span class="cr">+'+salv+' cr</span> · '+sk.length+' ship'+(sk.length>1?'s':'')+(win?'':' (half, you lost the field)')):''}${pat?row('Patronage','<span class="cr">+'+pat+' cr</span>'):''}${row('Balance','<span class="cr" id="rbal">'+save.credits+' cr</span>')}
+ ${row(win?'Contract pay':'Partial pay','<span class="cr">+'+(earned-pat)+' cr</span>')}${upk?row('Upkeep','<span class="cr" style="color:#ff9a6b">−'+upk+' cr</span>'):''}${hp?row('Holdings pay','<span class="cr">+'+hp+' cr</span> · '+hn+' system'+(hn>1?'s':'')):''}${sk.length?row('Salvage pay','<span class="cr">+'+salv+' cr</span> · '+sk.length+' ship'+(sk.length>1?'s':'')+(win?'':' (half, you lost the field)')):''}${pat?row('Patronage','<span class="cr">+'+pat+' cr</span>'):''}${row('Balance','<span class="cr" id="rbal">'+save.credits+' cr</span>')}
  ${ch.map(([e,d])=>row(`<span style="color:${EMP[e].col}">${EMP[e].name}</span>`,`${d>0?'+':''}${d} → ${repOf(e)}`)).join('')}</div>
  <div id="rlines" style="margin-bottom:12px">${resLines()}</div>
  <div style="font-size:13px;line-height:1.6;opacity:.85">${news.join('<br>')}</div>
@@ -3167,7 +3190,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.14.4';
+var SCR_boot=1;const VERSION='0.15.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3226,7 +3249,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Fixed: ships built by empires other than the Concord (added in 0.13.0) were deleted from your hangar whenever the game was reloaded or updated</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Fund an offensive: on the galaxy map, pay an empire to attack a neighbouring system between contracts (one per contract). If it wins, the system becomes your holding</li><li>Develop holdings: Garrison (harder to take), Trade Post (+40% income per level) and Defence Station (halves the chance it falls; defence contracts there are fought at its starbase)</li><li>Crew training: a new Crew tab in the shipyard. Gunnery, Engineering and Damage Control, five ranks each</li><li>Prototypes: Mk IV weapons while an allied empire has tech level 2+, and one prototype module per empire at +50 (Aegis Shields, Ghost Shroud, Reactive Armour, Living Hull, Overdrive, Choir Targeting)</li><li>Mercenaries: hire a ship for one mission in the briefing. No command points</li><li>Upkeep: 1.2% of your working fleet's value after each contract</li></ul>
+ <p><b>0.14.4</b></p><ul style="margin-top:0"><li>Fixed: ships built by empires other than the Concord (added in 0.13.0) were deleted from your hangar whenever the game was reloaded or updated</li></ul>
  <p><b>0.14.3</b></p><ul style="margin-top:0"><li>Railguns hit far more often: faster slugs (4,200), aim that allows for a target's turn, and a spread that no longer grows with range. Ships flying straight are hit nearly every time; ships that turn hard or fly Evade can still dodge some</li></ul>
  <p><b>0.14.2</b></p><ul style="margin-top:0"><li>The battle camera follows the fighting: it frames the ships that are firing or being hit, the beams and the torpedoes closing on their targets, rather than your whole squadron. Zooming during planning no longer switches it off</li><li>Upgrading or swapping a weapon in the shipyard no longer jumps back to the top of the page on iPad</li></ul>
  <p><b>0.14.1</b></p><ul style="margin-top:0"><li>Every ship's class shows its type in brackets, for example Mortar (Artillery), in battle, in the briefing and in the shipyard</li><li>Command points show as the ship's cost out of the 10 allowed (for example 3/10 CP) in the briefing, the Buy tab and the shipyard</li></ul>
@@ -3386,10 +3410,16 @@ $('#gal').addEventListener('click',e=>{const b=e.target.closest('[data-gact]');i
  else if(a==='stand')standings();
  else if(a==='menu')title();
  else if(a==='desel'){gal.sel=-1;galPanels();}
- else if(a==='go'){const[sid,cl,ty,foe]=b.dataset.arg.split(':');initAudio();openBrief(contract(+sid,cl,ty,foe));}});
+ else if(a==='go'){const[sid,cl,ty,foe]=b.dataset.arg.split(':');initAudio();openBrief(contract(+sid,cl,ty,foe));}
+ else if(a==='act'){act(b.dataset.k,b.dataset.arg);galPanels();}});
+// mercenaries: hire a ship for one mission. No command points, paid up front, flies itself
+function mercOffers(c){const out=[],used=new Set(),B=Math.max(2500,c.ev*.45);
+ const pool=['thane'].concat(EORD.filter(e=>e!=='thane'&&e!==c.foe&&alive(e)&&repOf(e)>-40)).filter(e=>alive(e)&&repOf(e)>-40);
+ for(const[e,m]of[[pool[0],.6],[pool[1]||pool[0],1],[pool[2]||pool[0],1.5]]){if(!e)continue;const lo=genEnemy(B*m,e),cost=Math.round((loValue(lo)*.2+300)*(e==='thane'?.85:1)/50)*50;const key=lo.hull;if(used.has(key))continue;used.add(key);out.push({e,lo,cost});}
+ return out;}
 // the briefing: what you're up against, and which ships you send
 let brief={c:null,pick:[]};
-function openBrief(c){if(brief.c!==c){brief.c=c;const ok=save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)*(1-save.fleet[b].dmg*.6)-loValue(save.fleet[a].lo)*(1-save.fleet[a].dmg*.6));
+function openBrief(c){if(brief.c!==c){brief.c=c;brief.merc=null;brief.mercs=mercOffers(c);const ok=save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)*(1-save.fleet[b].dmg*.6)-loValue(save.fleet[a].lo)*(1-save.fleet[a].dmg*.6));
   const L=ok.find(i=>HULLS[save.fleet[i].lo.hull].role==='trans');brief.pick=bestPick(ok,MT[c.type].lander?L:null);}
  briefScreen();}
 function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client],F=EMP[c.foe];brief.pick=brief.pick.filter(i=>save.fleet[i]&&opOK(save.fleet[i]));
@@ -3542,15 +3572,25 @@ function act(a,arg){
   case'repair':case'brepair':{const f=save.fleet[+arg],c=f?repairCost(f):0;if(!f||f.wreck||c>save.credits)return;save.credits-=c;f.dmg=0;persist();a==='repair'?yard():briefScreen();break;}
   case'salvage':case'bsalvage':{const f=save.fleet[+arg],c=f?salvageCost(f):0;if(!f||!f.wreck||c>save.credits)return;save.credits-=c;f.wreck=0;f.dmg=0;persist();msg(f.n.toUpperCase()+' REBUILT','#7dffb0');a==='salvage'?yard():briefScreen();break;}
   case'bpick':{const i=+arg,k=brief.pick.indexOf(i);if(k>=0)brief.pick.splice(k,1);else{if(brief.pick.length>=MAXDEPLOY){msg('UP TO '+MAXDEPLOY+' SHIPS PER MISSION','#ff9a6b');return;}if(cpSum(brief.pick)+cpOf(save.fleet[i])>CPMAX){msg('NOT ENOUGH COMMAND POINTS · '+cpSum(brief.pick)+'/'+CPMAX+' USED','#ff9a6b');return;}brief.pick.push(i);}briefScreen();break;}
-  case'launch':{const c=brief.c;if(!c||!brief.pick.length)return;if(MT[c.type].lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans'))return;initAudio();start(c,brief.pick.slice());break;}
+  case'merc':{const i=+arg;brief.merc=brief.merc===i?null:i;briefScreen();break;}
+  case'launch':{const c=brief.c;if(!c||!brief.pick.length)return;if(brief.merc!=null&&brief.mercs[brief.merc]){const m=brief.mercs[brief.merc];if(m.cost>save.credits)return;save.credits-=m.cost;c.mercLo={e:m.e,lo:m.lo};brief.merc=null;}if(MT[c.type].lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans'))return;initAudio();start(c,brief.pick.slice());break;}
   case'tab':yardTab=arg;yard();$('#scrBox').scrollTop=0;break;
   case'upg':{const c=UPC[lo.upg[arg]];if(c>save.credits)return;save.credits-=c;lo.upg[arg]++;persist();yard();break;}
-  case'tier':{const m=lo.mounts[+arg],c=TIERC[m.tier-1];if(c>save.credits)return;save.credits-=c;m.tier++;persist();yard();break;}
+  case'tier':{const m=lo.mounts[+arg],c=TIERC[m.tier-1];if(m.tier>=maxTier()||c>save.credits)return;save.credits-=c;m.tier++;persist();yard();break;}
   case'setw':{const[i,t]=arg.split(':');if(!unlocked('wpn',t))return;const m=lo.mounts[+i],ref=Math.round(mountVal(m)*.5),c=WD[t].price;if(c>save.credits+ref)return;save.credits+=ref-c;lo.mounts[+i]={t,tier:1,stock:0};if(t==='torp')lo.mounts[+i].v='fusion';persist();yard();break;}
   case'setv':{const[i,v]=arg.split(':');if(!unlocked('tv',v))return;const m=lo.mounts[+i],c=TV[v].price-Math.round(tvOf(m).price*.5);if(c>save.credits)return;save.credits-=c;m.v=v;persist();yard();break;}
   case'mount':{const c=MC[lo.extra];if(c>save.credits)return;save.credits-=c;lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});persist();yard();break;}
   case'buymod':{const M=MODS[arg];if(!unlocked('mod',arg))return;if(M.price>save.credits||lo.mods.length>=HULLS[lo.hull].mods)return;save.credits-=M.price;lo.mods.push(arg);persist();yard();break;}
   case'buyrole':buyRole=arg;yard();break;
+  case'crew':{const C=crewOf(lo),l=C[arg]||0,c=crewCost(l);if(cf.wreck||l>=5||c>save.credits)return;save.credits-=c;C[arg]=l+1;persist();yard();break;}
+  case'fund':{const[sid0,e]=arg.split(':'),sid=+sid0,g=save.g,o=g.own[sid],c=fundCost(sid);if(g.fund===g.n||c>save.credits||o===e||!alive(e)||SECT[sid].cap)return;
+   save.credits-=c;g.fund=g.n;const p=fundOdds(sid,e),win=Math.random()<p,S=SECT[sid];
+   if(win){g.own[sid]=e;g.hold=g.hold||{};g.hold[sid]=e;if(g.hdev)delete g.hdev[sid];repAdd(e,4);repAdd(o,-6);
+    g.log=[`<i>${g.n}</i>Your money put the <span style="color:${EMP[e].col}">${EMP[e].short}</span> into ${S.name}. It is now your holding`].concat(g.log).slice(0,14);msg(EMP[e].short.toUpperCase()+' TOOK '+S.name.toUpperCase()+' · NOW YOUR HOLDING','#7dffb0');
+    if(!alive(o))g.log.unshift(`<i>${g.n}</i><b style="color:${EMP[o].col}">The ${EMP[o].name} has fallen.</b>`);checkWin();}
+   else{repAdd(e,2);repAdd(o,-4);g.log=[`<i>${g.n}</i>The offensive you paid for at ${S.name} was thrown back by the <span style="color:${EMP[o].col}">${EMP[o].short}</span>`].concat(g.log).slice(0,14);msg('THE OFFENSIVE AT '+S.name.toUpperCase()+' FAILED','#ff9a6b');}
+   g.offers={};persist();break;}
+  case'hdev':{const[sid0,k]=arg.split(':'),sid=+sid0,h=hdev(sid),D=HDEV[k],c=D.c(SECT[sid],h[k]);if(!holdOK(sid)||h[k]>=D.max||c>save.credits)return;save.credits-=c;h[k]++;msg(SECT[sid].name.toUpperCase()+' · '+D.n.toUpperCase()+(D.max>1?' '+h[k]:''),'#7dffb0');persist();break;}
   case'movew':moveScreen('w',arg);break;
   case'movem':moveScreen('m',arg);break;
   case'mvw':{const c=moveScreen.cur;if(!c||c.kind!=='w')return;const[j,i]=arg.split(':').map(Number),g=save.fleet[j],m=lo.mounts[+c.key];if(!g||g.wreck||!m||!m.t)return;const fee=moveFee(Math.max(mountVal(m),WD[m.t].price));if(fee>save.credits)return;
@@ -5264,6 +5304,11 @@ function galPanels(){const g=save.g;
     h+=`<button class="ct" data-gact="go" data-arg="${gal.sel}:${c.client}:${ty}:${c.foe}" style="--cc:${E.col}"><div class="gal-ct1"><b>${M.name.toUpperCase()}</b><span>${ty==='convoy'?'<small style="opacity:.6">up to </small>':''}${GAL_cr(k.reward)}</span></div>
      <p>${M.terr?'<b class="gal-out">Wins the sector · becomes your holding</b>':M.def?'<b class="gal-out">Keeps the sector</b>':'<b style="color:#ffe066">Pay only</b>'} · ${k.fleet.map(f=>HULLS[f.lo.hull].tn).join(', ')||'No ships'}${M.st==='base'?(M.def?' attacking your starbase':', a starbase'):M.st==='planet'?(M.def?' attacking the planet':', '+(k.nbat||3)+' batteries'):M.st==='convoy'?' escorting 3 freighters':M.st==='escort'?' hunting your 3 freighters':(M.sub||'')}${M.lander?' · <b style="color:#ffd166">needs a Lander</b>':''}</p>
      <p class="gal-ct3"><span class="thr" style="color:${tc};border:1px solid ${tc}">${tl}</span> <span class="stars">${'★'.repeat(k.st)}${'☆'.repeat(4-k.st)}</span> <span class="gal-rd">· <span style="color:${E.col}">${E.short} +${rg}</span>, <span style="color:${F.col}">${F.short} −${rl}</span></span>${k.coal?' <span class="gal-flag">· COALITION BOUNTY</span>':''}${k.marked?' <span class="gal-flag bad">· THEY ARE HUNTING YOU</span>':''}</p><span class="gal-go"></span></button>`;}}
+  if(holdOK(S.id)){const hd=hdev(S.id);h+=`<div class="gal-grp" style="--cc:#ffe066"><b style="color:#ffe066">DEVELOP YOUR HOLDING</b> <span>· pays ${holdVal(S.id)} cr per contract</span></div>`;
+   for(const k in HDEV){const D=HDEV[k],l=hd[k],c=D.c(S,l),mx=l>=D.max;h+=`<button class="ct" data-gact="act" data-k="hdev" data-arg="${S.id}:${k}" style="--cc:#ffe066" ${mx||c>save.credits?'disabled':''}><div class="gal-ct1"><b>${D.n.toUpperCase()}${D.max>1?' '+l+'/'+D.max:l?' · BUILT':''}</b><span>${mx?'DONE':GAL_cr(c)}</span></div><p>${D.d}</p></button>`;}}
+  {const fs=S.cap||(g.hold&&g.hold[S.id])?[]:[...new Set(nbrs(S.id).map(n=>g.own[n]).filter(e=>e!==o&&alive(e)&&repOf(e)>-40))];if(fs.length){const fc=fundCost(S.id),done=g.fund===g.n;
+   h+=`<div class="gal-grp" style="--cc:#5fe3ff"><b style="color:#5fe3ff">FUND AN OFFENSIVE</b> <span>· one per contract${done?' · already funded this round':''}</span></div>`;
+   for(const e of fs){const p=Math.round(fundOdds(S.id,e)*100);h+=`<button class="ct" data-gact="act" data-k="fund" data-arg="${S.id}:${e}" style="--cc:${EMP[e].col}" ${done||fc>save.credits?'disabled':''}><div class="gal-ct1"><b>BACK THE ${EMP[e].short.toUpperCase()}</b><span>${GAL_cr(fc)}</span></div><p><b style="color:${EMP[e].col}">${p}% chance</b> they take ${S.name}. If they do, it becomes your holding · ${EMP[e].short} +4, ${O.short} −6 (or +2/−4 if it fails)</p></button>`;}}}
   h+=`</div></div>`;}
  const gb=$('#gbot');gb.innerHTML=h;gb.classList.toggle('gal-sel',gal.sel>=0);$('#gal').classList.toggle('gal-anim',!!gal.anim);galGeom();
 }
@@ -5469,7 +5514,7 @@ function SCR_mountName(m){return m.t?(m.t==='torp'?tvOf(m).name.toUpperCase()+' 
 const SCR_mountCol=m=>m.t==='torp'?tvOf(m).col:m.t?WCOL[m.t]:'#888';
 function yard(){
  save.sel=clamp(save.sel|0,0,save.fleet.length-1);
- const f=curShip(),lo=f.lo,H=HULLS[lo.hull],tabs=['ship','buy','systems','weapons','modules'],wide=SCR_wide();SCR_wideWas=wide;
+ const f=curShip(),lo=f.lo,H=HULLS[lo.hull],tabs=['ship','buy','systems','weapons','modules','crew'],wide=SCR_wide();SCR_wideWas=wide;
  const hangar=`<div class="scr-hangar"><div class="scr-hangar-l"><span>HANGAR</span><b class="num">${save.fleet.length}/${MAXFLEET}</b></div><div class="scr-berths">${save.fleet.map((x,i)=>{const p=x.wreck?0:Math.round(100-x.dmg*100);
    return`<button class="scr-berth ${i===save.sel?'on':''} ${x.wreck?'scr-wreck':''}" data-act="selship" data-arg="${i}">${SCR_pic(x)}${x.wreck?'<em class="scr-bw">WRECK</em>':x.dmg>.005?`<em class="num" style="color:${SCR_condCol(x)}">${p}%</em>`:''}<b>${x.n.toUpperCase()}</b><small>${HULLS[x.lo.hull].tn.toUpperCase()} · ${CP[HULLS[x.lo.hull].role]}/${CPMAX} CP</small><i><u style="width:${p}%;background:${SCR_condCol(x)}"></u></i></button>`;}).join('')}${wide?Array.from({length:MAXFLEET-save.fleet.length},()=>'<span class="scr-berth scr-free"><em>EMPTY BERTH</em></span>').join(''):''}</div></div>`;
  const tabbar=`<div class="tabs scr-tabs">${tabs.map(t=>`<button class="${t===yardTab?'on':''}" data-act="tab" data-arg="${t}">${t==='ship'?(wide?'FIT-OUT':f.n.toUpperCase()):t==='buy'?'BUY SHIPS':t.toUpperCase()}</button>`).join('')}</div>`;
@@ -5500,12 +5545,17 @@ function yard(){
  if(yardTab==='weapons'&&!wrecked){
   h+=`<p class="scr-lede">${H.name} firing arcs: beams ${arcTxt(H.arcs.beam).toLowerCase()}, torpedoes forward ${H.arcs.torp*2}°, railguns forward ${H.arcs.rail*2}°, swarms any direction. Swapping a weapon refunds half its value.</p>`;
   lo.mounts.forEach((m,i)=>{const wc=SCR_mountCol(m);
-   h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small>`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3].map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
-   ${m.t?`<div class="scr-acts">${m.tier<3?`<button class="btn sm" data-act="tier" data-arg="${i}" ${TIERC[m.tier-1]>save.credits?'disabled':''}>UPGRADE TO MK ${MK[m.tier+1]} · ${TIERC[m.tier-1]} cr</button>`:''}${save.fleet.length>1?`<button class="btn alt sm" data-act="movew" data-arg="${i}">MOVE TO ANOTHER SHIP</button>`:''}</div>`:''}
+   h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small>`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3,4].slice(0,Math.max(3,maxTier(),m.tier)).map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
+   ${m.t?`<div class="scr-acts">${m.tier<maxTier()?`<button class="btn sm" data-act="tier" data-arg="${i}" ${TIERC[m.tier-1]>save.credits?'disabled':''}>UPGRADE TO MK ${MK[m.tier+1]} · ${TIERC[m.tier-1]} cr</button>`:''}${save.fleet.length>1?`<button class="btn alt sm" data-act="movew" data-arg="${i}">MOVE TO ANOTHER SHIP</button>`:''}</div>`:''}
    ${m.t==='torp'?`<p class="scr-wh" style="color:${tvOf(m).col}">${tvOf(m).name} warheads: ${tvOf(m).d}</p><div class="scr-sub">CHANGE WARHEAD</div><div class="scr-chips">${Object.keys(TV).filter(v=>v!==(m.v||'fusion')).map(v=>{const c=TV[v].price-Math.round(tvOf(m).price*.5);if(!unlocked('tv',v))return`<span class="scr-chip scr-lk" style="--cc:${TV[v].col}"><b>${TV[v].name.toUpperCase()}</b><small>${lockTxt('tv',v)}</small></span>`;return`<button class="scr-chip" style="--cc:${TV[v].col}" data-act="setv" data-arg="${i}:${v}" ${c>save.credits?'disabled':''}><b>${TV[v].name.toUpperCase()}</b><small class="num">${c>0?c+' cr':c<0?'+'+(-c)+' cr':'FREE'}</small></button>`;}).join('')}</div>`:''}
    <div class="scr-sub">${m.t?'SWAP WEAPON':'FIT A WEAPON'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<span class="scr-chip scr-lk" style="--cc:${WCOL[t]}"><b>${WD[t].name.toUpperCase()}</b><small>${lockTxt('wpn',t)}</small></span>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="setw" data-arg="${i}:${t}" ${WD[t].price>save.credits+Math.round(mountVal(m)*.5)?'disabled':''}><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WTAG[t]} · ${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
   if(lo.extra<2)h+=`<div class="scr-mount scr-addm"><div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/2 added</em><b>ADD HARDPOINT</b></div></div><p>Fit an extra weapon mount to this hull.</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>ADD MOUNT · ${MC[lo.extra]} cr</button></div></div>`;
  }
+ if(yardTab==='crew'&&!wrecked){const C=crewOf(lo);h+=`<p class="scr-lede">Train ${f.n}'s crew. Ranks stay with the ship and stack on top of its systems and weapons. Each rank costs twice the last.</p><div class="scr-syss">`;
+  for(const k in CREW){const l=C[k]||0,c=crewCost(l);
+   h+=`<div class="scr-sys"><div class="scr-card-h"><b>${CREW[k].n.toUpperCase()}</b><span class="scr-lvl num">RANK ${l}/5</span></div><p>${CREW[k].d}</p>
+   <div class="scr-track" style="grid-template-columns:repeat(5,1fr)" aria-label="Rank ${l} of 5">${[1,2,3,4,5].map(n=>`<i class="${n<=l?'on':n===l+1?'nx':''}"><u class="num">${n}</u></i>`).join('')}</div>
+   <div class="scr-acts">${l<5?`<button class="btn sm" data-act="crew" data-arg="${k}" ${c>save.credits?'disabled':''}>TRAIN · ${c.toLocaleString()} cr</button>`:'<span class="scr-okline">Elite crew</span>'}</div></div>`;}h+='</div>';}
  if(yardTab==='modules'&&!wrecked){
   h+=`<div class="scr-slots"><span>MODULE SLOTS</span><div class="scr-pips scr-big">${'<i class="on"></i>'.repeat(lo.mods.length)}${'<i></i>'.repeat(Math.max(0,H.mods-lo.mods.length))}</div></div><p class="scr-lede">Module slots used: ${lo.mods.length}/${H.mods}. Removing a module refunds half its price.</p><div class="scr-mods">`;
   for(const k in MODS){const M=MODS[k],has=lo.mods.includes(k),lk=!has&&!unlocked('mod',k);
@@ -5547,6 +5597,9 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
   <div class="scr-pick-b">${SCR_pic(f)}<p>${f.wreck?'<b style="color:#ff6b5a">Wrecked</b>':`Hull <b class="num" style="color:${f.dmg>.5?'#ff6b5a':f.dmg>.005?'#ffd166':'#7dffb0'}">${Math.round(100-f.dmg*100)}%</b>`} · ${loSummary(f.lo)}</p></div>
   <div class="scr-acts">${f.wreck?`<button class="btn alt sm" data-act="bsalvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE · ${salvageCost(f).toLocaleString()} cr</button>`:`<button class="btn sm ${on?'':'alt'} scr-dep" data-act="bpick" data-arg="${i}" ${!on&&(brief.pick.length>=MAXDEPLOY||cpSum(brief.pick)+cpOf(f)>CPMAX)?'disabled':''}>${on?'✓ DEPLOYED':!on&&cpSum(brief.pick)+cpOf(f)>CPMAX?'NEEDS '+cpOf(f)+' CP':'DEPLOY'}</button>`}
   ${!f.wreck&&f.dmg>.005?`<button class="btn alt sm" data-act="brepair" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:''}</div></div>`;});
+ if(brief.mercs&&brief.mercs.length){h+=`<div class="scr-lbl" style="margin-top:14px">HIRE A MERCENARY · NO COMMAND POINTS · FOR THIS MISSION ONLY</div>`;
+  brief.mercs.forEach((m,i)=>{const X=HULLS[m.lo.hull],on=brief.merc===i;h+=`<div class="scr-pick ${on?'on':''}"><div class="scr-pick-h"><b style="color:${EMP[m.e].col}">${EMP[m.e].short.toUpperCase()} MERCENARY</b><span>${X.tn.toUpperCase()}</span></div>
+   <div class="scr-pick-b"><p>${loSummary(m.lo)}</p></div><div class="scr-acts"><button class="btn sm ${on?'':'alt'}" data-act="merc" data-arg="${i}" ${!on&&m.cost>save.credits?'disabled':''}>${on?'✓ HIRED · '+m.cost.toLocaleString()+' cr':'HIRE · '+m.cost.toLocaleString()+' cr'}</button></div></div>`;});}
  h+=`</section></div><div class="scr-foot scr-launch">${needL?'<p class="scr-warn">This mission needs a Lander in the squadron. Landers are sold in the shipyard.</p>':''}
  <button class="btn alt" data-act="hub">BACK</button><button class="btn gold scr-go" data-act="launch" ${!brief.pick.length||needL?'disabled':''}>LAUNCH</button></div></div>`;
  SCR_next='brief';show(h);$('#scrBox').dataset.k='brief';}
@@ -5568,7 +5621,7 @@ function SCR_result(html){
  const cls=word==='VICTORY'?'win':word==='RETREAT'?'ret':'def',A=[],L=[],R=[];
  for(const d of stats.children){const a=d.children[0],b=d.children[1],t=a.textContent.trim(),e=EORD.find(e=>EMP[e].name===t);
   if(e)R.push(`<div class="scr-rrep" style="--ec:${EMP[e].col}">${SCR_sigil(e,22)}<span>${a.innerHTML}</span><b class="num ${/^\+/.test(b.textContent.trim())?'up':'dn'}">${b.innerHTML}</b></div>`);
-  else if(/pay$|^Patronage$|^Balance$/.test(t))L.push(`<div class="${t==='Balance'?'scr-total':''}"><span>${a.innerHTML}</span><span>${b.innerHTML}</span></div>`);
+  else if(/pay$|^Patronage$|^Balance$|^Upkeep$/.test(t))L.push(`<div class="${t==='Balance'?'scr-total':''}"><span>${a.innerHTML}</span><span>${b.innerHTML}</span></div>`);
   else A.push(`<div><em>${a.innerHTML}</em><b class="num">${b.innerHTML}</b></div>`);}
  const nl=news?news.innerHTML.split(/<br\s*\/?>/).map(s=>s.trim()).filter(Boolean):[];
  let ctx='';try{const m=mission;if(m&&MT[m.type]&&SECT[m.sid])ctx=`<div class="scr-rctx">${SCR_sigil(m.client,20)}<span>${MT[m.type].name.toUpperCase()} · ${SECT[m.sid].name.toUpperCase()}</span>${SCR_sigil(m.foe,20)}</div>`;}catch(e){}

@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.14.4
+Version 0.15.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -48,6 +48,12 @@ There are seven classes, and every empire builds its own version of each. The Co
 
 An empire sells you its escorts at reputation 0, skirmishers and transports at +10, gunships at +20, line ships at +25, artillery at +30 and capital ships at +45. Ships cost up to 20% less the better you stand with their builder, plus 3% per friendly shipyard. Any transport can carry out a capture.
 
+**Crew training:** the shipyard's Crew tab trains each ship's crew in Gunnery (+5% damage per rank, tighter railgun spread), Engineering (+4% speed, acceleration and turn) and Damage Control (−4% hull damage taken, +6% shield recharge), five ranks each, each rank costing twice the last.
+
+**Prototypes:** Mk IV weapon upgrades are sold while any allied empire (+50) has tech level 2 or more. Each empire also sells one prototype module at +50 when its tech level is 2+: Aegis Shields (Concord), Ghost Shroud (Kesh), Reactive Armour (Orrun), Living Hull (Vael), Overdrive (Thane) and Choir Targeting (Sylari).
+
+**Mercenaries:** the briefing offers up to three ships for hire for that mission only. They fly themselves and use no command points.
+
 **Command points:** each mission takes up to four ships within 10 command points (capital ships 5), so two capital ships fill the squadron on their own.
 
 Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships, rename them, and move fitted weapons and modules between them in the shipyard for a refit fee (so tech you can no longer buy stays in service).
@@ -81,6 +87,9 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Holdings:** every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Lose the system and the holding goes with it. Gold diamonds on the galaxy map mark them.
 - **Size is strength:** an empire's share of the galaxy sets its tech level (0 to 3). Bigger empires field stronger fleets and build cheaper ships (up to 14% off at level 3, 10% dearer at level 0); below 10% an empire can't build artillery or capital ships, and a fallen empire builds nothing.
 - **Allies and reinforcements:** a client you stand at +10 with sends one of its own ships to fight beside you (two at +25 if it holds 15% of the galaxy). Deep in hostile space (most neighbouring systems held by the enemy), the enemy calls in a reinforcement mid-battle.
+- **Fund an offensive:** tap a system on the galaxy map to pay a neighbouring empire to attack it between contracts (one per contract; not capitals or your own holdings). The odds depend on the two empires' sizes and how much the attacker likes you. If it wins, the system becomes your holding.
+- **Develop holdings:** Garrison (up to 2: each makes it 30% less likely to fall between contracts), Trade Post (up to 2: +40% income each) and Defence Station (halves the chance it falls; defence contracts there are fought at its starbase).
+- **Upkeep:** after each contract you pay 1.2% of your working fleet's value.
 - **What reputation buys:** each empire unlocks its own hulls, modules and torpedo warheads. Friendly empires pay patronage after every win, scaled by their size, and allies give shipyard discounts.
 - **The galaxy moves without you:** border clashes happen between missions. Any empire above 40% faces a coalition.
 - **Winning:** Conquest (an allied empire holds two thirds of the galaxy) or Balance of Power (two or more allied empires each hold at least 25%, together 75%).
