@@ -2166,7 +2166,7 @@ function activate(s,k){const m=s.hasMod[k];if(!m||!MODS[k].active||m.act>0||m.cd
  if(k==='cloak'||k==='phase')ring(s.x,s.y,50*s.scale,.4,s.S.rgb,2);
  return true;}
 
-function hit(s,dmg,fx,fy,att,kind){
+function hit(s,dmg,fx,fy,att,kind){if(s)s.actT=gameTime;if(att)att.actT=gameTime;
  if(!s.alive||dmg<=0||ghosted(s)||(s.disabled&&mission.type==='capbase'))return;
  const f=facingOf(s,fx,fy),before=s.sh[f],bow=(s.ps.k==='lance'&&s.ps.ph===''&&f===0)?1.4:1,ab=Math.min(before*bow,dmg);
  s.sh[f]-=ab/bow;const rest=dmg-ab;
@@ -3161,7 +3161,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.14.1';
+var SCR_boot=1;const VERSION='0.14.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3220,7 +3220,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Every ship's class shows its type in brackets, for example Mortar (Artillery), in battle, in the briefing and in the shipyard</li><li>Command points show as the ship's cost out of the 10 allowed (for example 3/10 CP) in the briefing, the Buy tab and the shipyard</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>The battle camera follows the fighting: it frames the ships that are firing or being hit, the beams and the torpedoes closing on their targets, rather than your whole squadron. Zooming during planning no longer switches it off</li><li>Upgrading or swapping a weapon in the shipyard no longer jumps back to the top of the page on iPad</li></ul>
+ <p><b>0.14.1</b></p><ul style="margin-top:0"><li>Every ship's class shows its type in brackets, for example Mortar (Artillery), in battle, in the briefing and in the shipyard</li><li>Command points show as the ship's cost out of the 10 allowed (for example 3/10 CP) in the briefing, the Buy tab and the shipyard</li></ul>
  <p><b>0.14.0</b></p><ul style="margin-top:0"><li>Holdings: every system you capture for a client becomes yours. It pays you after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you. Gold diamonds on the galaxy map mark them</li><li>Allied support: a client at +10 sends one of its ships to fight beside you, two at +25 if it holds 15% of the galaxy</li><li>Deep in hostile space the enemy calls in reinforcements mid-battle</li><li>Tech level from size: bigger empires field stronger fleets and build cheaper ships; below 10% of the galaxy an empire can't build artillery or capital ships, and a fallen empire builds nothing</li><li>Capital ships cost 5 command points, so you can field two</li></ul>
  <p><b>0.13.0</b></p><ul style="margin-top:0"><li>Every empire now builds its own version of each class (escort, skirmisher, transport, gunship, line ship, artillery, capital ship), with its own stats, stock weapons and fitted modules. The shipyard's Buy tab picks a class, then shows all six</li><li>Ships unlock by your standing with the empire that builds them (escorts at 0 up to capital ships at +45) and get cheaper the better you stand, up to 20% off</li><li>Command points: up to 4 ships per mission within 10 points (escorts and skirmishers 2, gunships, line ships, artillery and transports 3, capital ships 5)</li><li>Torpedoes are now cheap starter weapons. Fusion warheads hit lighter, Antimatter is the heavy hitter, and the new Singularity warhead pulls nearby enemy ships toward the blast and damages them all (it replaces Gravitational)</li><li>Bombs are now Siege Bombs: 2.5× damage to starbases and batteries, 1.8× to capital ships, much less to small ships</li><li>Each weapon's role is explained in the shipyard</li></ul>
  <p><b>0.12.4</b></p><ul style="margin-top:0"><li>Diplomacy: in Standings, send an envoy to any empire that dislikes you. +15 reputation (up to 0) once per contract, priced by how much they hate you and how far into the campaign you are</li></ul>
@@ -5349,7 +5350,10 @@ function show(html){
  const box=$('#scrBox'),ov=$('#scr');let kind=SCR_next;SCR_next=null;const own=!!kind;
  if(!kind){kind=SCR_sniff(html);if(kind==='result'){try{html=SCR_result(html);}catch(e){kind='sheet';}}}
  const same=ov.classList.contains('on')&&SCR_lastKind===kind,st=box.scrollTop;
- $('#gal').classList.remove('on');box.innerHTML=html;box.dataset.k='';
+ // inner panels that scroll on their own (wide layouts) keep their place on a refresh too
+ const keep=same&&kind!=='yard'?[...box.querySelectorAll('*')].filter(e=>e.scrollTop>0&&typeof e.className==='string'&&e.className).map(e=>[e.className.split(' ')[0],e.scrollTop]):[];
+ $('#gal').classList.remove('on');box.innerHTML=html;
+ for(const[c,t]of keep){const e=box.getElementsByClassName(c)[0];if(e)e.scrollTop=t;}box.dataset.k='';
  ov.dataset.scr=kind;ov.dataset.over=state;box.className='box '+(own||kind==='result'?'scr-own':'scr-raw');
  if(!own&&kind!=='result')SCR_frame(box,kind);
  ov.classList.add('on');box.scrollTop=same&&/^(yard|brief|options|saves|result)$/.test(kind)?st:0;
@@ -5504,7 +5508,9 @@ function yard(){
  const head=SCR_hd('SHIPYARD',{back:'hub',label:'GALAXY',right:cr(save.credits)});
  const html=wide?`<div class="scr-yard scr-ywide" data-tab="${yardTab}">${head}<div class="scr-ycols"><aside class="scr-yl">${hangar}${SCR_hero(f,save.sel)}</aside><main class="scr-yr">${tabbar}<div class="scr-ybody">${h}</div></main></div></div>`
   :`<div class="scr-yard" data-tab="${yardTab}"><div class="scr-ystick">${head}${hangar}${tabbar}</div><div class="scr-ybody">${h}</div></div>`;
- SCR_next='yard';show(html);$('#scrBox').dataset.k='yard';
+ const yb=document.querySelector('#scrBox .scr-ybody'),yk=yardTab+':'+save.sel,yst=yb&&$('#scrBox').dataset.k==='yard'&&yard._k===yk?yb.scrollTop:0;
+ SCR_next='yard';show(html);$('#scrBox').dataset.k='yard';yard._k=yk;
+ {const nb=document.querySelector('#scrBox .scr-ybody');if(nb&&yst)nb.scrollTop=yst;}
 }
 addEventListener('resize',()=>{if($('#scr').classList.contains('on')&&SCR_lastKind==='yard'&&SCR_wideWas!==SCR_wide())yard();});
 
@@ -6152,11 +6158,24 @@ function plotRect(){
 // who is in the picture: your ships, and enemies the player can see right now (never an unseen one).
 // A contact has to hold for .3 s before it pulls the frame, and is kept at its last seen place for 3.6 s after it drops.
 function framePts(){
- const pts=[],mine=[];
- // each ship also claims the spot it will reach in about half a second, so the frame leads the motion instead of trailing it
+ const pts=[],mine=[],now2=gameTime;
  const ld=.55*Math.max(1,ffwd)*(state==='end'?0:1);
- for(const s of fleet)if(s.alive){mine.push(s);const r=(s.rad||30)+10;pts.push({x:s.x,y:s.y,r,own:1});if(!s.jump&&ld)pts.push({x:s.x+(s.vx||0)*ld,y:s.y+(s.vy||0)*ld,r,own:1});}
+ for(const s of fleet)if(s.alive)mine.push(s);
  if(!mine.length)return pts;
+ // where the fighting is: ships that fired or were hit in the last two seconds, beams, and ordnance closing on a target
+ const act=[];const add=(x,y,r,w)=>act.push({x,y,r,w});
+ for(const s of ships)if(s.alive&&s.actT!=null&&now2-s.actT<2.2&&(s.team==='p'||s.vis.p))add(s.x+(s.vx||0)*ld,s.y+(s.vy||0)*ld,(s.rad||30)+30,1);
+ for(const b of beams)if(b.s&&b.t&&b.s.alive&&b.t.alive&&(b.s.team==='p'||b.s.vis.p)){add(b.s.x,b.s.y,40,1);add(b.t.x,b.t.y,40,1);}
+ for(const p of projs){const t=p.target;if(p.owner&&(p.owner.team==='p'||p.owner.vis&&p.owner.vis.p)&&t&&t.alive&&Math.hypot(t.x-p.x,t.y-p.y)<900){add(p.x,p.y,30,.6);add(t.x,t.y,(t.rad||30)+20,.8);}}
+ if(act.length){
+  // the biggest cluster of action (within 1400 of its heaviest point), plus the ship you have selected if it is close to it
+  let best=act[0],bw=-1;for(const a of act){let w=0;for(const b of act)if(Math.hypot(a.x-b.x,a.y-b.y)<900)w+=b.w;if(w>bw){bw=w;best=a;}}
+  for(const a of act)if(Math.hypot(a.x-best.x,a.y-best.y)<1400)pts.push(Object.assign({own:1},a));
+  if(player&&player.alive&&Math.hypot(player.x-best.x,player.y-best.y)<1800)pts.push({x:player.x,y:player.y,r:(player.rad||30)+10,own:1});
+  if(state==='end'&&deaths.length){const d=deaths[deaths.length-1].s;pts.push({x:d.x,y:d.y,r:60,own:1});}
+  F.pts=pts;return pts;}
+ // nothing happening yet: your squadron and the enemies it can see
+ for(const s of mine){const r=(s.rad||30)+10;pts.push({x:s.x,y:s.y,r,own:1});if(!s.jump&&ld)pts.push({x:s.x+(s.vx||0)*ld,y:s.y+(s.vy||0)*ld,r,own:1});}
  let mx=0,my=0;for(const s of mine){mx+=s.x;my+=s.y;}mx/=mine.length;my/=mine.length;
  const foes=[];
  for(const s of ships){if(s.team!=='e')continue;let m=F.seen.get(s);
@@ -6174,7 +6193,7 @@ function framePts(){
 function frameTarget(R){
  const pts=framePts();if(!pts.length)return null;
  const rw=R.r-R.l,rh=R.b-R.t,mxp=Math.min(74,rw*.16),myt=Math.min(84,rh*.2),myb=Math.min(64,rh*.16);
- const aw=Math.max(60,rw-2*mxp),ah=Math.max(60,rh-myt-myb),zMin=cam.z*.5,zMax=Math.min(cam.z*2.2,1.3);
+ const aw=Math.max(60,rw-2*mxp),ah=Math.max(60,rh-myt-myb),zMin=Math.min(cam.z*.5,.16),zMax=1.3;
  let n=pts.length,x0,x1,y0,y1,Z;
  for(;;){x0=y0=1e9;x1=y1=-1e9;for(let i=0;i<n;i++){const q=pts[i];x0=Math.min(x0,q.x-q.r);x1=Math.max(x1,q.x+q.r);y0=Math.min(y0,q.y-q.r);y1=Math.max(y1,q.y+q.r);}
   Z=Math.min(aw/Math.max(1,x1-x0),ah/Math.max(1,y1-y0));
@@ -6208,7 +6227,7 @@ function camTick(dt){
  if(arr){const k=Math.min(1,Math.max(0,(now-arr.c0)/arr.cd)),e=ease3(k);C.z=arr.z0+(1-arr.z0)*e;C.x=arr.x0*(1-e);C.y=arr.y0*(1-e);
   SS_cam.zoom=C.z;SS_cam.ox=C.x;SS_cam.oy=C.y;return;}
  if(state==='plan'){camReset();punches.length=0;userTook=false;return;}                          // taps hit-test against Jeff's cam: exact identity
- const user=overview||zoomMul!==1||userTook;if(user)userTook=true;
+ const user=overview||userTook;if(user)userTook=true;
  // --- framing: where we would like to look, in absolute terms ---
  const R=plotRect(),T=user?null:frameTarget(R);
  let bT=T?1:0,wb=4.6;
