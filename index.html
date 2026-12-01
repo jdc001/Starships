@@ -3260,7 +3260,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.4';
+var SCR_boot=1;const VERSION='0.15.5';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3319,7 +3319,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Weapon damage is shown in the shipyard: a weapon guide table (damage per volley and per second at every mark, and range), each mount's current numbers with a preview of the next mark, and damage on every swap and warhead button</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Tapping a weapon or warhead in the shipyard opens its details first (what it does, its firing arc on this ship, damage at every mark, how it compares with what you have, and the real cost after the refund). You buy from there, so nothing is spent by accident. Locked ones open too</li></ul>
+ <p><b>0.15.4</b></p><ul style="margin-top:0"><li>Weapon damage is shown in the shipyard: a weapon guide table (damage per volley and per second at every mark, and range), each mount's current numbers with a preview of the next mark, and damage on every swap and warhead button</li></ul>
  <p><b>0.15.3</b></p><ul style="margin-top:0"><li>The briefing only puts a Lander in your squadron by default when the mission needs one (you can still add it yourself)</li></ul>
  <p><b>0.15.2</b></p><ul style="margin-top:0"><li>Retargeting happens on the map: when a new enemy appears mid-turn, the turn pauses, the camera pulls back to show your ships and every enemy in sight, enemies get letter tags with their range from your selected ship, and you tap an enemy to make it that ship's target</li></ul>
  <p><b>0.15.1</b></p><ul style="margin-top:0"><li>A Holdings screen (galaxy map › HOLDINGS, or Standings): every holding, what it pays, why a paused one isn't paying, and its upgrades, with a button to find it on the map</li><li>Transports (the Lander and its cousins) no longer use command points</li></ul>
@@ -3574,6 +3575,22 @@ function yard(){
 }
 // moving fitted weapons and modules between your own ships (keeps tech you can no longer buy). A refit fee per item moved.
 let buyRole='esc';
+// weapon and warhead details: everything about it before you spend anything
+function wRestore(){const r=wInfo.ret;wInfo.ret=null;if(!r)return;const go=()=>{$('#scrBox').scrollTop=r.a;const yb=document.querySelector('#scrBox .scr-ybody');if(yb)yb.scrollTop=r.b;};go();requestAnimationFrame(go);}
+function wInfo(i,t,v){const f=curShip(),lo=f.lo,H=HULLS[lo.hull],m=lo.mounts[i];if(!m)return yard();
+ const isV=!!v,nm=isV?TV[v].name+' warheads':WD[t].name,col=isV?TV[v].col:WCOL[t],lk=isV?!unlocked('tv',v):!unlocked('wpn',t);
+ const cost=isV?TV[v].price-Math.round(tvOf(m).price*.5):WD[t].price-Math.round(mountVal(m)*.5),tiers=[1,2,3,4].slice(0,maxTier());
+ const st=n=>wStats(isV?{t:'torp',tier:n,v}:{t,tier:n,v:'fusion'}),cur=m.t?wStats(m):null,now=isV?st(m.tier):st(1);
+ const arc=isV||t==='torp'?H.arcs.torp*2+'° forward':t==='beam'?arcTxt(H.arcs.beam).toLowerCase():t==='rail'?H.arcs.rail*2+'° forward':t==='bomb'?H.arcs.bomb*2+'° forward':'any direction';
+ let h=`<div class="scr-yard">${SCR_hd(nm.toUpperCase(),{back:'wback',label:'WEAPONS',right:cr(save.credits)})}<div class="scr-ybody">
+ <div class="scr-sys" style="border-left:3px solid ${col}"><p style="font-size:14px;line-height:1.45">${isV?TV[v].d+' '+WDESC.torp:WDESC[t]}</p>
+ <p style="font-size:13.5px;line-height:1.5">On ${f.n}, a ${H.tn}, mount ${i+1} fires it <b>${arc}</b>.</p>
+ <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0"><tr style="opacity:.7;text-align:right"><th style="text-align:left;padding:4px 6px;font-weight:600">MARK</th><th style="padding:4px 6px;font-weight:600">PER VOLLEY</th><th style="padding:4px 6px;font-weight:600">PER SECOND</th><th style="padding:4px 6px;font-weight:600">RELOAD</th></tr>
+ ${tiers.map(n=>{const x=st(n);return`<tr style="border-top:1px solid rgba(255,255,255,.08);text-align:right${isV&&n===m.tier?';color:#ffe066':''}"><td style="text-align:left;padding:4px 6px">Mk ${MK[n]}</td><td style="padding:4px 6px"><b>${x.vol}</b></td><td style="padding:4px 6px">${x.dps}</td><td style="padding:4px 6px">${x.cd}s</td></tr>`;}).join('')}</table>
+ <p style="font-size:13px;opacity:.85">Range ${now.rng}. ${now.note[0].toUpperCase()+now.note.slice(1)} per volley.${cur?` Your current ${SCR_mountName(m)} does <b>${cur.vol}</b> per volley, <b>${cur.dps}</b> per second, range ${cur.rng}.`:''}${isV?` Keeps the mount at Mk ${MK[m.tier]}.`:m.t?' A new weapon starts at Mk I.':''}</p>
+ <div class="scr-acts">${lk?`<p class="scr-lockline">${lockTxt(isV?'tv':'wpn',isV?v:t)}</p>`:`<button class="btn sm gold" data-act="${isV?'setv':'setw'}" data-arg="${i}:${isV?v:t}" ${cost>save.credits?'disabled':''}>${isV?'FIT':'FIT'} ${nm.toUpperCase()} · ${cost>0?cost.toLocaleString()+' cr':cost<0?'+'+(-cost)+' cr':'FREE'}</button>`}<button class="btn alt sm" data-act="wback">BACK</button></div>
+ ${!lk&&m.t&&!isV&&mountVal(m)>0?`<p class="scr-note">Price ${WD[t].price.toLocaleString()} cr, less ${Math.round(mountVal(m)*.5).toLocaleString()} cr back for the ${SCR_mountName(m)}.</p>`:''}</div></div></div>`;
+ SCR_next='yard';show(h);$('#scrBox').scrollTop=0;}
 const moveFee=v=>Math.max(100,Math.round(v*.1/10)*10);
 function wName(m){return m&&m.t?(m.t==='torp'?tvOf(m).name+' ':'')+WD[m.t].name+' Mk '+MK[m.tier]:'Empty mount';}
 function moveScreen(kind,key){const f=curShip(),lo=f.lo,src=kind==='w'?lo.mounts[+key]:key;if(kind==='w'&&(!src||!src.t))return yard();
@@ -3652,10 +3669,12 @@ function act(a,arg){
   case'tab':yardTab=arg;yard();$('#scrBox').scrollTop=0;break;
   case'upg':{const c=UPC[lo.upg[arg]];if(c>save.credits)return;save.credits-=c;lo.upg[arg]++;persist();yard();break;}
   case'tier':{const m=lo.mounts[+arg],c=TIERC[m.tier-1];if(m.tier>=maxTier()||c>save.credits)return;save.credits-=c;m.tier++;persist();yard();break;}
-  case'setw':{const[i,t]=arg.split(':');if(!unlocked('wpn',t))return;const m=lo.mounts[+i],ref=Math.round(mountVal(m)*.5),c=WD[t].price;if(c>save.credits+ref)return;save.credits+=ref-c;lo.mounts[+i]={t,tier:1,stock:0};if(t==='torp')lo.mounts[+i].v='fusion';persist();yard();break;}
-  case'setv':{const[i,v]=arg.split(':');if(!unlocked('tv',v))return;const m=lo.mounts[+i],c=TV[v].price-Math.round(tvOf(m).price*.5);if(c>save.credits)return;save.credits-=c;m.v=v;persist();yard();break;}
+  case'setw':{const[i,t]=arg.split(':');if(!unlocked('wpn',t))return;const m=lo.mounts[+i],ref=Math.round(mountVal(m)*.5),c=WD[t].price;if(c>save.credits+ref)return;save.credits+=ref-c;lo.mounts[+i]={t,tier:1,stock:0};if(t==='torp')lo.mounts[+i].v='fusion';persist();yardTab='weapons';yard();wRestore();break;}
+  case'setv':{const[i,v]=arg.split(':');if(!unlocked('tv',v))return;const m=lo.mounts[+i],c=TV[v].price-Math.round(tvOf(m).price*.5);if(c>save.credits)return;save.credits-=c;m.v=v;persist();yardTab='weapons';yard();wRestore();break;}
   case'mount':{const c=MC[lo.extra];if(c>save.credits)return;save.credits-=c;lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});persist();yard();break;}
   case'buymod':{const M=MODS[arg];if(!unlocked('mod',arg))return;if(M.price>save.credits||lo.mods.length>=HULLS[lo.hull].mods)return;save.credits-=M.price;lo.mods.push(arg);persist();yard();break;}
+  case'winfo':case'vinfo':{const[i,x]=arg.split(':'),yb=document.querySelector('#scrBox .scr-ybody');wInfo.ret={a:$('#scrBox').scrollTop,b:yb?yb.scrollTop:0};if(a==='winfo')wInfo(+i,x);else wInfo(+i,'torp',x);break;}
+  case'wback':yardTab='weapons';yard();wRestore();break;
   case'buyrole':buyRole=arg;yard();break;
   case'crew':{const C=crewOf(lo),l=C[arg]||0,c=crewCost(l);if(cf.wreck||l>=5||c>save.credits)return;save.credits-=c;C[arg]=l+1;persist();yard();break;}
   case'fund':{const[sid0,e]=arg.split(':'),sid=+sid0,g=save.g,o=g.own[sid],c=fundCost(sid);if(g.fund===g.n||c>save.credits||o===e||!alive(e)||SECT[sid].cap)return;
@@ -5630,8 +5649,8 @@ function yard(){
   lo.mounts.forEach((m,i)=>{const wc=SCR_mountCol(m);
    h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small><small style="display:block;font-size:12.5px;line-height:1.4;margin-top:5px;letter-spacing:0;color:#e8f4ff">${wStatTxt(m)}</small>${m.tier<maxTier()?`<small style="display:block;font-size:12px;line-height:1.4;margin-top:2px;letter-spacing:0;color:#7dffb0">Mk ${MK[m.tier+1]}: ${wStatTxt(Object.assign({},m,{tier:m.tier+1}),1)} (+${Math.round((wStats(Object.assign({},m,{tier:m.tier+1})).dps/wStats(m).dps-1)*100)}%)</small>`:''}`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3,4].slice(0,Math.max(3,maxTier(),m.tier)).map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
    ${m.t?`<div class="scr-acts">${m.tier<maxTier()?`<button class="btn sm" data-act="tier" data-arg="${i}" ${TIERC[m.tier-1]>save.credits?'disabled':''}>UPGRADE TO MK ${MK[m.tier+1]} · ${TIERC[m.tier-1]} cr</button>`:''}${save.fleet.length>1?`<button class="btn alt sm" data-act="movew" data-arg="${i}">MOVE TO ANOTHER SHIP</button>`:''}</div>`:''}
-   ${m.t==='torp'?`<p class="scr-wh" style="color:${tvOf(m).col}">${tvOf(m).name} warheads: ${tvOf(m).d}</p><div class="scr-sub">CHANGE WARHEAD</div><div class="scr-chips">${Object.keys(TV).filter(v=>v!==(m.v||'fusion')).map(v=>{const c=TV[v].price-Math.round(tvOf(m).price*.5);if(!unlocked('tv',v))return`<span class="scr-chip scr-lk" style="--cc:${TV[v].col}"><b>${TV[v].name.toUpperCase()}</b><small>${lockTxt('tv',v)}</small></span>`;return`<button class="scr-chip" style="--cc:${TV[v].col}" data-act="setv" data-arg="${i}:${v}" ${c>save.credits?'disabled':''}><b>${TV[v].name.toUpperCase()}</b><small class="num">${wStatTxt(Object.assign({},m,{v}),1)} · ${c>0?c+' cr':c<0?'+'+(-c)+' cr':'FREE'}</small></button>`;}).join('')}</div>`:''}
-   <div class="scr-sub">${m.t?'SWAP WEAPON':'FIT A WEAPON'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<span class="scr-chip scr-lk" style="--cc:${WCOL[t]}"><b>${WD[t].name.toUpperCase()}</b><small>${lockTxt('wpn',t)}</small></span>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="setw" data-arg="${i}:${t}" ${WD[t].price>save.credits+Math.round(mountVal(m)*.5)?'disabled':''}><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WTAG[t]} · ${wStatTxt({t,tier:1,v:'fusion'},1)} · ${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
+   ${m.t==='torp'?`<p class="scr-wh" style="color:${tvOf(m).col}">${tvOf(m).name} warheads: ${tvOf(m).d}</p><div class="scr-sub">CHANGE WARHEAD · TAP FOR DETAILS</div><div class="scr-chips">${Object.keys(TV).filter(v=>v!==(m.v||'fusion')).map(v=>{const c=TV[v].price-Math.round(tvOf(m).price*.5);if(!unlocked('tv',v))return`<button class="scr-chip scr-lk" style="--cc:${TV[v].col}" data-act="vinfo" data-arg="${i}:${v}"><b>${TV[v].name.toUpperCase()} · DETAILS</b><small>${lockTxt('tv',v)}</small></button>`;return`<button class="scr-chip" style="--cc:${TV[v].col}" data-act="vinfo" data-arg="${i}:${v}"><b>${TV[v].name.toUpperCase()}</b><small class="num">${wStatTxt(Object.assign({},m,{v}),1)} · ${c>0?c+' cr':c<0?'+'+(-c)+' cr':'FREE'}</small></button>`;}).join('')}</div>`:''}
+   <div class="scr-sub">${m.t?'SWAP WEAPON · TAP FOR DETAILS':'FIT A WEAPON · TAP FOR DETAILS'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<button class="scr-chip scr-lk" style="--cc:${WCOL[t]}" data-act="winfo" data-arg="${i}:${t}"><b>${WD[t].name.toUpperCase()} · DETAILS</b><small>${lockTxt('wpn',t)}</small></button>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="winfo" data-arg="${i}:${t}"><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WTAG[t]} · ${wStatTxt({t,tier:1,v:'fusion'},1)} · ${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
   if(lo.extra<2)h+=`<div class="scr-mount scr-addm"><div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/2 added</em><b>ADD HARDPOINT</b></div></div><p>Fit an extra weapon mount to this hull.</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>ADD MOUNT · ${MC[lo.extra]} cr</button></div></div>`;
  }
  if(yardTab==='crew'&&!wrecked){const C=crewOf(lo);h+=`<p class="scr-lede">Train ${f.n}'s crew. Ranks stay with the ship and stack on top of its systems and weapons. Each rank costs twice the last.</p><div class="scr-syss">`;
