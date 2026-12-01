@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.15.1
+Version 0.15.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -17,7 +17,7 @@ You take up to four ships on each mission, within 10 command points. Each turn y
 - **Map:** pinch to zoom, drag with two fingers to pan (one finger while a turn plays), tap MAP to see the whole battlefield, or CENTRE to snap back after panning. The first turn frames your whole squadron, known enemies and the objective.
 - **Power:** tap or drag a column to set ENG, WPN or SHLD to that level (the bottom edge is zero), tap its label to zero or fill it, or pick a preset (Balanced, Attack, Defend, Run, All stop) under POWER or with a long press.
 - **Keyboard:** 1 to 9 select ships, Space or Enter engages.
-- **New contacts:** if a new enemy appears within reach of one of your ships mid-turn, the turn pauses so you can retarget each ship (Options › New-contact pause turns it off).
+- **New contacts:** if a new enemy appears within reach of one of your ships mid-turn, the turn pauses and the map pulls back to show your ships and every enemy in sight, with letter tags and ranges; tap an enemy to make it the selected ship's target, tap one of your ships to switch, then RESUME (Options › New-contact pause turns it off).
 - **Squadron:** tap a ship or its button in the fleet bar to select it. Tap an enemy, or use ◀ ▶ on the target card, to set its target; FOCUS keeps its guns on that target, FREE lets them fire at anything in reach. Your ships share sensors.
 - **Jump, mines, drones:** Jump opens an aperture and brings the ship out anywhere you tap, but takes its weapons offline for two turns. Aft mines drop on top of any action every three turns. The Drone Swarm module is passive: four point-defence drones fly with the ship all battle (except while cloaked) and shoot down torpedoes.
 - **Railguns:** reach nearly across the battlefield (2,900). Slugs fly straight, so fast, jinking ships can dodge them, and you still need to see the target (your own sensors, a spotter or a scan).

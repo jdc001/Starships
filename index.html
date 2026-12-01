@@ -277,6 +277,20 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #hud .dg-helm .dgl{color:var(--gold)}#hud .dg-tac .dgl{color:#ff8f6b}#hud .dg-ops .dgl{color:var(--cy)}#hud .dg-fleet .dgl{color:var(--warn)}
 #hud .dg-tac .ac{border-color:rgba(255,143,107,.28)}#hud .dg-ops .ac{border-color:rgba(var(--cy-rgb),.25)}
 .scr-roles{margin:4px 0 12px}.scr-roles .scr-chip.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--cc)}
+#hud.alerting{visibility:hidden}body.alerting #msg{display:none}
+#alertBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(560px,calc(100% - 16px));z-index:60;display:none;flex-direction:column;gap:6px;padding:10px;background:rgba(6,12,22,.94);border:1px solid rgba(255,154,107,.55);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.55);font-family:B612,system-ui,sans-serif;color:#e8f4ff}
+#alertBar.on{display:flex}
+#alertBar .alh>b{display:block;color:#ff9a6b;letter-spacing:.12em;font-size:13px;margin-bottom:3px}
+#alertBar .alh span{font-size:13px;line-height:1.35;opacity:.92}
+#alertBar .alr{display:flex;gap:6px;flex-wrap:wrap}
+#alertBar button{flex:1 1 0;min-width:0;font:inherit;color:#cfe9f2;background:rgba(255,255,255,.06);border:1px solid rgba(95,227,255,.35);border-radius:8px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#alertBar button b{font-size:12px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#alertBar button small{font-size:10.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#alertBar button.foe{border-color:rgba(255,107,90,.45)}#alertBar button.foe b{color:#ffb0a6}
+#alertBar button.on{border-color:#ffe066;background:rgba(255,224,102,.14)}#alertBar button.on b{color:#ffe066}
+#alertBar button.go{background:linear-gradient(180deg,#7fe9ff,#45c8e8);color:#04121a;font-weight:700;letter-spacing:.14em;border:none;padding:10px}
+#alertBar button.alt{letter-spacing:.08em;font-size:12px}
+@media (orientation:landscape) and (max-height:520px){#alertBar{padding:7px;gap:4px;width:min(760px,calc(100% - 16px))}#alertBar .alh>b{display:inline;margin-right:8px;font-size:12px}#alertBar .alh span{font-size:12px}#alertBar button{padding:4px 6px}#alertBar button.go{padding:6px}}
 </style>
 <style data-mod="30-hud">
 /* ===== HUD_ : the battle console (FLAG PLOT). Layout + materials only; every id/class/data-* Jeff's handlers use is kept. =====
@@ -2333,7 +2347,44 @@ let alertQ=null;
 const shipRng=s=>Math.max(0,...s.mounts.filter(m=>m.t).map(mRange));
 function threatCheck(b){if(OPT.alerts===false||b.fixed||b.role==='frt'||!b.mounts.length||turnT>TURN-.6)return;
  const ours=fleet.filter(s=>s.alive&&!s.auto&&!s.left&&s.tgt!==b&&dist(s,b)<shipRng(s)+250);if(!ours.length)return;b.alerted=true;alertQ=b;}
-function threatAlert(){const b=alertQ;alertQ=null;if(!b||!b.alive||state!=='exec')return;prevState='exec';state='pause';alertShow(b);}
+function threatAlert(){const b=alertQ;alertQ=null;if(!b||!b.alive||state!=='exec')return;prevState='exec';state='pause';alertStart(b);}
+// retargeting on the map itself: the turn pauses, the camera pulls back to show your ships and every enemy in sight,
+// enemies get letter tags, and you tap an enemy to make it the selected ship's target (tap one of your ships to switch ship)
+let alertOn=null;
+const alertShips=()=>fleet.filter(s=>s.alive&&!s.auto&&!s.left);
+const alertFoes=()=>ships.filter(o=>o.alive&&o.team==='e'&&o.vis.p&&!o.disabled).sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,8);
+function alertStart(b){alertOn={b};const L=alertShips();if(L.length&&(!player||!L.includes(player)))select(L[0]);
+ let el=$('#alertBar');if(!el){el=document.createElement('div');el.id='alertBar';document.body.appendChild(el);
+  el.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-al]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.al;
+   if(a==='resume')alertEnd();else if(a==='off'){OPT.alerts=false;applyOpt();alertEnd();msg('NEW-CONTACT PAUSES OFF · OPTIONS TO TURN BACK ON','#ffe066');}
+   else if(a==='ship'){const s=fleet[+t.dataset.i];if(s&&s.alive)select(s);alertBar();}
+   else if(a==='foe'){const o=ships[+t.dataset.j];if(o&&o.alive&&player){player.tgt=o;player.wtgt={};enemy=o;updCrs();alertBar();}}});}
+ el.classList.add('on');$('#hud').classList.add('alerting');document.body.classList.add('alerting');alertBar();msg('NEW CONTACT · '+uname(b)+' · TURN PAUSED','#ff9a6b');}
+function alertTag(o){const F=alertFoes(),i=F.indexOf(o);return i<0?'':String.fromCharCode(65+i);}
+function alertBar(){const el=$('#alertBar');if(!el||!alertOn)return;const L=alertShips(),P=player;
+ el.innerHTML=`<div class="alh"><b>NEW CONTACT · TURN PAUSED</b><span>Tap an enemy on the map (or its letter below) to make it ${P?'<b style="color:#ffe066">'+uname(P)+'</b>’s':'this ship’s'} target. Tap one of your ships, or a button below, to switch ship.</span></div>
+ <div class="alr">${L.map(s=>`<button data-al="ship" data-i="${fleet.indexOf(s)}" class="${s===P?'on':''}"><b>${uname(s)}</b><small>${s.tgt&&s.tgt.alive?'→ '+(alertTag(s.tgt)?alertTag(s.tgt)+' · ':'')+uname(s.tgt):'no target'}</small></button>`).join('')}</div>
+ <div class="alr">${alertFoes().map((o,i)=>`<button data-al="foe" data-j="${ships.indexOf(o)}" class="foe ${P&&P.tgt===o?'on':''}"><b>${String.fromCharCode(65+i)} · ${o.H.tn.toUpperCase()}</b><small>${P?Math.round(dist(P,o))+(dist(P,o)<=shipRng(P)?' · in range':' · out of range'):''}${o===alertOn.b?' · NEW':''}</small></button>`).join('')}</div>
+ <div class="alr"><button data-al="resume" class="go">RESUME</button><button data-al="off" class="alt">RESUME · STOP ASKING</button></div>`;}
+function alertEnd(){alertOn=null;const el=$('#alertBar');if(el)el.classList.remove('on');$('#hud').classList.remove('alerting');document.body.classList.remove('alerting');state=prevState||'exec';last=performance.now();}
+function alertTap(e){if(!alertOn)return false;const px=e.clientX,py=e.clientY,sc=(o)=>[camO.x+o.x*cam.z,camO.y+o.y*cam.z];
+ let best=null,bd=56;for(const o of alertFoes()){const[x,y]=sc(o),d=Math.hypot(x-px,y-py)-Math.min(30,(o.rad||20)*cam.z);if(d<bd){bd=d;best=o;}}
+ if(best&&player){player.tgt=best;player.wtgt={};enemy=best;updCrs();msg(uname(player)+' TARGETS '+uname(best),'#ffe066');
+  const L=alertShips(),i=L.indexOf(player);alertBar();return true;}
+ let bs=null;bd=56;for(const s of alertShips()){const[x,y]=sc(s),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;bs=s;}}
+ if(bs){select(bs);alertBar();}return true;}
+function alertDraw(){if(!alertOn)return;const z=cam.z,sc=(o)=>[camO.x+o.x*z,camO.y+o.y*z],P=player;ctx.save();ctx.setTransform(DPR||1,0,0,DPR||1,0,0);
+ ctx.fillStyle='rgba(3,6,12,.25)';ctx.fillRect(0,0,W,H);
+ ctx.font='700 13px B612, ui-monospace, Menlo, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+ if(P&&P.alive&&P.tgt&&P.tgt.alive){const[a,b]=sc(P),[c,d]=sc(P.tgt);ctx.strokeStyle='rgba(255,224,102,.8)';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();ctx.setLineDash([]);}
+ for(const s of alertShips()){const[x,y]=sc(s),r=Math.max(16,(s.rad||20)*z+8),on=s===P;ctx.strokeStyle=on?'#ffe066':'rgba(95,227,255,.85)';ctx.lineWidth=on?3:1.5;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();}
+ const R=P?shipRng(P):0;
+ alertFoes().forEach((o,i)=>{const[x,y]=sc(o),r=Math.max(18,(o.rad||20)*z+10),t=P&&P.tgt===o,nw=o===alertOn.b,inR=P&&dist(P,o)<=R;
+  ctx.strokeStyle=t?'#ffe066':'#ff6b5a';ctx.lineWidth=t?3.5:2;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+  ctx.fillStyle=t?'#ffe066':'#ff6b5a';ctx.beginPath();ctx.arc(x+r*.75,y-r*.75,12,0,TAU);ctx.fill();ctx.fillStyle='#05080e';ctx.fillText(String.fromCharCode(65+i),x+r*.75,y-r*.75+1);
+  const up=i%2===1,ly=up?y-r-30:y+r+12;ctx.fillStyle=t?'#ffe066':'#ffb0a6';ctx.fillText(String.fromCharCode(65+i)+' · '+(nw?'NEW · ':'')+o.H.tn.toUpperCase(),x,ly);
+  ctx.font='600 11px B612, ui-monospace, Menlo, monospace';ctx.fillStyle=inR?'#7dffb0':'rgba(255,255,255,.55)';ctx.fillText(P?Math.round(dist(P,o))+(inR?' · IN RANGE':' · OUT OF RANGE'):'',x,ly+15);ctx.font='700 13px B612, ui-monospace, Menlo, monospace';});
+ ctx.restore();}
 function alertShow(b){alertShow.b=b;const foes=ships.filter(o=>o.alive&&o.team==='e'&&o.vis.p&&!o.disabled);
  let h=`<h2>NEW CONTACT</h2><div class="tag">${uname(b)} · RETARGET YOUR SHIPS?</div><p style="font-size:13.5px;opacity:.85">The turn is paused. Pick a target for each ship, or carry on as ordered.</p>`;
  for(const s of fleet.filter(s=>s.alive&&!s.auto&&!s.left)){const R=shipRng(s),opts=foes.filter(o=>dist(s,o)<R*1.5||o===s.tgt).sort((a,c)=>dist(s,a)-dist(s,c)).slice(0,4);
@@ -2835,10 +2886,11 @@ function step(dt){
 }
 function updAps(dt){for(let i=aps.length-1;i>=0;i--){const a=aps[i];a.t+=dt;if(a.t>=a.dur)aps.splice(i,1);}}
 function updCam(dt){
- const land=W>H,top=hudTop,bot=land?hudBotL:hudBot,ph=Math.max(160,H-top-bot);cam.cy=top+ph/2;cam.t=top;cam.b=H-bot;
+ const land=W>H,ab=alertOn&&$('#alertBar')?$('#alertBar').getBoundingClientRect():null,top=ab?12:hudTop,bot=ab?H-ab.top+14:land?hudBotL:hudBot,ph=Math.max(160,H-top-bot);cam.cy=top+ph/2;cam.t=top;cam.b=H-bot;
  if(!player){cam.cy=H/2;cam.x+=dt*14;cam.y+=dt*5;cam.z=.7;return;}
  const pts=[],foldView=state==='plan'&&player.act==='fold'&&player.alive,wide=foldView||overview;
- if(overview)pts.push({x:-ARENA,y:-ARENA},{x:ARENA,y:ARENA});
+ if(alertOn){for(const q of alertShips())pts.push(q);for(const q of alertFoes())pts.push(q);if(typeof SS_cam==='object'){SS_cam.zoom=1;SS_cam.ox=0;SS_cam.oy=0;}}
+ else if(overview)pts.push({x:-ARENA,y:-ARENA},{x:ARENA,y:ARENA});
  else if(state==='plan'&&turnN<=1&&!foldView){for(const s of fleet)if(s.alive){pts.push(s);if(s.pEnd)pts.push(s.pEnd);}
   for(const o of ships)if(o.alive&&o.team==='e'&&(o.vis.p||o.known))pts.push(o);
   const lz=landZone();if(lz)pts.push(lz);if(mission&&mission.exit)pts.push(mission.exit);}
@@ -2850,12 +2902,12 @@ function updCam(dt){
   if(state==='end'&&deaths.length)pts.push(deaths[deaths.length-1].s);}
  if(!pts.length)pts.push(player);
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of pts){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);}
- let mx=(x0+x1)/2,my=(y0+y1)/2;const dx=x1-x0+300,dy=y1-y0+300;
- const zt=clamp(Math.min(W*.92/dx,ph/dy)*(overview?1:zoomMul),wide||zoomMul<1?.03:.12,2.5);
+ let mx=(x0+x1)/2,my=(y0+y1)/2;const dx=x1-x0+(alertOn?620:300),dy=y1-y0+(alertOn?420:300);
+ const zt=clamp(Math.min(W*.92/dx,ph/dy)*(overview||alertOn?1:zoomMul),wide||zoomMul<1||alertOn?.03:.12,2.5);
  // when everything can't fit, keep the selected ship on screen
  const panned=camPan.x||camPan.y;
- if(player.alive&&!overview&&!panned&&!(state==='plan'&&turnN<=1)){const hx=Math.max(0,W/2-60)/zt,hy=Math.max(0,ph/2-50)/zt;mx=clamp(mx,player.x-hx,player.x+hx);my=clamp(my,player.y-hy,player.y+hy);}
- if(panned&&!overview){mx=clamp(mx+camPan.x,-ARENA*1.1,ARENA*1.1);my=clamp(my+camPan.y,-ARENA*1.1,ARENA*1.1);}
+ if(player.alive&&!overview&&!panned&&!alertOn&&!(state==='plan'&&turnN<=1)){const hx=Math.max(0,W/2-60)/zt,hy=Math.max(0,ph/2-50)/zt;mx=clamp(mx,player.x-hx,player.x+hx);my=clamp(my,player.y-hy,player.y+hy);}
+ if(panned&&!overview&&!alertOn){mx=clamp(mx+camPan.x,-ARENA*1.1,ARENA*1.1);my=clamp(my+camPan.y,-ARENA*1.1,ARENA*1.1);}
  const zk=Math.min(1,dt*(zt<cam.z?2.2:1.1)),k=Math.min(1,dt*(panDrag?14:2.2));
  cam.z+=(zt-cam.z)*zk;cam.x+=(mx-cam.x)*k;cam.y+=(my-cam.y)*k;
 }
@@ -3203,7 +3255,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.1';
+var SCR_boot=1;const VERSION='0.15.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3262,7 +3314,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A Holdings screen (galaxy map › HOLDINGS, or Standings): every holding, what it pays, why a paused one isn't paying, and its upgrades, with a button to find it on the map</li><li>Transports (the Lander and its cousins) no longer use command points</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Retargeting happens on the map: when a new enemy appears mid-turn, the turn pauses, the camera pulls back to show your ships and every enemy in sight, enemies get letter tags with their range from your selected ship, and you tap an enemy to make it that ship's target</li></ul>
+ <p><b>0.15.1</b></p><ul style="margin-top:0"><li>A Holdings screen (galaxy map › HOLDINGS, or Standings): every holding, what it pays, why a paused one isn't paying, and its upgrades, with a button to find it on the map</li><li>Transports (the Lander and its cousins) no longer use command points</li></ul>
  <p><b>0.15.0</b></p><ul style="margin-top:0"><li>Fund an offensive: on the galaxy map, pay an empire to attack a neighbouring system between contracts (one per contract). If it wins, the system becomes your holding</li><li>Develop holdings: Garrison (harder to take), Trade Post (+40% income per level) and Defence Station (halves the chance it falls; defence contracts there are fought at its starbase)</li><li>Crew training: a new Crew tab in the shipyard. Gunnery, Engineering and Damage Control, five ranks each</li><li>Prototypes: Mk IV weapons while an allied empire has tech level 2+, and one prototype module per empire at +50 (Aegis Shields, Ghost Shroud, Reactive Armour, Living Hull, Overdrive, Choir Targeting)</li><li>Mercenaries: hire a ship for one mission in the briefing. No command points</li><li>Upkeep: 1.2% of your working fleet's value after each contract</li></ul>
  <p><b>0.14.4</b></p><ul style="margin-top:0"><li>Fixed: ships built by empires other than the Concord (added in 0.13.0) were deleted from your hangar whenever the game was reloaded or updated</li></ul>
  <p><b>0.14.3</b></p><ul style="margin-top:0"><li>Railguns hit far more often: faster slugs (4,200), aim that allows for a target's turn, and a spread that no longer grows with range. Ships flying straight are hit nearly every time; ships that turn hard or fly Evade can still dodge some</li></ul>
@@ -3696,7 +3749,7 @@ function snapOrders(){if(!player)return null;return{p:player,wps:(player.wps||[]
 function restoreOrders(u){if(!u||!u.p.alive)return;const p=u.p;if(player!==p)select(p);Object.assign(p,{wps:u.wps,wpStop:u.wpStop,wp:u.wp,wpDone:u.wpDone,ps:u.ps,tgt:u.tgt,foldTo:u.foldTo,auto:u.auto,thrAuto:u.thrAuto});enemy=u.tgt;updOrders();updFleetBar(true);}
 // a touch does nothing until it is clearly a tap (lifted) or a drag (moved); a second finger turns it into a pinch with no orders changed
 let pend=null;
-cvs.addEventListener('pointerdown',e=>{if(state==='galaxy'){galDown(e);return;}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cvs.addEventListener('pointerdown',e=>{if(alertOn){e.preventDefault();alertTap(e);return;}if(state==='galaxy'){galDown(e);return;}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){dragging=false;if(pend&&pend.applied&&state==='plan')restoreOrders(undo);pend=null;undo=null;const[a,b]=[...ptrs.values()];pinch={d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z:zoomMul,ov:overview,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,px:camPan.x,py:camPan.y};panDrag=1;return;}
  if(ptrs.size>2)return;if(state!=='plan'&&!overview&&player){panDrag={x:e.clientX,y:e.clientY,px:camPan.x,py:camPan.y};pend=null;return;}undo=state==='plan'?snapOrders():null;dragging=true;pend={ev:{clientX:e.clientX,clientY:e.clientY},applied:false,t:performance.now()};});
 addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -3725,9 +3778,9 @@ let last=performance.now();
 function loop(now){
  const rdt=Math.min(.05,(now-last)/1000);last=now;
  advance(rdt);
- if(state!=='pause')updCam(rdt);
+ if(state!=='pause'||alertOn)updCam(rdt);
  shake=Math.max(0,shake-rdt*30);
- render();updHUD();
+ render();alertDraw();updHUD();
  requestAnimationFrame(loop);
 }
 applyOpt();if(typeof SCR_boot==='undefined')title();checkUpdate();
