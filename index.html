@@ -1989,7 +1989,7 @@ const salvageCost=f=>Math.round(loValue(f.lo)*.45*forgeK()/10)*10;
 const opOK=f=>!f.wreck;
 const curShip=()=>save.fleet[clamp(save.sel|0,0,save.fleet.length-1)];
 // what your three best working ships are worth: contracts keep pace with this
-function fleetValue(idx){const fs=idx?idx.map(i=>save.fleet[i]).filter(Boolean):bestPick(save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)-loValue(save.fleet[a].lo))).map(i=>save.fleet[i]);
+function fleetValue(idx){const fs=idx?idx.map(i=>save.fleet[i]).filter(Boolean):bestPick(save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])&&HULLS[save.fleet[i].lo.hull].role!=='trans').sort((a,b)=>loValue(save.fleet[b].lo)-loValue(save.fleet[a].lo))).map(i=>save.fleet[i]);
  return fs.reduce((a,f)=>a+loValue(f.lo)*(1-.6*f.dmg),0);}
 // the guild won't leave you stranded without a ship
 function ensureFleet(){if(save.fleet.some(opOK))return false;if(save.credits>=Math.min(hullPrice('kestrel'),...save.fleet.map(salvageCost)))return false;if(save.fleet.length>=MAXFLEET)save.fleet.shift();save.fleet.push(newShipRec('kestrel'));save.sel=save.fleet.length-1;persist();return true;}
@@ -3255,7 +3255,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.2';
+var SCR_boot=1;const VERSION='0.15.3';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3314,7 +3314,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Retargeting happens on the map: when a new enemy appears mid-turn, the turn pauses, the camera pulls back to show your ships and every enemy in sight, enemies get letter tags with their range from your selected ship, and you tap an enemy to make it that ship's target</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>The briefing only puts a Lander in your squadron by default when the mission needs one (you can still add it yourself)</li></ul>
+ <p><b>0.15.2</b></p><ul style="margin-top:0"><li>Retargeting happens on the map: when a new enemy appears mid-turn, the turn pauses, the camera pulls back to show your ships and every enemy in sight, enemies get letter tags with their range from your selected ship, and you tap an enemy to make it that ship's target</li></ul>
  <p><b>0.15.1</b></p><ul style="margin-top:0"><li>A Holdings screen (galaxy map › HOLDINGS, or Standings): every holding, what it pays, why a paused one isn't paying, and its upgrades, with a button to find it on the map</li><li>Transports (the Lander and its cousins) no longer use command points</li></ul>
  <p><b>0.15.0</b></p><ul style="margin-top:0"><li>Fund an offensive: on the galaxy map, pay an empire to attack a neighbouring system between contracts (one per contract). If it wins, the system becomes your holding</li><li>Develop holdings: Garrison (harder to take), Trade Post (+40% income per level) and Defence Station (halves the chance it falls; defence contracts there are fought at its starbase)</li><li>Crew training: a new Crew tab in the shipyard. Gunnery, Engineering and Damage Control, five ranks each</li><li>Prototypes: Mk IV weapons while an allied empire has tech level 2+, and one prototype module per empire at +50 (Aegis Shields, Ghost Shroud, Reactive Armour, Living Hull, Overdrive, Choir Targeting)</li><li>Mercenaries: hire a ship for one mission in the briefing. No command points</li><li>Upkeep: 1.2% of your working fleet's value after each contract</li></ul>
  <p><b>0.14.4</b></p><ul style="margin-top:0"><li>Fixed: ships built by empires other than the Concord (added in 0.13.0) were deleted from your hangar whenever the game was reloaded or updated</li></ul>
@@ -3488,7 +3489,7 @@ function mercOffers(c){const out=[],used=new Set(),B=Math.max(2500,c.ev*.45);
 // the briefing: what you're up against, and which ships you send
 let brief={c:null,pick:[]};
 function openBrief(c){if(brief.c!==c){brief.c=c;brief.merc=null;brief.mercs=mercOffers(c);const ok=save.fleet.map((f,i)=>i).filter(i=>opOK(save.fleet[i])).sort((a,b)=>loValue(save.fleet[b].lo)*(1-save.fleet[b].dmg*.6)-loValue(save.fleet[a].lo)*(1-save.fleet[a].dmg*.6));
-  const L=ok.find(i=>HULLS[save.fleet[i].lo.hull].role==='trans');brief.pick=bestPick(ok,MT[c.type].lander?L:null);}
+  const isT=i=>HULLS[save.fleet[i].lo.hull].role==='trans',L=ok.find(isT);brief.pick=MT[c.type].lander?bestPick(ok.filter(i=>!isT(i)||i===L),L):bestPick(ok.filter(i=>!isT(i)));}
  briefScreen();}
 function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client],F=EMP[c.foe];brief.pick=brief.pick.filter(i=>save.fleet[i]&&opOK(save.fleet[i]));
  const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans');
