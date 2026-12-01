@@ -2471,6 +2471,9 @@ function motion(o,tg,thr,P,dt){const v0x=o.vx,v0y=o.vy;
  lat*=Math.max(0,1-P.keel*dt);o.vx=fx*fwd-fy*lat;o.vy=fy*fwd+fx*lat;
  {const gm=o.gravT>0?2:1;let gx=0,gy=0;for(const p of planets){const g=gravAt(o.x,o.y,p);gx+=g[0]*gm;gy+=g[1]*gm;}
  if(o.H){const gl=Math.hypot(gx,gy),cap=P.acc*(o.gravT>0?.8:.5);if(gl>cap){gx*=cap/gl;gy*=cap/gl;}}o.vx+=gx*dt;o.vy+=gy*dt;}
+ // a transport inside a ready landing zone, with no orders taking it out again, holds station there against drift and gravity
+ if(o.role==='trans'&&o.team==='p'&&mission){const z=landZone();o.ldHold=false;if(z&&z.ready&&Math.hypot(o.x-z.x,o.y-z.y)<z.r-10){const tg=o.wps&&o.wps.length?o.wps[o.wps.length-1]:(o.wpDone===false?o.wp:null);
+  if(!tg||Math.hypot(tg.x-z.x,tg.y-z.y)<z.r){const k=Math.min(1,dt*2.2);o.vx*=1-k;o.vy*=1-k;o.ldHold=true;}}}
  if(dt>0){const k=Math.min(1,dt*6);o.ax=(o.ax||0)+((o.vx-v0x)/dt-(o.ax||0))*k;o.ay=(o.ay||0)+((o.vy-v0y)/dt-(o.ay||0))*k;}
  o.x+=o.vx*dt;o.y+=o.vy*dt;
 }
@@ -2593,8 +2596,8 @@ function guardPoint(e){const M=mission.type,obj=ships.find(s=>s.alive&&s.obj&&s.
  if(best)return best;if(obj)return obj;return{x:0,y:0};}
 // where a Lander has to be to put marines down
 function landZone(){if(!mission)return null;const M=mission.type;
- if(M==='capplanet'){const P=planets.find(p=>p.obj);if(!P)return null;return{x:P.x,y:P.y,r:P.r+170,r0:P.r,ready:!ships.some(s=>s.alive&&s.role==='bat'&&s.team==='e')};}
- if(M==='capbase'){const b=ships.find(s=>s.role==='base');if(!b)return null;return{x:b.x,y:b.y,r:b.rad+150,r0:b.rad,ready:!!b.disabled};}
+ if(M==='capplanet'){const P=planets.find(p=>p.obj);if(!P)return null;return{x:P.x,y:P.y,r:P.r+250,r0:P.r,ready:!ships.some(s=>s.alive&&s.role==='bat'&&s.team==='e')};}
+ if(M==='capbase'){const b=ships.find(s=>s.role==='base');if(!b)return null;return{x:b.x,y:b.y,r:b.rad+220,r0:b.rad,ready:!!b.disabled};}
  return null;}
 function landerIn(){const z=landZone();if(!z||!z.ready)return null;return fleet.find(s=>s.alive&&s.role==='trans'&&!s.jump&&Math.hypot(s.x-z.x,s.y-z.y)<z.r)||null;}
 function freighterPlan(e){setPat(e,'manual');e.wp.x=mission.exit.x+rand(-60,60);e.wp.y=mission.exit.y;e.wpDone=false;
@@ -3263,7 +3266,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.6';
+var SCR_boot=1;const VERSION='0.15.7';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3322,7 +3325,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Choosing a jump no longer zooms out to the whole battlefield: it frames the area around your ship plus nearby squadron mates, enemies and the objective. Pinch out or tap MAP to jump further</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Landing is easier: the landing zone is wider, and a Lander inside a ready zone holds station there (no drifting out or being pulled by the planet) unless you give it a course that leaves the zone</li></ul>
+ <p><b>0.15.6</b></p><ul style="margin-top:0"><li>Choosing a jump no longer zooms out to the whole battlefield: it frames the area around your ship plus nearby squadron mates, enemies and the objective. Pinch out or tap MAP to jump further</li></ul>
  <p><b>0.15.5</b></p><ul style="margin-top:0"><li>Tapping a weapon or warhead in the shipyard opens its details first (what it does, its firing arc on this ship, damage at every mark, how it compares with what you have, and the real cost after the refund). You buy from there, so nothing is spent by accident. Locked ones open too</li></ul>
  <p><b>0.15.4</b></p><ul style="margin-top:0"><li>Weapon damage is shown in the shipyard: a weapon guide table (damage per volley and per second at every mark, and range), each mount's current numbers with a preview of the next mark, and damage on every swap and warhead button</li></ul>
  <p><b>0.15.3</b></p><ul style="margin-top:0"><li>The briefing only puts a Lander in your squadron by default when the mission needs one (you can still add it yourself)</li></ul>

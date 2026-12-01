@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.15.6
+Version 0.15.7
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
