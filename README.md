@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.15.7
+Version 0.15.8
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -92,8 +92,8 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Develop holdings:** Garrison (up to 2: each makes it 30% less likely to fall between contracts), Trade Post (up to 2: +40% income each) and Defence Station (halves the chance it falls; defence contracts there are fought at its starbase).
 - **Upkeep:** after each contract you pay 1.2% of your working fleet's value.
 - **What reputation buys:** each empire unlocks its own hulls, modules and torpedo warheads. Friendly empires pay patronage after every win, scaled by their size, and allies give shipyard discounts.
-- **The galaxy moves without you:** border clashes happen between missions. Any empire above 40% faces a coalition.
-- **Winning:** Conquest (an allied empire holds two thirds of the galaxy) or Balance of Power (two or more allied empires each hold at least 25%, together 75%).
+- **The galaxy moves without you:** border clashes happen between missions. Any empire above 48% faces a coalition.
+- **Winning:** Conquest (an empire allied with you, at +50, holds 45% of the galaxy) or Balance of Power (after 10 contracts, two or more allied empires each hold at least 20%, together 55%).
 
 Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
 
