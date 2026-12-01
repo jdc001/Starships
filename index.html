@@ -2900,8 +2900,11 @@ function updCam(dt){
   for(const o of ships)if(o.alive&&o.team==='e'&&(o.vis.p||o.known))pts.push(o);
   const lz=landZone();if(lz)pts.push(lz);if(mission&&mission.exit)pts.push(mission.exit);}
  else if(state==='plan'){pts.push(player);if(player.pEnd)pts.push(player.pEnd);const t=player.tgt;
-  if(t&&t.alive){if(t.vis.p){pts.push(t);if(t.pEnd)pts.push(t.pEnd);}else if(t.ctm.p&&ctAge('p',t)<TURN*3)pts.push(t.ctm.p);}
-  if(foldView)pts.push({x:-ARENA,y:-ARENA},{x:ARENA,y:ARENA});}
+  if(t&&t.alive&&!foldView){if(t.vis.p){pts.push(t);if(t.pEnd)pts.push(t.pEnd);}else if(t.ctm.p&&ctAge('p',t)<TURN*3)pts.push(t.ctm.p);}
+  // choosing a jump: show room around the ship, the rest of the squadron, the enemies you know of and the objective (pinch out for more)
+  if(foldView){const P=player;pts.push({x:P.x-750,y:P.y-750},{x:P.x+750,y:P.y+750});const near=q=>q&&dist(P,q)<1700;for(const q of fleet)if(q.alive&&near(q))pts.push(q);
+   for(const o of ships)if(o.alive&&o.team==='e'){const q=o.vis.p||o.known?o:o.ctm.p&&ctAge('p',o)<TURN*3?o.ctm.p:null;if(near(q))pts.push(q);}
+   const lz=landZone();if(near(lz))pts.push(lz);if(P.foldTo)pts.push(P.foldTo);}}
  else{for(const s of fleet)if(s.alive)pts.push(s,{x:s.x+s.vx*1.5,y:s.y+s.vy*1.5});
   for(const o of ships)if(o.alive&&o.team==='e'&&o.vis.p&&fleet.some(f=>f.alive&&dist(f,o)<1300))pts.push(o);
   if(state==='end'&&deaths.length)pts.push(deaths[deaths.length-1].s);}
@@ -3260,7 +3263,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.5';
+var SCR_boot=1;const VERSION='0.15.6';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3319,7 +3322,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Tapping a weapon or warhead in the shipyard opens its details first (what it does, its firing arc on this ship, damage at every mark, how it compares with what you have, and the real cost after the refund). You buy from there, so nothing is spent by accident. Locked ones open too</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Choosing a jump no longer zooms out to the whole battlefield: it frames the area around your ship plus nearby squadron mates, enemies and the objective. Pinch out or tap MAP to jump further</li></ul>
+ <p><b>0.15.5</b></p><ul style="margin-top:0"><li>Tapping a weapon or warhead in the shipyard opens its details first (what it does, its firing arc on this ship, damage at every mark, how it compares with what you have, and the real cost after the refund). You buy from there, so nothing is spent by accident. Locked ones open too</li></ul>
  <p><b>0.15.4</b></p><ul style="margin-top:0"><li>Weapon damage is shown in the shipyard: a weapon guide table (damage per volley and per second at every mark, and range), each mount's current numbers with a preview of the next mark, and damage on every swap and warhead button</li></ul>
  <p><b>0.15.3</b></p><ul style="margin-top:0"><li>The briefing only puts a Lander in your squadron by default when the mission needs one (you can still add it yourself)</li></ul>
  <p><b>0.15.2</b></p><ul style="margin-top:0"><li>Retargeting happens on the map: when a new enemy appears mid-turn, the turn pauses, the camera pulls back to show your ships and every enemy in sight, enemies get letter tags with their range from your selected ship, and you tap an enemy to make it that ship's target</li></ul>
