@@ -3358,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.16.0';
+var SCR_boot=1;const VERSION='0.16.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3417,7 +3417,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0">
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A victory screen when you win the campaign (it was being recorded silently). Campaigns already won show it the next time you open the galaxy</li><li>Standings: how the campaign is won is now at the top, the progress bars fill to each target, and the final war has its own card</li></ul>
+ <p><b>0.16.0</b></p><ul style="margin-top:0">
  <li><b>Officers:</b> every ship needs a commander. Recruit officers (Shipyard › Crew › Roster), promote them on experience from Captain to Major, Lieutenant Colonel and Colonel, and win medals. Capital ships need a Colonel, line ships and artillery a Lieutenant Colonel, gunships a Major. Post first officers, engineers and tactical officers for bonuses scaled to rank. Ships that are destroyed can cost you officers</li>
  <li><b>The final war:</b> once an ally of yours holds 35% of the galaxy, a grand alliance declares war. Win three set-piece battles, ending with an assault on their capital, to win the campaign</li>
  <li><b>Capital assaults:</b> attacking a capital is a big battle with reinforcement waves and double pay. Taking one brings up to three neighbouring systems with it and leaves that empire weaker for a while</li>
@@ -3496,7 +3497,14 @@ function eventScreen(){const g=save.g,E=evList(),ev=E[Math.random()*E.length|0];
 function hub(){if(ensureFleet())msg('THE GUILD LENDS YOU A KESTREL','#ffe066');const g=save.g;
  if(g&&g.n>1&&g.evN!==g.n&&!g.won){g.evN=g.n;if(Math.random()<.35){eventScreen();return;}}galaxy();}
 function galaxy(){msgEl.innerHTML='';$('#scr').classList.remove('on');$('#hud').classList.remove('on');$('#gal').classList.add('on');state='galaxy';player=null;enemy=null;ships=[];
- if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;}galAnim=null;galPanels();}
+ if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;}galAnim=null;galPanels();
+ const g=save.g;if(g&&g.won&&!g.wonSeen){g.wonSeen=true;persist();victoryScreen();}}
+function victoryScreen(){const g=save.g,w=g.won;if(!w)return;const T=w.type==='finale'?'THE FINAL WAR IS WON':w.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER';
+ const txt=w.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[w.e[0]].name} and you stand unchallenged.`:w.type==='conquest'?`The ${EMP[w.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${w.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`;
+ show(`<div class="gal-won" style="margin:8px 0 14px;padding:22px 16px;text-align:center"><b style="font-size:22px;letter-spacing:.2em">VICTORY</b><p style="font-size:17px;color:#ffe066;letter-spacing:.12em;margin:8px 0">${T}</p><p style="font-size:15px;line-height:1.5">${txt}</p></div>
+ <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b></span><span><small>OFFICERS</small><b class="num">${offs().length}</b><em>${offs().reduce((a,o)=>a+o.med.length,0)} MEDALS</em></span><span><small>CREDITS</small><b class="num gold">${save.credits.toLocaleString()}</b></span></div>
+ <p style="font-size:14px;opacity:.85">The campaign is won. You can keep playing this galaxy for as long as you like, or start a new campaign.</p>
+ <button class="btn gold" data-act="hubgo">KEEP PLAYING</button> <button class="btn alt" data-act="newgame">NEW CAMPAIGN</button>`);SS_bus&&SS_bus('screen',{name:'victory'});}
 // step the between-mission replay: each move flashes its target in the attacker's colour, then the border shifts if it fell
 function galAnimStep(dt){const A=gal.anim;if(!A)return;A.t+=dt;const e=A.evs[A.i];if(!e){endGalAnim();return;}
  if(!e.done&&A.t>.75){e.done=true;if(e.took){gal.dispOwn[e.sid]=e.att;galBurst(e.sid,EMP[e.att].rgb);}}
@@ -5530,11 +5538,12 @@ function galAnimStep(dt){const A=gal.anim;if(!A)return;A.t+=dt;const e=A.evs[A.i
   if(typeof AUD_ui==='function'){try{AUD_ui(e.took?'confirm':'deny');}catch(x){}}}
  if(A.t>1.45){A.i++;A.t=0;if(A.i>=A.evs.length){endGalAnim();return;}}
  GAL_cap();}
-function endGalAnim(){gal.anim=null;gal.dispOwn=null;gal.bursts=[];GAL_T.wipe=null;GAL_T.prev=null;GAL_cap();galPanels();}
+function endGalAnim(){gal.anim=null;gal.dispOwn=null;gal.bursts=[];GAL_T.wipe=null;GAL_T.prev=null;GAL_cap();galPanels();const g=save.g;if(state==='galaxy'&&g&&g.won&&!g.wonSeen){g.wonSeen=true;persist();victoryScreen();}}
 function galBurst(sid,rgb){(gal.bursts=gal.bursts||[]).push({sid,rgb,t:0});}
 function galaxy(){msgEl.innerHTML='';$('#scr').classList.remove('on');$('#hud').classList.remove('on');$('#gal').classList.add('on');state='galaxy';player=null;enemy=null;ships=[];
  if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;if(!gal.anim.i&&!gal.anim.t)gal.anim.t=-.5;}galAnim=null;
- GAL_S.last=0;GAL_S.fade=0;galPanels();GAL_cap();SS_bus('screen',{name:'galaxy'});}
+ GAL_S.last=0;GAL_S.fade=0;galPanels();GAL_cap();SS_bus('screen',{name:'galaxy'});
+ const g=save.g;if(g&&g.won&&!g.wonSeen&&!(gal.anim&&gal.anim.evs&&gal.anim.evs.length&&gal.anim.i<gal.anim.evs.length)){g.wonSeen=true;persist();victoryScreen();}}
 function galTap(e){let best=-1,bd=26;for(const S of SECT){const p=sxy(S),d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<bd){bd=d;best=S.id;}}
  const was=gal.sel;gal.sel=best;GAL_S.selId=-1;if(best!==was&&typeof AUD_ui==='function'){try{AUD_ui(best>=0?'select':'close');}catch(x){}}galPanels();if(best>=0&&best!==was)$('#gbot').scrollTop=0;}
 
@@ -5599,15 +5608,23 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
  const won=g.won;
  const conq=`<div class="gal-win${won&&won.type==='conquest'?' done':''}"><div class="gal-wh"><b>CONQUEST</b><span>${won&&won.type==='conquest'?'ACHIEVED':''}</span></div>
   ${chk(allied.length>0,'Allied with an empire (+50)',allied.length?allied.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short}</span>`).join(', '):`<span style="color:${T.col}">${T.short}</span> ${repOf(top)>0?'+':''}${repOf(top)} / +50`,bar(Math.max(0,repOf(top)),50,T.col))}
-  ${chk(allied.length>0&&shareOf(top)>=.45,'It holds 45% of the galaxy',`<span style="color:${T.col}">${T.short}</span> ${pc(shareOf(top))} / 45%`,bar(shareOf(top),1,T.col,[.45]))}</div>`;
+  ${chk(allied.length>0&&shareOf(top)>=.45,'It holds 45% of the galaxy',`<span style="color:${T.col}">${T.short}</span> ${pc(shareOf(top))} / 45%`,bar(shareOf(top),.45,T.col))}</div>`;
  const bal=`<div class="gal-win${won&&won.type==='balance'?' done':''}"><div class="gal-wh"><b>BALANCE OF POWER</b><span>${won&&won.type==='balance'?'ACHIEVED':''}</span></div>
   ${chk(g.n>=10,'After 10 contracts',`${g.n} / 10`,bar(g.n,10,'var(--cy)'))}
   ${chk(alA.length>=2,'Two or more allied empires (+50)',`${alA.length} / 2`,bar(alA.length,2,'var(--ok)'))}
-  ${chk(alA.length>0&&alA.every(e=>shareOf(e)>=.2),'Each holds at least 20%',alA.length?alA.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short} ${pc(shareOf(e))}</span>`).join(' · '):'none allied yet',bar(mn,.5,'var(--ok)',[.2]))}
-  ${chk(alA.length>0&&sum>=.55,'Together 55% or more',`${pc(sum)} / 55%`,bar(sum,1,'var(--ok)',[.55]))}</div>`;
+  ${chk(alA.length>0&&alA.every(e=>shareOf(e)>=.2),'Each holds at least 20%',alA.length?alA.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short} ${pc(shareOf(e))}</span>`).join(' · '):'none allied yet',bar(mn,.2,'var(--ok)'))}
+  ${chk(alA.length>0&&sum>=.55,'Together 55% or more',`${pc(sum)} / 55%`,bar(sum,.55,'var(--ok)'))}</div>`;
  show(`<div class="gal-st"><div class="hdr"><h2>STANDINGS</h2>${GAL_cr(save.credits)}</div>
  <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div><button class="btn alt sm" data-act="holdings" style="margin:0 0 10px">MANAGE HOLDINGS</button>
  ${won?`<div class="gal-won"><b>${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p></div>`:''}
+ <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>${(()=>{const F=g.finale;return`<div class="gal-win${won&&won.type==='finale'?' done':''}" style="margin-top:8px"><div class="gal-wh"><b>THE FINAL WAR</b><span>${won&&won.type==='finale'?'ACHIEVED':F?'STAGE '+Math.min(3,F.stage+1)+' OF 3':''}</span></div>${F?[0,1,2].map(k=>chk(F.stage>k,FSTAGE[k].n,F.stage>k?'won':F.stage===k?'next':'',bar(F.stage>k?1:0,1,'var(--ok)'))).join(''):chk(false,'Starts when an ally of yours (+50) holds 35% of the galaxy, from contract 8',allied.length?`<span style="color:${T.col}">${T.short}</span> ${pc(shareOf(top))} / 35%`:'no ally yet',bar(allied.length?shareOf(top):0,.35,T.col))}</div>`;})()}
+ <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
+ <li><b>Holdings:</b> every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you.</li>
+ <li><b>Size is strength:</b> an empire's share of the galaxy sets its tech level (0 to 3). Bigger empires field stronger fleets and build cheaper ships; below 10% they can't build artillery or capital ships. A client you stand at +10 with sends a ship to fight beside you (two at +25 if it holds 15%), and deep in hostile space the enemy calls in reinforcements.</li>
+ <li><b>Diplomacy:</b> while an empire dislikes you, send an envoy with a gift: +15 reputation (up to 0), once per contract. The more they hate you and the later in the campaign, the more it costs.</li>
+ <li>Every win pays patronage from each empire at +25 or better, scaled by their size. An empire at +40 or better gives you a shipyard discount based on its size.</li>
+ <li>The galaxy fights on between your missions. Any empire above 48% faces a coalition: it loses ground faster, and contracts against it pay more.</li>
+ <li><b>Conquest:</b> an empire you're allied with (+50) holds 45% of the galaxy. <b>Balance of power:</b> after 10 contracts, two or more allied empires each hold at least 20%, together 55% or more. <b>The final war:</b> once an ally holds 35%, a grand alliance declares war; win its three battles.</li></ul>
  <div class="gal-sec">SPECIAL SYSTEMS HELD BY FRIENDLY EMPIRES</div>
  <div class="gal-perks"><span><b class="num">${perkCount('shipyard')}</b><em>shipyards</em><small>ships 3% cheaper each</small></span><span><b class="num">${perkCount('trade')}</b><em>trade hubs</em><small>patronage +10% each</small></span><span><b class="num">${perkCount('forge')}</b><em>forge worlds</em><small>repairs 10% cheaper each, up to 40%</small></span></div>
  <p class="gal-note">Gold-ringed stars on the map are special systems.</p>
@@ -5616,14 +5633,7 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
   <div class="gal-er"><div><div class="gal-cl"><span>${a?'of the galaxy':'<b>Destroyed</b>'}</span><b class="num">${a?pc(sh):'0%'}</b></div>${bar(sh,1,E.col,[.2,.45])}</div><div class="gal-rep"><small>REPUTATION</small><b class="num" style="color:${sc}">${r>0?'+':''}${r}</b></div></div>
   <p class="gal-tech" style="margin:6px 0 0;font-size:13px;opacity:.85">${a?`<b>Tech level ${techOf(e)}/3</b> from their size: ${techOf(e)>=2?'strong fleets and cheaper ships':techOf(e)===1?'average fleets and prices':'weak fleets, dear ships, no artillery or capital ships'}`:'Fallen: their ships are no longer built'}</p>
   ${ladder(r)}${a&&r<0?`<div class="gal-dip" style="margin:10px 0 6px"><button class="btn sm ${dipOK(e)&&dipCost(e)<=save.credits?'gold':'alt'}" data-act="envoy" data-arg="${e}" ${dipOK(e)&&dipCost(e)<=save.credits?'':'disabled'}>${(save.g.dip||{})[e]===save.g.n?'ENVOY SENT · AGAIN AFTER YOUR NEXT CONTRACT':'SEND AN ENVOY · +'+Math.min(15,-r)+' REP · '+dipCost(e).toLocaleString()+' CR'}</button></div>`:''}<p>${E.bio}</p><div class="gal-uls"><small>Unlocks</small>${ul(e)}</div></div>`;}).join('')}
- <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>
- <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
- <li><b>Holdings:</b> every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you.</li>
- <li><b>Size is strength:</b> an empire's share of the galaxy sets its tech level (0 to 3). Bigger empires field stronger fleets and build cheaper ships; below 10% they can't build artillery or capital ships. A client you stand at +10 with sends a ship to fight beside you (two at +25 if it holds 15%), and deep in hostile space the enemy calls in reinforcements.</li>
- <li><b>Diplomacy:</b> while an empire dislikes you, send an envoy with a gift: +15 reputation (up to 0), once per contract. The more they hate you and the later in the campaign, the more it costs.</li>
- <li>Every win pays patronage from each empire at +25 or better, scaled by their size. An empire at +40 or better gives you a shipyard discount based on its size.</li>
- <li>The galaxy fights on between your missions. Any empire above 48% faces a coalition: it loses ground faster, and contracts against it pay more.</li>
- <li><b>Conquest:</b> an empire you're allied with (+50) holds 45% of the galaxy. <b>Balance of power:</b> after 10 contracts, two or more allied empires each hold at least 20%, together 55% or more.</li></ul>
+ 
  <button class="btn alt" data-act="hub">BACK</button> <button class="btn alt sm" data-act="saves">SAVE AND LOAD</button></div>`);
  SS_bus('screen',{name:'standings'});}
 // the empire strip is a way into Standings as well
