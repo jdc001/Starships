@@ -3358,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.16.1';
+var SCR_boot=1;const VERSION='0.16.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3404,20 +3404,26 @@ function optionsScreen(){const o=OPT,b=(on,a,l)=>`<button class="btn ${on?'':'al
  <div class="row"><div class="t"><b>BATTLE TIPS</b></div><p>Short reminders at the start of a battle.</p>${b(o.hints,'opt:hints',o.hints?'ON':'OFF')}</div>
  <div class="row"><div class="t"><b>DELETE ALL DATA</b></div><p>Erases your campaign, save slots and options from this device.</p><button class="btn alt sm" data-act="wipe">DELETE EVERYTHING</button></div>
  <button class="btn alt" data-act="${titleBack}">BACK</button> <button class="btn alt sm" data-act="privacy">PRIVACY POLICY</button>`);}
-function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · LAST UPDATED NOVEMBER 2026</div>
+const COPYRIGHT='© 2026 Loveseyland Ltd. All rights reserved.';
+function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · EFFECTIVE 1 DECEMBER 2026</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9">
- <p><b>The short version:</b> Starships does not collect, store or share any personal information. There are no accounts, no ads, no analytics and no tracking.</p>
- <p><b>What is stored.</b> Your campaign, save slots and options are stored only on your device, in your browser's local storage (or the app's equivalent storage). They never leave your device unless you copy a save code yourself.</p>
- <p><b>What is not collected.</b> We do not collect your name, email address, location, contacts, device identifiers, usage data or crash reports. The game makes no network requests while you play.</p>
- <p><b>Third parties.</b> The game contains no third-party advertising, analytics or tracking code, and we do not sell or share data with anyone.</p>
- <p><b>Children.</b> Because we collect no personal information, we collect none from children.</p>
+ <p><b>Who we are.</b> Starships is made and published by Loveseyland Ltd., Toronto, Ontario, Canada. This policy covers the Starships app for iPhone and iPad and the website at jdc001.github.io/Starships. Questions go to lovesey@loveseyland.com.</p>
+ <p><b>The short version.</b> Starships collects no personal information. There are no accounts, no sign-in, no advertising, no analytics, no tracking and no third-party software development kits. Nothing about you leaves your device, and we never receive anything from the game.</p>
+ <p><b>What stays on your device.</b> Your campaign, save slots and options are stored on your device, in the game's own storage. If you back up your device to iCloud or a computer, Apple's backup may include it, under your own Apple account. We cannot see it.</p>
+ <p><b>What you can choose to send.</b> If you copy a save code, it goes only where you paste it. We do not receive it.</p>
+ <p><b>The network.</b> The game downloads a small file from its own website to check for updates, and its two music tracks from the same site. These requests send nothing about you or your game. GitHub Pages, which hosts the website, receives the technical details of each request (such as your IP address) under GitHub's own privacy policy. The game carries its typefaces inside itself and sets no cookies.</p>
+ <p><b>Children.</b> Starships is a strategy game for a general audience. It is not directed at children under 13, and we do not knowingly collect personal information from anyone, of any age.</p>
+ <p><b>Your rights.</b> We hold no personal information about you, so there is nothing for us to give you, correct or delete. If you have emailed us and want that deleted, write to us and we will act within 30 days. You may also have rights under laws such as PIPEDA, the GDPR or the CCPA, and can complain to your local data protection authority. We do not sell or share personal information.</p>
  <p><b>Deleting your data.</b> Use Options › Delete All Data, delete the app, or clear this site's data in your browser settings.</p>
- <p><b>Changes.</b> If this policy changes, the new version will appear here with a new date.</p>
- <p><b>Contact.</b> [Publisher name] · [support email]</p></div>
+ <p><b>Changes.</b> If this policy changes, the new version will appear here with a new date. If the game would ever collect something it does not collect today, we will say so in the game first.</p>
+ <p><b>Support.</b> Email lovesey@loveseyland.com or open an issue at github.com/jdc001/Starships/issues. The full policy is also at jdc001.github.io/Starships/privacy.html.</p>
+ <p style="opacity:.7">${COPYRIGHT}</p></div>
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A victory screen when you win the campaign (it was being recorded silently). Campaigns already won show it the next time you open the galaxy</li><li>Standings: how the campaign is won is now at the top, the progress bars fill to each target, and the final war has its own card</li></ul>
+ <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Copyright notices and a full privacy policy from Loveseyland Ltd., also published at jdc001.github.io/Starships/privacy.html</li></ul>
+ <p><b>0.16.1</b></p><ul style="margin-top:0"><li>A victory screen when you win the campaign (it was being recorded silently). Campaigns already won show it the next time you open the galaxy</li><li>Standings: how the campaign is won is now at the top, the progress bars fill to each target, and the final war has its own card</li></ul>
  <p><b>0.16.0</b></p><ul style="margin-top:0">
  <li><b>Officers:</b> every ship needs a commander. Recruit officers (Shipyard › Crew › Roster), promote them on experience from Captain to Major, Lieutenant Colonel and Colonel, and win medals. Capital ships need a Colonel, line ships and artillery a Lieutenant Colonel, gunships a Major. Post first officers, engineers and tactical officers for bonuses scaled to rank. Ships that are destroyed can cost you officers</li>
  <li><b>The final war:</b> once an ally of yours holds 35% of the galaxy, a grand alliance declares war. Win three set-piece battles, ending with an assault on their capital, to win the campaign</li>
@@ -5724,7 +5730,7 @@ function title(){state='title';player=null;enemy=null;ships=[];msgEl.innerHTML='
  ${item('saves','SAVE AND LOAD')}
  ${item('options','OPTIONS')}
  </nav>
- <div class="scr-tlinks" style="--i:${n}">${newer?'':'<button data-act="checkupd">CHECK FOR UPDATE</button>'}<button data-act="about">ABOUT</button><button data-act="privacy">PRIVACY POLICY</button><span>v${VERSION}</span></div></div>`);SCR_fitWord();try{document.fonts&&document.fonts.ready.then(SCR_fitWord);}catch(e){}}
+ <div class="scr-tlinks" style="--i:${n}">${newer?'':'<button data-act="checkupd">CHECK FOR UPDATE</button>'}<button data-act="about">ABOUT</button><button data-act="privacy">PRIVACY POLICY</button><span>v${VERSION}</span><span style="flex-basis:100%;text-align:center;font-size:9px;opacity:.5;letter-spacing:.08em">${COPYRIGHT}</span></div></div>`);SCR_fitWord();try{document.fonts&&document.fonts.ready.then(SCR_fitWord);}catch(e){}}
 function SCR_fitWord(){const w=document.querySelector('#scrBox .scr-word');if(!w)return;w.style.fontSize='';const av=w.parentElement.clientWidth-4,sw=w.scrollWidth;if(sw>av&&sw>0)w.style.fontSize=Math.floor(parseFloat(getComputedStyle(w).fontSize)*av/sw*10)/10+'px';}
 addEventListener('resize',()=>{if(SCR_lastKind==='title')SCR_fitWord();});
 

@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.16.1
+Version 0.16.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -135,6 +135,8 @@ Progress saves in the browser after every mission. The title screen adds three s
 
 - `music/`: the two recorded music tracks (AAC).
 
+- `privacy.html`: the privacy policy and support page, at jdc001.github.io/Starships/privacy.html (use this URL for the App Store listing). The game's Privacy Policy screen carries the same policy.
+
 ## Music
 
 - `music/title_theme.m4a` plays on the title and galaxy screens, `music/battle_mix.m4a` in battle. Both loop and crossfade, and the generative score fades out under them (it still plays the victory and defeat stingers). Turn music off in Options.
@@ -160,3 +162,9 @@ Still one `index.html` with no build step. The file is larger (about 710 KB) bec
 Display fix: the torpedo range label is rounded (it could read "TORP 880.0000000000001").
 
 To put back the shield widget hiding 0.10.2 used on tablets in landscape, add `#hud #shw{display:none}` to the end of the last style block.
+
+## Copyright
+
+© 2026 Loveseyland Ltd. All rights reserved. Starships, its ships, empires, artwork, music and code are the property of Loveseyland Ltd., Toronto, Ontario, Canada. The code is public so the game can be played and tested here; it is not licensed for reuse. The Michroma and B612 typefaces are used under the SIL Open Font License.
+
+Contact: lovesey@loveseyland.com
