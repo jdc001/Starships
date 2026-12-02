@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.16.2
+Version 0.16.3
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -126,6 +126,10 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Winning:** Conquest (an empire allied with you, at +50, holds 45% of the galaxy) or Balance of Power (after 10 contracts, two or more allied empires each hold at least 20%, together 55%).
 
 Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
+
+## Victory and the campaign report
+
+Winning plays a short victory sequence (fireworks in your allies' colours, your squadron passing in review, your rank stamped on screen), then opens the campaign report: rank and score, the campaign in numbers, highlights, record by contract type, the galaxy at the end, and a comparison against your average and best from earlier won campaigns. Stats are kept per campaign in `save.st`; a summary of each won campaign is kept under the `starships_hist` key, which survives New Campaign and is cleared by Delete All Data. Standings has a CAMPAIGN REPORT button once the campaign is won.
 
 ## Files
 

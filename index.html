@@ -3358,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.16.2';
+var SCR_boot=1;const VERSION='0.16.3';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3409,7 +3409,7 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <div style="font-size:13.5px;line-height:1.6;opacity:.9">
  <p><b>Who we are.</b> Starships is made and published by Loveseyland Ltd., Toronto, Ontario, Canada. This policy covers the Starships app for iPhone and iPad and the website at jdc001.github.io/Starships. Questions go to lovesey@loveseyland.com.</p>
  <p><b>The short version.</b> Starships collects no personal information. There are no accounts, no sign-in, no advertising, no analytics, no tracking and no third-party software development kits. Nothing about you leaves your device, and we never receive anything from the game.</p>
- <p><b>What stays on your device.</b> Your campaign, save slots and options are stored on your device, in the game's own storage. If you back up your device to iCloud or a computer, Apple's backup may include it, under your own Apple account. We cannot see it.</p>
+ <p><b>What stays on your device.</b> Your campaign, save slots, options and the record of your past victories are stored on your device, in the game's own storage. If you back up your device to iCloud or a computer, Apple's backup may include it, under your own Apple account. We cannot see it.</p>
  <p><b>What you can choose to send.</b> If you copy a save code, it goes only where you paste it. We do not receive it.</p>
  <p><b>The network.</b> The game downloads a small file from its own website to check for updates, and its two music tracks from the same site. These requests send nothing about you or your game. GitHub Pages, which hosts the website, receives the technical details of each request (such as your IP address) under GitHub's own privacy policy. The game carries its typefaces inside itself and sets no cookies.</p>
  <p><b>Children.</b> Starships is a strategy game for a general audience. It is not directed at children under 13, and we do not knowingly collect personal information from anyone, of any age.</p>
@@ -3422,7 +3422,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Copyright notices and a full privacy policy from Loveseyland Ltd., also published at jdc001.github.io/Starships/privacy.html</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Victory:</b> winning the campaign now plays a victory sequence, with fireworks in your allies' colours and your squadron passing in review, then opens a full campaign report</li><li><b>Campaign report:</b> your rank and score, the campaign in numbers, highlights (best contract, biggest battle, flagship, most decorated officer), your record by contract type, the galaxy at the end, and how this campaign compares with your average and best. Every won campaign is kept on the device so the next one can be measured against it. Open it again any time from Standings</li><li>The game now keeps detailed statistics for each campaign</li></ul>
+ <p><b>0.16.2</b></p><ul style="margin-top:0"><li>Copyright notices and a full privacy policy from Loveseyland Ltd., also published at jdc001.github.io/Starships/privacy.html</li></ul>
  <p><b>0.16.1</b></p><ul style="margin-top:0"><li>A victory screen when you win the campaign (it was being recorded silently). Campaigns already won show it the next time you open the galaxy</li><li>Standings: how the campaign is won is now at the top, the progress bars fill to each target, and the final war has its own card</li></ul>
  <p><b>0.16.0</b></p><ul style="margin-top:0">
  <li><b>Officers:</b> every ship needs a commander. Recruit officers (Shipyard › Crew › Roster), promote them on experience from Captain to Major, Lieutenant Colonel and Colonel, and win medals. Capital ships need a Colonel, line ships and artillery a Lieutenant Colonel, gunships a Major. Post first officers, engineers and tactical officers for bonuses scaled to rank. Ships that are destroyed can cost you officers</li>
@@ -3504,7 +3505,7 @@ function hub(){if(ensureFleet())msg('THE GUILD LENDS YOU A KESTREL','#ffe066');c
  if(g&&g.n>1&&g.evN!==g.n&&!g.won){g.evN=g.n;if(Math.random()<.35){eventScreen();return;}}galaxy();}
 function galaxy(){msgEl.innerHTML='';$('#scr').classList.remove('on');$('#hud').classList.remove('on');$('#gal').classList.add('on');state='galaxy';player=null;enemy=null;ships=[];
  if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;}galAnim=null;galPanels();
- const g=save.g;if(g&&g.won&&!g.wonSeen){g.wonSeen=true;persist();victoryScreen();}}
+ const g=save.g;if(g&&g.won&&!g.tri){victoryScreen();}}
 function victoryScreen(){const g=save.g,w=g.won;if(!w)return;const T=w.type==='finale'?'THE FINAL WAR IS WON':w.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER';
  const txt=w.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[w.e[0]].name} and you stand unchallenged.`:w.type==='conquest'?`The ${EMP[w.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${w.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`;
  show(`<div class="gal-won" style="margin:8px 0 14px;padding:22px 16px;text-align:center"><b style="font-size:22px;letter-spacing:.2em">VICTORY</b><p style="font-size:17px;color:#ffe066;letter-spacing:.12em;margin:8px 0">${T}</p><p style="font-size:15px;line-height:1.5">${txt}</p></div>
@@ -5544,12 +5545,12 @@ function galAnimStep(dt){const A=gal.anim;if(!A)return;A.t+=dt;const e=A.evs[A.i
   if(typeof AUD_ui==='function'){try{AUD_ui(e.took?'confirm':'deny');}catch(x){}}}
  if(A.t>1.45){A.i++;A.t=0;if(A.i>=A.evs.length){endGalAnim();return;}}
  GAL_cap();}
-function endGalAnim(){gal.anim=null;gal.dispOwn=null;gal.bursts=[];GAL_T.wipe=null;GAL_T.prev=null;GAL_cap();galPanels();const g=save.g;if(state==='galaxy'&&g&&g.won&&!g.wonSeen){g.wonSeen=true;persist();victoryScreen();}}
+function endGalAnim(){gal.anim=null;gal.dispOwn=null;gal.bursts=[];GAL_T.wipe=null;GAL_T.prev=null;GAL_cap();galPanels();const g=save.g;if(state==='galaxy'&&g&&g.won&&!g.tri){victoryScreen();}}
 function galBurst(sid,rgb){(gal.bursts=gal.bursts||[]).push({sid,rgb,t:0});}
 function galaxy(){msgEl.innerHTML='';$('#scr').classList.remove('on');$('#hud').classList.remove('on');$('#gal').classList.add('on');state='galaxy';player=null;enemy=null;ships=[];
  if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;if(!gal.anim.i&&!gal.anim.t)gal.anim.t=-.5;}galAnim=null;
  GAL_S.last=0;GAL_S.fade=0;galPanels();GAL_cap();SS_bus('screen',{name:'galaxy'});
- const g=save.g;if(g&&g.won&&!g.wonSeen&&!(gal.anim&&gal.anim.evs&&gal.anim.evs.length&&gal.anim.i<gal.anim.evs.length)){g.wonSeen=true;persist();victoryScreen();}}
+ const g=save.g;if(g&&g.won&&!g.tri&&!(gal.anim&&gal.anim.evs&&gal.anim.evs.length&&gal.anim.i<gal.anim.evs.length)){victoryScreen();}}
 function galTap(e){let best=-1,bd=26;for(const S of SECT){const p=sxy(S),d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d<bd){bd=d;best=S.id;}}
  const was=gal.sel;gal.sel=best;GAL_S.selId=-1;if(best!==was&&typeof AUD_ui==='function'){try{AUD_ui(best>=0?'select':'close');}catch(x){}}galPanels();if(best>=0&&best!==was)$('#gbot').scrollTop=0;}
 
@@ -5622,7 +5623,7 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
   ${chk(alA.length>0&&sum>=.55,'Together 55% or more',`${pc(sum)} / 55%`,bar(sum,.55,'var(--ok)'))}</div>`;
  show(`<div class="gal-st"><div class="hdr"><h2>STANDINGS</h2>${GAL_cr(save.credits)}</div>
  <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div><button class="btn alt sm" data-act="holdings" style="margin:0 0 10px">MANAGE HOLDINGS</button>
- ${won?`<div class="gal-won"><b>${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p></div>`:''}
+ ${won?`<div class="gal-won"><b>${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p><button class="btn gold sm" data-act="report" style="margin-top:10px">CAMPAIGN REPORT</button></div>`:''}
  <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>${(()=>{const F=g.finale;return`<div class="gal-win${won&&won.type==='finale'?' done':''}" style="margin-top:8px"><div class="gal-wh"><b>THE FINAL WAR</b><span>${won&&won.type==='finale'?'ACHIEVED':F?'STAGE '+Math.min(3,F.stage+1)+' OF 3':''}</span></div>${F?[0,1,2].map(k=>chk(F.stage>k,FSTAGE[k].n,F.stage>k?'won':F.stage===k?'next':'',bar(F.stage>k?1:0,1,'var(--ok)'))).join(''):chk(false,'Starts when an ally of yours (+50) holds 35% of the galaxy, from contract 8',allied.length?`<span style="color:${T.col}">${T.short}</span> ${pc(shareOf(top))} / 35%`:'no ally yet',bar(allied.length?shareOf(top):0,.35,T.col))}</div>`;})()}
  <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
  <li><b>Holdings:</b> every system you capture for a client becomes your holding. It pays 80 to 160 cr after every contract (more for core systems) while that client holds it and doesn't dislike you, and its shipyard, trade hub or forge perk counts for you.</li>
@@ -6358,7 +6359,7 @@ function AUD_ui(name){try{AUD_S.uiT=performance.now();const E=AUD_S.E;if(!E||!AC
 
 // ================= following the game =================
 function AUD_scene(){try{
-  if(state==='title')return'title';if(state==='galaxy')return'galaxy';if(state==='plan'||state==='pause')return'plan';if(state==='exec')return'exec';
+  if(state==='triumph')return'victory';if(state==='title')return'title';if(state==='galaxy')return'galaxy';if(state==='plan'||state==='pause')return'plan';if(state==='exec')return'exec';
   if(state==='end')return mission&&mission.result&&mission.result.win?'victory':'defeat';
   if(state==='menu')return mission?(AUD_S.E.M.scene==='victory'||(mission.result&&mission.result.win)?'victory':'defeat'):'title';
  }catch(e){}return'off';}
@@ -6370,7 +6371,7 @@ function AUD_sync(){try{const E=AUD_S.E;if(!E||!AC)return;const t=AC.currentTime
    if(st==='plan'&&was==='exec'&&!muted)E.play('turnend',.8,0,t);
    if(st==='plan'&&was!=='exec'&&was!=='pause')AUD_S.vis=new WeakMap();}
   const sc=AUD_scene(),cur=E.M.scene;
-  if(sc!==cur){const fromBattle=cur==='plan'||cur==='exec';E.setScene(sc,t,(sc==='defeat'&&(!mission||!mission.result))?{skip:28}:(sc==='victory'||sc==='defeat')&&!fromBattle?{skip:sc==='victory'?24:28}:null);}
+  if(sc!==cur){const fromBattle=cur==='plan'||cur==='exec';E.setScene(sc,t,(sc==='defeat'&&(!mission||!mission.result))?{skip:28}:(sc==='victory'||sc==='defeat')&&!fromBattle&&state!=='triumph'?{skip:sc==='victory'?24:28}:null);}
   const dk=st==='pause'?.45:1;if(dk!==AUD_S.duckT){AUD_S.duckT=dk;E.duck.gain.cancelScheduledValues(t);E.duck.gain.setTargetAtTime(dk,t,.15);}
  }catch(e){}}
 function AUD_tick(){try{const E=AUD_S.E;if(!E||!AC||document.hidden)return;
@@ -6815,5 +6816,265 @@ requestAnimationFrame(tick);
 })();
 
 </script>
+<style>
+#tri{position:fixed;inset:0;z-index:9000;background:#020309;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#tri canvas{position:absolute;inset:0;width:100%;height:100%}
+#tri .tr-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));pointer-events:none}
+#tri .tr-word{font-family:var(--f-display);font-size:clamp(40px,12vw,104px);letter-spacing:.14em;line-height:1;margin:0 0 0 .14em;white-space:nowrap}
+#tri .tr-word span{display:inline-block;opacity:0;background:linear-gradient(180deg,#fff8d6 0%,#ffe066 45%,#e0a92e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 18px rgba(255,214,90,.55));animation:trSlam .7s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(1.3s + var(--i)*.075s)}
+@keyframes trSlam{0%{opacity:0;transform:scale(3.2) translateY(-8px);filter:blur(10px) drop-shadow(0 0 0 rgba(255,214,90,0))}60%{opacity:1}100%{opacity:1;transform:none;filter:drop-shadow(0 0 18px rgba(255,214,90,.55))}}
+#tri .tr-rule{width:min(520px,80vw);height:1px;margin:18px auto 14px;background:linear-gradient(90deg,transparent,#ffe066,transparent);transform:scaleX(0);animation:trRule .9s ease-out 2s forwards}
+@keyframes trRule{to{transform:scaleX(1)}}
+#tri .tr-in{opacity:0;transform:translateY(10px);animation:trIn .7s ease-out forwards;animation-delay:var(--d)}
+@keyframes trIn{to{opacity:1;transform:none}}
+#tri .tr-type{font-family:var(--f-display);font-size:clamp(14px,3.6vw,22px);letter-spacing:.3em;color:#ffe066;margin-left:.3em}
+#tri .tr-txt{font-family:var(--f-ui);font-size:clamp(14px,3.4vw,17px);line-height:1.5;color:#d9e7ef;max-width:560px;margin:12px auto 0}
+#tri .tr-nums{display:flex;gap:clamp(14px,5vw,44px);justify-content:center;margin-top:26px;flex-wrap:wrap}
+@media (max-width:480px){#tri .tr-nums{display:grid;grid-template-columns:1fr 1fr;gap:16px 34px}}
+#tri .tr-nums div{display:flex;flex-direction:column;gap:4px;min-width:64px}
+#tri .tr-nums b{font-family:var(--f-num);font-weight:400;font-size:clamp(22px,6vw,34px);color:#fff}
+#tri .tr-nums small{font-family:var(--f-ui);font-size:9.5px;letter-spacing:.18em;color:var(--ink-dim)}
+#tri .tr-rank{margin-top:26px;border:1px solid rgba(255,224,102,.7);padding:10px 22px;border-radius:3px;background:rgba(255,224,102,.08);opacity:0;transform:scale(1.6);animation:trStamp .45s cubic-bezier(.2,1.3,.4,1) forwards;animation-delay:var(--d)}
+@keyframes trStamp{to{opacity:1;transform:none}}
+#tri .tr-rank small{display:block;font-family:var(--f-ui);font-size:9.5px;letter-spacing:.2em;color:var(--ink-dim)}
+#tri .tr-rank b{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(15px,4vw,20px);letter-spacing:.16em;color:#ffe066;margin-top:4px}
+#tri .tr-rank em{display:block;font-style:normal;font-family:var(--f-num);font-size:12px;color:var(--ink);margin-top:3px}
+#tri .tr-go{margin-top:28px;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+#tri .tr-go .btn{min-width:240px;animation:trPulse 1.8s ease-in-out 1s infinite}
+#tri .tr-go button.tr-skip{background:none;border:0;color:var(--ink-dim);font:400 10px var(--f-ui);letter-spacing:.18em;padding:10px}
+@keyframes trPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,224,102,.0)}50%{box-shadow:0 0 22px 2px rgba(255,224,102,.45)}}
+#tri.done .tr-word span,#tri.done .tr-in,#tri.done .tr-rank,#tri.done .tr-rule{animation-delay:0s!important;animation-duration:.25s!important}
+#tri .tr-hint{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:400 9.5px var(--f-ui);letter-spacing:.2em;color:var(--ink-faint);transition:opacity .4s}
+#tri.done .tr-hint{opacity:0}
+/* the report */
+.tr-hero{position:relative;text-align:center;padding:22px 14px 18px;border:1px solid var(--gold);border-radius:var(--r);background:radial-gradient(ellipse at 50% 0%,rgba(255,224,102,.16),rgba(255,224,102,.03) 70%);margin:6px 0 4px;overflow:hidden}
+.tr-hero small{display:block;font-size:10px;letter-spacing:.24em;color:var(--ink-dim)}
+.tr-hero h3{font-family:var(--f-display);font-weight:400;font-size:clamp(18px,5vw,26px);letter-spacing:.16em;color:var(--gold);margin:8px 0 4px}
+.tr-hero p{margin:6px auto 0;font-size:13px;line-height:1.5;color:var(--ink);max-width:560px}
+.tr-medal{display:inline-flex;flex-direction:column;align-items:center;margin-top:14px;padding:10px 20px;border:1px solid rgba(255,224,102,.55);border-radius:3px;background:rgba(0,0,0,.25)}
+.tr-medal b{font-family:var(--f-display);font-weight:400;font-size:15px;letter-spacing:.16em;color:var(--gold)}
+.tr-medal span{font-family:var(--f-num);font-size:12px;color:var(--ink-dim);margin-top:4px}
+.tr-medal i{font-style:normal;font-size:10px;letter-spacing:.16em;color:var(--ok);margin-top:5px}
+.tr-tiles{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--etch);border-radius:var(--r);background:rgba(255,255,255,.02)}
+.tr-tiles span{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-left:1px solid var(--etch);border-top:1px solid var(--etch);min-width:0}
+.tr-tiles span:nth-child(4n+1){border-left:0}.tr-tiles span:nth-child(-n+4){border-top:0}
+.tr-tiles small{font-size:9px;letter-spacing:.14em;color:var(--ink-faint);line-height:1.2}
+.tr-tiles b{font-family:var(--f-num);font-size:17px;font-weight:400;color:var(--ink);white-space:nowrap}
+.tr-tiles b.gold{color:var(--gold)}.tr-tiles b.bad{color:#ff9a6b}
+.tr-tiles em{font-style:normal;font-size:9.5px;letter-spacing:.1em;color:var(--ink-faint)}
+.tr-tiles em.up{color:var(--ok)}.tr-tiles em.dn{color:#ff9a6b}
+@media (max-width:480px){.tr-tiles{grid-template-columns:repeat(2,1fr)}.tr-tiles span{border-left:1px solid var(--etch);border-top:1px solid var(--etch)}.tr-tiles span:nth-child(odd){border-left:0}.tr-tiles span:nth-child(-n+4){border-top:1px solid var(--etch)}.tr-tiles span:nth-child(-n+2){border-top:0}}
+.tr-hl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:480px){.tr-hl{grid-template-columns:1fr}}
+.tr-hl div{border:1px solid var(--etch);border-radius:var(--r);padding:9px 11px;background:rgba(255,255,255,.02)}
+.tr-hl small{display:block;font-size:9px;letter-spacing:.16em;color:var(--ink-faint)}
+.tr-hl b{display:block;font-size:14px;font-weight:400;color:var(--ink);margin-top:4px;letter-spacing:.04em}
+.tr-hl em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-dim);margin-top:2px}
+.tr-mt{display:grid;grid-template-columns:minmax(110px,auto) 1fr auto;gap:6px 10px;align-items:center;font-size:12.5px}
+.tr-mt .bar{display:flex;height:8px;border-radius:1px;overflow:hidden;background:rgba(255,255,255,.06)}
+.tr-mt .bar u{background:var(--ok);text-decoration:none}.tr-mt .bar s{background:#ff6b5a;text-decoration:none}
+.tr-mt em{font-style:normal;font-family:var(--f-num);font-size:11.5px;color:var(--ink-dim);white-space:nowrap}
+.tr-gx{display:flex;height:22px;border-radius:2px;overflow:hidden;border:1px solid var(--etch)}
+.tr-gx i{display:block;height:100%}
+.tr-gxl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px}
+.tr-gxl span b{font-family:var(--f-num);font-weight:400;color:var(--ink)}
+.tr-cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+.tr-cmp th{font-weight:400;font-size:9px;letter-spacing:.16em;color:var(--ink-faint);text-align:right;padding:0 6px 6px}
+.tr-cmp th:first-child{text-align:left}
+.tr-cmp td{padding:7px 6px;border-top:1px solid var(--etch);text-align:right;font-family:var(--f-num);color:var(--ink-dim);white-space:nowrap}
+.tr-cmp td:first-child{text-align:left;font-family:var(--f-ui);color:var(--ink);white-space:normal}
+.tr-cmp td.me{color:var(--ink)}.tr-cmp td.me i{font-style:normal;margin-left:5px;font-size:10px}
+.tr-cmp i.up{color:var(--ok)}.tr-cmp i.dn{color:#ff9a6b}.tr-cmp i.pb{color:var(--gold)}
+.tr-past{display:flex;flex-direction:column;gap:6px}
+.tr-past div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--etch);border-radius:var(--r);padding:8px 10px;font-size:12.5px}
+.tr-past div.me{border-color:rgba(255,224,102,.6);background:rgba(255,224,102,.06)}
+.tr-past b{font-family:var(--f-num);font-weight:400;color:var(--ink);font-size:13px}
+.tr-past em{font-style:normal;font-size:11px;color:var(--ink-dim)}
+.tr-past small{font-size:9px;letter-spacing:.16em;color:var(--gold)}
+.tr-note{font-size:12px;line-height:1.5;color:var(--ink-dim);margin:10px 0 0}
+</style>
+<script data-mod="80-triumph">
+// ===== Campaign statistics, the victory sequence and the campaign report =====
+// Stats are kept per campaign in save.st (from 0.16.3; earlier campaigns are marked partial). A summary of every won
+// campaign goes to its own key, so it outlives New Campaign and can be compared against. Delete All Data clears it.
+const TR_KEY='starships_hist';
+function TR_hist(){try{const h=JSON.parse(localStorage.getItem(TR_KEY)||'[]');return Array.isArray(h)?h:[];}catch(e){return[];}}
+function TR_putHist(h){try{localStorage.setItem(TR_KEY,JSON.stringify(h.slice(-40)));}catch(e){}}
+function ST(){if(!save.st)save.st={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),since:save.g?save.g.n:0,t0:Date.now(),
+ k:0,frt:0,lost:0,dd:0,dt:0,bt:0,net:0,caps:0,hpk:0,cur:0,strk:0,best:0,bestM:'',mk:0,mkM:'',ty:{},cl:{},fo:{}};return save.st;}
+
+// ---- recording each contract ----
+const TR_end0=endBattle;
+endBattle=function(r){
+ let pre=null;
+ try{if(mission&&save.g&&!(save.g.won&&save.g.won.rep)){const m=mission,en=ships.filter(s=>s.team==='e'&&!s.alive&&!s.left&&!s.escaped);
+  pre={st:ST(),m,cr:save.credits,w:save.wins,k:en.filter(s=>s.role!=='frt'&&!s.fixed).length,frt:en.filter(s=>s.role==='frt').length,
+   lost:fleet.filter(s=>!s.alive&&!s.left).length,dd:teamDealt('p'),dt:teamDealt('e'),bt:gameTime||0,fk:fleet.map(s=>[s.fi,s.kills||0]),own:save.g.own[m.sid]};}}catch(e){pre=null;}
+ const rv=TR_end0(r);
+ try{if(pre){const{st,m}=pre,win=save.wins>pre.w,net=save.credits-pre.cr,where=(MT[m.type]?MT[m.type].name:'Contract')+' at '+(SECT[m.sid]?SECT[m.sid].name:'?');
+  st.k+=pre.k;st.frt+=pre.frt;st.lost+=pre.lost;st.dd+=Math.round(pre.dd);st.dt+=Math.round(pre.dt);st.bt+=Math.round(pre.bt);st.net+=net;
+  if(win&&MT[m.type]&&MT[m.type].terr&&save.g.own[m.sid]===m.client&&pre.own!==m.client)st.caps++;
+  st.hpk=Math.max(st.hpk,holdings().length);st.cur=win?st.cur+1:0;st.strk=Math.max(st.strk,st.cur);
+  if(win&&net>st.best){st.best=net;st.bestM=where;}
+  if(pre.k>st.mk){st.mk=pre.k;st.mkM=where;}
+  const t=st.ty[m.type]||(st.ty[m.type]=[0,0]);t[win?0:1]++;
+  if(m.client)st.cl[m.client]=(st.cl[m.client]||0)+1;if(m.foe)st.fo[m.foe]=(st.fo[m.foe]||0)+1;
+  for(const[fi,k]of pre.fk){const f=save.fleet[fi];if(f&&k)f.k=(f.k||0)+k;}
+  persist();}}catch(e){}
+ return rv;};
+
+// ---- the summary of a won campaign ----
+const TR_RANKS=[[0,'CONTRACT CAPTAIN'],[1500,'SQUADRON COMMANDER'],[2500,'FLEET CAPTAIN'],[3300,'COMMODORE'],[4100,'REAR ADMIRAL'],[5000,'ADMIRAL'],[6000,'GRAND ADMIRAL']];
+const TR_rank=sc=>{let r=TR_RANKS[0][1];for(const[t,n]of TR_RANKS)if(sc>=t)r=n;return r;};
+const TR_next=sc=>TR_RANKS.find(([t])=>t>sc);
+function TR_score(s){return Math.max(0,Math.round(s.w*50-s.l*30+s.k*12+s.frt*4-s.lost*45+s.caps*40+s.med*20+s.hpk*25+Math.max(0,45-s.n)*30+(s.type==='finale'?400:s.type==='conquest'?150:0)));}
+const TR_TYPE=t=>t==='finale'?'THE FINAL WAR IS WON':t==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER';
+function TR_snap(){const g=save.g,st=ST(),w=g.won||{},o=offs(),fl=save.fleet.filter(f=>!f.wreck);
+ const flag=save.fleet.slice().sort((a,b)=>(b.k||0)-(a.k||0))[0],ace=o.slice().sort((a,b)=>b.med.length-a.med.length||(b.xp||0)-(a.xp||0))[0];
+ const s={id:st.id,date:Date.now(),type:w.type,emp:w.e||[],home:save.home,n:g.n,w:save.wins,l:save.losses,part:st.since>0,since:st.since,
+  k:st.k,frt:st.frt,lost:st.lost,dd:st.dd,dt:st.dt,bt:st.bt,net:st.net,caps:st.caps,hpk:Math.max(st.hpk,holdings().length),strk:st.strk,
+  best:st.best,bestM:st.bestM,mk:st.mk,mkM:st.mkM,ty:st.ty,cl:st.cl,fo:st.fo,med:o.reduce((a,x)=>a+x.med.length,0),offs:o.length,
+  fv:fl.reduce((a,f)=>a+loValue(f.lo),0),ships:fl.length,cr:save.credits,days:Math.max(1,Math.round((Date.now()-st.t0)/864e5)),
+  flag:flag&&flag.k?{n:flag.n,h:HULLS[flag.lo.hull].tn,k:flag.k}:null,ace:ace&&ace.med.length?{n:oName(ace),m:ace.med.length}:null,
+  share:EORD.map(e=>[e,+shareOf(e).toFixed(3)])};
+ s.score=TR_score(s);return s;}
+function TR_record(){const w=save.g.won;if(!w||w.rep)return;w.rep=TR_snap();const h=TR_hist().filter(x=>x.id!==w.rep.id);h.push(w.rep);TR_putHist(h);persist();}
+
+// ---- fireworks pop: a soft crackle, quieter than battle ----
+function TR_pop(v){try{if(!AC||muted||AC.state!=='running'||!NB)return;const t=AC.currentTime+.02,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+ s.buffer=NB;f.type='bandpass';f.frequency.value=900+Math.random()*1400;f.Q.value=.7;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16*v*OPT.vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+ s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*1.2,.6);
+ const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.12*v*OPT.vol,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(og);og.connect(master);o.start(t);o.stop(t+.32);}catch(e){}}
+
+// ---- the victory sequence ----
+let TR_raf=0;
+function triumph(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();g.tri=1;g.wonSeen=true;persist();
+ const s=w.rep,old=document.getElementById('tri');if(old)old.remove();cancelAnimationFrame(TR_raf);
+ $('#scr').classList.remove('on');$('#gal').classList.remove('on');state='triumph';
+ const txt=w.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[w.e[0]].name} and you stand unchallenged.`:w.type==='conquest'?`The ${EMP[w.e[0]].name} rules almost half the galaxy, and you put them there.`:`You kept ${w.e.map(e=>'the '+EMP[e].short).join(' and ')} strong and in balance, and every one of them owes you.`;
+ const nums=[['CONTRACTS',s.n],['VICTORIES',s.w],[s.part?'CREDITS':'CREDITS EARNED',s.part?s.cr:s.net],[s.part?'MEDALS':'SHIPS DESTROYED',s.part?s.med:s.k]];
+ const el=document.createElement('div');el.id='tri';
+ el.innerHTML=`<canvas></canvas><div class="tr-ui">
+  <div class="tr-word">${'VICTORY'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div>
+  <div class="tr-rule"></div>
+  <div class="tr-type tr-in" style="--d:2.2s">${TR_TYPE(w.type)}</div>
+  <div class="tr-txt tr-in" style="--d:2.7s">${txt}</div>
+  <div class="tr-nums tr-in" style="--d:3.3s">${nums.map(([l,v])=>`<div><b data-n="${v}">0</b><small>${l}</small></div>`).join('')}</div>
+  <div class="tr-rank" style="--d:4.6s"><small>YOUR RANK</small><b>${TR_rank(s.score)}</b><em>${s.score.toLocaleString()} POINTS</em></div>
+  <div class="tr-go tr-in" style="--d:5.3s"><button class="btn gold" data-t="rep">SEE HOW YOU DID ›</button><button class="tr-skip" data-t="keep">KEEP PLAYING</button></div>
+ </div><div class="tr-hint">TAP TO SKIP</div>`;
+ document.body.appendChild(el);
+ const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);let W=0,H=0;
+ const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};fit();addEventListener('resize',fit);
+ const cols=w.e.map(e=>EMP[e].rgb).concat(['255,224,102','255,240,200']);
+ const stars=Array.from({length:260},()=>({a:Math.random()*Math.PI*2,r:Math.random(),z:Math.random()}));
+ const imgs=save.fleet.filter(f=>!f.wreck).slice(0,5).map((f,i)=>{const im=new Image();im.src=shipPic('line',f.lo.hull,'95,227,255',f.lo.mounts.filter(m=>m.t));return{im,i};});
+ const bursts=[],sparks=[];let t0=performance.now(),nextB=1.45,done=false,counted=false;
+ const boom=(x,y,big)=>{const c=cols[Math.random()*cols.length|0],n=big?110:70,sp=(big?260:190)*(.8+Math.random()*.4);
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*(.35+Math.random()*.65);bursts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c,d:.5+Math.random()*.5});}
+  TR_pop(big?1:.6);};
+ const finish=()=>{if(done)return;done=true;el.classList.add('done');countUp(true);};
+ const countUp=now=>{if(counted&&!now)return;counted=true;el.querySelectorAll('.tr-nums b').forEach(b=>{const n=+b.dataset.n,T=now?1:1400,s0=performance.now();
+  const step=()=>{const k=Math.min(1,(performance.now()-s0)/T),e=1-Math.pow(1-k,3);b.textContent=Math.round(n*e).toLocaleString();if(k<1)requestAnimationFrame(step);};step();});};
+ el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();close(b.dataset.t);return;}finish();});
+ const close=k=>{cancelAnimationFrame(TR_raf);removeEventListener('resize',fit);el.remove();if(k==='rep')TR_report();else{state='menu';galaxy();}};
+ const frame=()=>{TR_raf=requestAnimationFrame(frame);const t=(performance.now()-t0)/1000,dt=1/60;
+  if(!counted&&t>3.4)countUp(false);
+  cx.globalCompositeOperation='source-over';cx.fillStyle='rgba(2,3,9,'+(t<1.3?.35:.28)+')';cx.fillRect(0,0,W,H);
+  const cxm=W/2,cym=H*.42,R=Math.hypot(W,H)*.6;
+  // the jump in: stars stream past, then settle into a field
+  const warp=Math.max(0,1-t/1.3);
+  for(const s of stars){s.z-=dt*(.04+warp*1.6);if(s.z<=.02)s.z+=1;const p=1/s.z,x=cxm+Math.cos(s.a)*s.r*R*.25*p,y=cym+Math.sin(s.a)*s.r*R*.25*p;
+   if(x<-20||x>W+20||y<-20||y>H+20){s.z=1;continue;}const b=Math.min(1,(1-s.z)*1.4);
+   if(warp>.05){const p2=1/(s.z+.05*warp),x2=cxm+Math.cos(s.a)*s.r*R*.25*p2,y2=cym+Math.sin(s.a)*s.r*R*.25*p2;cx.strokeStyle=`rgba(190,230,255,${b})`;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x,y);cx.stroke();}
+   else{cx.fillStyle=`rgba(210,235,255,${b*.8})`;cx.fillRect(x,y,1.4,1.4);}}
+  // the flash as the word lands
+  if(t>1.25&&t<1.8){const f=1-(t-1.25)/.55;cx.fillStyle=`rgba(255,240,200,${f*f*f*.22})`;cx.fillRect(0,0,W,H);}
+  // fireworks in your allies' colours
+  if(t>nextB&&!SS_REDUCED){boom(W*(.12+Math.random()*.76),H*(.1+Math.random()*.42),t<2);nextB=t+(t<6?.32+Math.random()*.4:.7+Math.random()*.9);}
+  cx.globalCompositeOperation='lighter';
+  for(let i=bursts.length-1;i>=0;i--){const p=bursts[i];p.vx*=.985;p.vy=p.vy*.985+60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*p.d*.9;if(p.l<=0){bursts.splice(i,1);continue;}
+   cx.fillStyle=`rgba(${p.c},${Math.min(1,p.l*1.3)})`;cx.beginPath();cx.arc(p.x,p.y,1.1+p.l*1.6,0,7);cx.fill();
+   if(Math.random()<.04)sparks.push({x:p.x,y:p.y,l:.6});}
+  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.y+=14*dt;p.l-=dt;if(p.l<=0){sparks.splice(i,1);continue;}cx.fillStyle=`rgba(255,236,170,${p.l})`;cx.fillRect(p.x,p.y,1.3,1.3);}
+  // your squadron passes in review, low across the screen
+  const ft=t-1.6;if(ft>0&&ft<9){const hS=Math.max(26,Math.min(64,Math.min(W,H)*.075));
+   for(const{im,i}of imgs){if(!im.complete||!im.naturalWidth)continue;const w2=hS*im.naturalWidth/im.naturalHeight,k=(ft-i*.35)/7.5;if(k<0||k>1)continue;
+    const x=-w2-40+(W+w2+120)*(k<.5?k*.9/.5*.5:.45+(k-.5)*1.1),y=H*.86-i%2*hS*.95-Math.floor(i/2)*hS*.4+Math.sin(ft*1.4+i)*3;
+    const tr=cx.createLinearGradient(x-hS*3,0,x,0);tr.addColorStop(0,'rgba(95,227,255,0)');tr.addColorStop(1,'rgba(95,227,255,.55)');
+    cx.fillStyle=tr;cx.fillRect(x-hS*3,y-hS*.09,hS*3,hS*.18);cx.globalCompositeOperation='source-over';cx.drawImage(im,x,y-hS/2,w2,hS);cx.globalCompositeOperation='lighter';}}
+  cx.globalCompositeOperation='source-over';
+  if(t>6.2&&!done){done=true;el.classList.add('done');}
+ };
+ if(SS_REDUCED){el.classList.add('done');countUp(true);cx.fillStyle='#020309';cx.fillRect(0,0,W,H);}else frame();
+ try{SS_bus&&SS_bus('screen',{name:'victory'});}catch(e){}
+}
+victoryScreen=function(){triumph();};
+
+// ---- the campaign report ----
+function TR_report(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();state='menu';
+ const s=w.rep,P=TR_hist().filter(x=>x.id!==s.id),cr=n=>Math.round(n).toLocaleString(),pct=x=>Math.round(x*100)+'%',ec=e=>`<span style="color:${EMP[e].col}">${EMP[e].short}</span>`;
+ const rate=x=>x.w+x.l?x.w/(x.w+x.l):0,top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];
+ const nx=TR_next(s.score),fav=top(s.cl),foe=top(s.fo),dt=new Date(s.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ // tiles: this campaign, with a note of how it compares to your average where there is one
+ const avg=(f,ok)=>{const L=P.filter(x=>ok?ok(x):true).map(f).filter(v=>isFinite(v));return L.length?L.reduce((a,b)=>a+b,0)/L.length:null;};
+ const vs=(me,a,low)=>a==null||!isFinite(me)?'':Math.abs(me-a)<.5?'<em>ABOUT YOUR AVERAGE</em>':`<em class="${(me>a)!==!!low?'up':'dn'}">${(me>a)!==!!low?'▲':'▼'} AVERAGE ${Math.abs(a)>=100||Number.isInteger(a)?cr(a):a.toFixed(1)}</em>`;
+ const full=x=>!x.part;
+ const tile=(l,v,c,e)=>`<span><small>${l}</small><b class="${c||''}">${v}</b>${e||''}</span>`;
+ const tiles=[tile('CONTRACTS',s.n,'',vs(s.n,avg(x=>x.n),true)),
+  tile('RECORD',`${s.w}W ${s.l}L`,'',`<em>${pct(rate(s))} WON</em>`),
+  tile('ENEMY SHIPS DESTROYED',s.part?'—':cr(s.k),'',s.part?'':vs(s.k,avg(x=>x.k,full))),
+  tile('SHIPS LOST',s.part?'—':s.lost,s.lost?'bad':'',s.part?'':vs(s.lost,avg(x=>x.lost,full),true)),
+  tile('CREDITS EARNED',s.part?'—':cr(s.net),'gold',s.part?'':vs(s.net,avg(x=>x.net,full))),
+  tile('SYSTEMS CAPTURED',s.part?'—':s.caps,'',s.part?'':vs(s.caps,avg(x=>x.caps,full))),
+  tile('HOLDINGS AT PEAK',s.hpk,'gold',vs(s.hpk,avg(x=>x.hpk))),
+  tile('MEDALS',s.med,'gold',`<em>${s.offs} OFFICER${s.offs===1?'':'S'}</em>`)].join('');
+ const hl=[];
+ if(s.bestM)hl.push(['BEST CONTRACT',cr(s.best)+' cr',s.bestM]);
+ if(s.mkM)hl.push(['BIGGEST BATTLE',s.mk+' ship'+(s.mk===1?'':'s')+' destroyed',s.mkM]);
+ if(!s.part||s.strk)hl.push(['LONGEST WINNING RUN',s.strk+' contract'+(s.strk===1?'':'s')+' in a row','']);
+ if(s.flag)hl.push(['FLAGSHIP',s.flag.n,`${s.flag.h} · ${s.flag.k} kill${s.flag.k===1?'':'s'}`]);
+ if(s.ace)hl.push(['MOST DECORATED',s.ace.n,s.ace.m+' medal'+(s.ace.m===1?'':'s')]);
+ if(fav)hl.push(['BEST CLIENT',EMP[fav[0]].name,fav[1]+' contract'+(fav[1]===1?'':'s')+' for them']);
+ if(foe)hl.push(['MOST FOUGHT',EMP[foe[0]].name,foe[1]+' contract'+(foe[1]===1?'':'s')+' against them']);
+ if(!s.part&&s.bt)hl.push(['TIME IN BATTLE',`${s.bt/3600|0?(s.bt/3600|0)+' h ':''}${(s.bt%3600)/60|0} min`,`over ${s.days} day${s.days===1?'':'s'}`]);
+ hl.push(['FLEET AT THE END',s.ships+' ship'+(s.ships===1?'':'s'),cr(s.fv)+' cr of hulls and fittings · '+cr(s.cr)+' cr in the bank']);
+ const mt=Object.entries(s.ty||{}).sort((a,b)=>(b[1][0]+b[1][1])-(a[1][0]+a[1][1]));
+ const mtH=mt.length?`<div class="tr-mt">${mt.map(([k,[a,b]])=>`<span>${MT[k]?MT[k].name:k}</span><div class="bar"><u style="flex:${a}"></u><s style="flex:${b}"></s></div><em>${a}W ${b}L</em>`).join('')}</div>`:'';
+ const sh=(s.share||[]).filter(([,v])=>v>0),gx=`<div class="tr-gx">${sh.map(([e,v])=>`<i style="flex:${v};background:${EMP[e].col}"></i>`).join('')}</div><div class="tr-gxl">${sh.map(([e,v])=>`<span>${ec(e)} <b>${pct(v)}</b></span>`).join('')}</div>`;
+ // against your other campaigns
+ let cmp='';
+ if(P.length){const f1=v=>Number.isInteger(v)?cr(v):v.toFixed(1);const M=[['Score',x=>x.score,0,cr],['Contracts to win',x=>x.n,1,f1],['Contracts won',x=>rate(x),0,pct],['Ships destroyed per contract',x=>x.k/Math.max(1,x.n-(x.since||0)),0,v=>v.toFixed(1),1],['Ships lost per contract',x=>x.lost/Math.max(1,x.n-(x.since||0)),1,v=>v.toFixed(2),1],['Credits earned per contract',x=>x.net/Math.max(1,x.n-(x.since||0)),0,cr,1],['Systems captured',x=>x.caps,0,f1,1],['Holdings at peak',x=>x.hpk,0,f1],['Medals',x=>x.med,0,f1]];
+  cmp=`<table class="tr-cmp"><tr><th></th><th>THIS ONE</th><th>AVERAGE</th><th>BEST</th></tr>${M.map(([l,f,low,fmt,needFull])=>{if(needFull&&s.part)return'';const L=P.filter(x=>!needFull||full(x)).map(f).filter(v=>isFinite(v));if(!L.length)return'';
+   const me=f(s),a=L.reduce((p,q)=>p+q,0)/L.length,b=low?Math.min(...L):Math.max(...L),pb=low?me<b:me>b,better=low?me<a:me>a;
+   return`<tr><td>${l}</td><td class="me">${fmt(me)}<i class="${pb?'pb':Math.abs(me-a)<1e-9?'':better?'up':'dn'}">${pb?'★':Math.abs(me-a)<1e-9?'':better?'▲':'▼'}</i></td><td>${fmt(a)}</td><td>${fmt(b)}</td></tr>`;}).join('')}</table>
+   <p class="tr-note">▲ better than your average, ▼ worse, ★ your best ever. Measured against your ${P.length} other won campaign${P.length===1?'':'s'} on this device.</p>`;}
+ const all=P.concat([s]).sort((a,b)=>b.score-a.score),best=all[0];
+ const past=all.length>1?`<div class="tr-past">${all.slice(0,8).map((x,i)=>`<div class="${x.id===s.id?'me':''}"><b>#${i+1}</b><span>${TR_TYPE(x.type).replace('THE FINAL WAR IS WON','FINAL WAR')}<br><em>${new Date(x.date).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})} · ${x.n} contracts · ${TR_rank(x.score).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}</em></span><span style="text-align:right"><b>${cr(x.score)}</b>${x.id===s.id?'<br><small>THIS ONE</small>':x===best?'<br><small>BEST</small>':''}</span></div>`).join('')}</div>`:'';
+ const rank=P.length?all.findIndex(x=>x.id===s.id)+1:0;
+ show(`<div class="gal-st"><div class="hdr"><h2>CAMPAIGN REPORT</h2>${GAL_cr(save.credits)}</div>
+ <div class="tr-hero"><small>VICTORY · ${dt.toUpperCase()}</small><h3>${TR_TYPE(s.type)}</h3>
+  <p>${s.emp.map(ec).join(' and ')} ${s.type==='balance'?'hold the balance of the galaxy':'rule the galaxy'}, with your squadron behind them. Won in ${s.n} contracts from ${EMP[s.home]?'the '+EMP[s.home].short+' home port':'your home port'}.</p>
+  <div class="tr-medal"><b>${TR_rank(s.score)}</b><span>${cr(s.score)} POINTS${nx?' · '+cr(nx[0]-s.score)+' SHORT OF '+nx[1]:''}</span>${rank===1&&P.length?'<i>YOUR BEST CAMPAIGN</i>':rank?`<i style="color:var(--ink-dim)">#${rank} OF ${all.length} CAMPAIGNS</i>`:'<i>YOUR FIRST VICTORY</i>'}</div></div>
+ <div class="gal-sec">THE CAMPAIGN IN NUMBERS</div><div class="tr-tiles">${tiles}</div>
+ <div class="gal-sec">HIGHLIGHTS</div><div class="tr-hl">${hl.map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b>${c?`<em>${c}</em>`:''}</div>`).join('')}</div>
+ ${mtH?`<div class="gal-sec">CONTRACTS BY TYPE</div>${mtH}`:''}
+ <div class="gal-sec">THE GALAXY AT THE END</div>${gx}
+ <div class="gal-sec">AGAINST YOUR OTHER CAMPAIGNS</div>${cmp||'<p class="tr-note" style="margin-top:0">This is your first won campaign on this device. Every campaign you win from now on is measured against it: your average, your best, and where each one ranks.</p>'}
+ ${past?`<div class="gal-sec">YOUR VICTORIES</div>${past}`:''}
+ ${s.part?`<p class="tr-note">This campaign began before the game kept detailed statistics (they start with version 0.16.3), so kills, losses, earnings, captures and battle time are missing here and it isn't compared on them. Your next campaign gets the full report.</p>`:''}
+ <p class="tr-note">How the score works: 50 per contract won, −30 per contract lost, 12 per enemy ship destroyed, −45 per ship of yours lost, 40 per system captured, 20 per medal, 25 per holding at your peak, 30 for every contract under 45 it took you, and a bonus of 150 for conquest or 400 for winning the final war.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="hubgo">KEEP PLAYING</button><button class="btn alt" data-act="newgame">NEW CAMPAIGN</button><button class="btn alt sm" data-act="trreplay">REPLAY VICTORY</button></div></div>`);
+ try{SS_bus&&SS_bus('screen',{name:'report'});}catch(e){}
+}
+const TR_act0=act;
+act=function(a,arg){
+ if(a==='report'){TR_report();return;}
+ if(a==='trreplay'){triumph();return;}
+ if(a==='wipe2'){try{localStorage.removeItem(TR_KEY);}catch(e){}}
+ return TR_act0(a,arg);};
+</script>
+
 </body>
 </html>
