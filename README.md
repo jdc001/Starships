@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.16.3
+Version 0.16.4
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -129,7 +129,7 @@ Progress saves in the browser after every mission. The title screen adds three s
 
 ## Victory and the campaign report
 
-Winning plays a short victory sequence (fireworks in your allies' colours, your squadron passing in review, your rank stamped on screen), then opens the campaign report: rank and score, the campaign in numbers, highlights, record by contract type, the galaxy at the end, and a comparison against your average and best from earlier won campaigns. Stats are kept per campaign in `save.st`; a summary of each won campaign is kept under the `starships_hist` key, which survives New Campaign and is cleared by Delete All Data. Standings has a CAMPAIGN REPORT button once the campaign is won.
+Winning plays a short victory sequence (fireworks in your allies' colours, your squadron passing in review, your rank stamped on screen: Captain through General, then the legacy titles Hero of the Spiral and Legend of the Six Empires), then opens the campaign report: rank and score, the campaign in numbers, highlights, record by contract type, the galaxy at the end, and a comparison against your average and best from earlier won campaigns. Stats are kept per campaign in `save.st`; a summary of each won campaign is kept under the `starships_hist` key, which survives New Campaign and is cleared by Delete All Data. Standings has a CAMPAIGN REPORT button once the campaign is won.
 
 ## Files
 

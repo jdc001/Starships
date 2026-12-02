@@ -3358,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.16.3';
+var SCR_boot=1;const VERSION='0.16.4';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3422,7 +3422,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Victory:</b> winning the campaign now plays a victory sequence, with fireworks in your allies' colours and your squadron passing in review, then opens a full campaign report</li><li><b>Campaign report:</b> your rank and score, the campaign in numbers, highlights (best contract, biggest battle, flagship, most decorated officer), your record by contract type, the galaxy at the end, and how this campaign compares with your average and best. Every won campaign is kept on the device so the next one can be measured against it. Open it again any time from Standings</li><li>The game now keeps detailed statistics for each campaign</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Campaign ranks now follow the officers' ranks, from Captain through Colonel to General, with two legacy titles above that: Hero of the Spiral and Legend of the Six Empires</li><li>The campaign report shows the full rank ladder with the points each rank needs, and a bar of where your points came from</li></ul>
+ <p><b>0.16.3</b></p><ul style="margin-top:0"><li><b>Victory:</b> winning the campaign now plays a victory sequence, with fireworks in your allies' colours and your squadron passing in review, then opens a full campaign report</li><li><b>Campaign report:</b> your rank and score, the campaign in numbers, highlights (best contract, biggest battle, flagship, most decorated officer), your record by contract type, the galaxy at the end, and how this campaign compares with your average and best. Every won campaign is kept on the device so the next one can be measured against it. Open it again any time from Standings</li><li>The game now keeps detailed statistics for each campaign</li></ul>
  <p><b>0.16.2</b></p><ul style="margin-top:0"><li>Copyright notices and a full privacy policy from Loveseyland Ltd., also published at jdc001.github.io/Starships/privacy.html</li></ul>
  <p><b>0.16.1</b></p><ul style="margin-top:0"><li>A victory screen when you win the campaign (it was being recorded silently). Campaigns already won show it the next time you open the galaxy</li><li>Standings: how the campaign is won is now at the top, the progress bars fill to each target, and the final war has its own card</li></ul>
  <p><b>0.16.0</b></p><ul style="margin-top:0">
@@ -6892,6 +6893,37 @@ requestAnimationFrame(tick);
 .tr-past b{font-family:var(--f-num);font-weight:400;color:var(--ink);font-size:13px}
 .tr-past em{font-style:normal;font-size:11px;color:var(--ink-dim)}
 .tr-past small{font-size:9px;letter-spacing:.16em;color:var(--gold)}
+
+.tr-stkb{display:flex;height:16px;border-radius:2px;overflow:hidden;border:1px solid var(--etch)}
+.tr-stkb i{display:block;height:100%;min-width:2px}
+.tr-stkb.neg{height:9px;margin-top:4px;opacity:.9}
+.tr-stkl{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:10px}
+@media (max-width:480px){.tr-stkl{grid-template-columns:1fr}}
+.tr-stkl div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.tr-stkl u{width:10px;height:10px;border-radius:2px;text-decoration:none}
+.tr-stkl em{display:block;font-style:normal;font-size:10.5px;color:var(--ink-faint)}
+.tr-stkl b{font-family:var(--f-num);font-weight:400;color:var(--ink)}.tr-stkl b.bad{color:#ff9a6b}
+.tr-stkl .tot{grid-column:1/-1;border-top:1px solid var(--etch);margin-top:4px;padding-top:7px}
+.tr-stkl .tot span,.tr-stkl .tot b{color:var(--gold);letter-spacing:.08em}
+.tr-lad{display:flex;flex-direction:column}
+.tr-lad>div{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:12.5px;letter-spacing:.08em;color:var(--ink-faint)}
+.tr-lad>div::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--etch)}
+.tr-lad>div:first-child::before{top:50%}.tr-lad>div:last-child::before{bottom:50%}
+.tr-lad>div.got::before{background:rgba(255,224,102,.55)}.tr-lad>div.me::before{top:50%;background:linear-gradient(var(--etch),var(--etch))}
+.tr-lad>div.me+div::before{background:rgba(255,224,102,.55)}
+.tr-lad i{position:relative;z-index:1;width:10px;height:10px;margin-left:6px;border-radius:50%;border:2px solid var(--ink-faint);background:#05080f}
+.tr-lad .got i{border-color:var(--gold);background:var(--gold)}
+.tr-lad .me i{width:16px;height:16px;margin-left:3px;box-shadow:0 0 12px 2px rgba(255,224,102,.6)}
+.tr-lad .got{color:var(--ink)}.tr-lad .me{color:var(--gold);font-size:14px}
+.tr-lad .me span{font-family:var(--f-display);letter-spacing:.14em}
+.tr-lad em{display:block;font-style:normal;font-family:var(--f-ui);font-size:10px;letter-spacing:.14em;color:var(--ink-faint);margin-top:2px}
+.tr-lad em.you{color:var(--ink-dim)}
+.tr-lad s{display:block;height:3px;margin-top:6px;background:rgba(255,255,255,.08);max-width:260px}
+.tr-lad s u{display:block;height:100%;background:var(--gold)}
+.tr-lad b{font-family:var(--f-num);font-weight:400;font-size:12px}
+.tr-lad .leg span{font-style:italic;color:#d7b6ff}.tr-lad .leg.got span{color:#f0ddff}
+.tr-lad .leg i{border-radius:2px;transform:rotate(45deg)}
+.tr-lad .leg.got i{border-color:#d7b6ff;background:#d7b6ff}
 .tr-note{font-size:12px;line-height:1.5;color:var(--ink-dim);margin:10px 0 0}
 </style>
 <script data-mod="80-triumph">
@@ -6925,10 +6957,17 @@ endBattle=function(r){
  return rv;};
 
 // ---- the summary of a won campaign ----
-const TR_RANKS=[[0,'CONTRACT CAPTAIN'],[1500,'SQUADRON COMMANDER'],[2500,'FLEET CAPTAIN'],[3300,'COMMODORE'],[4100,'REAR ADMIRAL'],[5000,'ADMIRAL'],[6000,'GRAND ADMIRAL']];
+// campaign ranks follow on from the officers' ranks, then two legacy titles for exceptional campaigns
+const TR_RANKS=[[0,'CAPTAIN'],[1000,'MAJOR'],[1800,'LIEUTENANT COLONEL'],[2500,'COLONEL'],[3200,'BRIGADIER GENERAL'],[3900,'MAJOR GENERAL'],[4600,'LIEUTENANT GENERAL'],[5300,'GENERAL'],[6300,'HERO OF THE SPIRAL',1],[7500,'LEGEND OF THE SIX EMPIRES',1]];
 const TR_rank=sc=>{let r=TR_RANKS[0][1];for(const[t,n]of TR_RANKS)if(sc>=t)r=n;return r;};
 const TR_next=sc=>TR_RANKS.find(([t])=>t>sc);
-function TR_score(s){return Math.max(0,Math.round(s.w*50-s.l*30+s.k*12+s.frt*4-s.lost*45+s.caps*40+s.med*20+s.hpk*25+Math.max(0,45-s.n)*30+(s.type==='finale'?400:s.type==='conquest'?150:0)));}
+// where the points come from: [label, points, colour, how]
+function TR_parts(s){return[
+ ['Contracts won',s.w*50,'#7dffb0','50 each'],['Enemy ships destroyed',s.k*12+(s.frt||0)*4,'#5fe3ff','12 each, 4 per freighter'],['Systems captured',s.caps*40,'#4f8cff','40 each'],
+ ['Holdings at peak',s.hpk*25,'#ffb347','25 each'],['Medals',s.med*20,'#ffe066','20 each'],['Speed',Math.max(0,45-s.n)*30,'#c79bff','30 per contract under 45'],
+ ['Victory',s.type==='finale'?400:s.type==='conquest'?150:0,'#ff8ad8','150 conquest, 400 final war'],
+ ['Contracts lost',-s.l*30,'#ff6b5a','−30 each'],['Ships lost',-s.lost*45,'#c0392b','−45 each']];}
+function TR_score(s){return Math.max(0,Math.round(TR_parts(s).reduce((a,p)=>a+p[1],0)));}
 const TR_TYPE=t=>t==='finale'?'THE FINAL WAR IS WON':t==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER';
 function TR_snap(){const g=save.g,st=ST(),w=g.won||{},o=offs(),fl=save.fleet.filter(f=>!f.wreck);
  const flag=save.fleet.slice().sort((a,b)=>(b.k||0)-(a.k||0))[0],ace=o.slice().sort((a,b)=>b.med.length-a.med.length||(b.xp||0)-(a.xp||0))[0];
@@ -7013,6 +7052,14 @@ function triumph(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();g.tri=1;g.
 victoryScreen=function(){triumph();};
 
 // ---- the campaign report ----
+function TR_stack(s){const P=TR_parts(s),pos=P.filter(p=>p[1]>0),neg=P.filter(p=>p[1]<0),tp=pos.reduce((a,p)=>a+p[1],0)||1,tn=-neg.reduce((a,p)=>a+p[1],0),cr=n=>Math.round(n).toLocaleString();
+ return`<div class="tr-stk"><div class="tr-stkb">${pos.map(p=>`<i style="flex:${p[1]};background:${p[2]}" title="${p[0]}"></i>`).join('')}</div>
+  ${tn?`<div class="tr-stkb neg" style="width:${Math.min(100,tn/tp*100)}%">${neg.filter(p=>p[1]).map(p=>`<i style="flex:${-p[1]};background:${p[2]}"></i>`).join('')}</div>`:''}
+  <div class="tr-stkl">${P.filter(p=>p[1]).map(p=>`<div><u style="background:${p[2]}"></u><span>${p[0]}<em>${p[3]}</em></span><b class="${p[1]<0?'bad':''}">${p[1]>0?'+':'−'}${cr(Math.abs(p[1]))}</b></div>`).join('')}
+  <div class="tot"><u></u><span>Total</span><b>${cr(s.score)}</b></div></div></div>`;}
+function TR_ladder(s,P){const sc=s.score,cr=n=>Math.round(n).toLocaleString(),cur=TR_rank(sc),R=TR_RANKS.slice().reverse(),best=Math.max(sc,...P.map(x=>x.score||0));
+ return`<div class="tr-lad">${R.map(([t,n,leg],i)=>{const got=sc>=t,me=n===cur,nxt=R[i-1],pct=me&&nxt?Math.min(100,(sc-t)/(nxt[0]-t)*100):0,pb=!got&&best>=t;
+  return`<div class="${got?'got':''}${me?' me':''}${leg?' leg':''}"><i></i><span>${n}${leg?'<em>LEGACY TITLE</em>':''}${me?`<em class="you">YOU · ${cr(sc)} POINTS${nxt?' · '+cr(nxt[0]-sc)+' TO '+nxt[1]:''}</em><s><u style="width:${pct}%"></u></s>`:pb?'<em>REACHED IN AN EARLIER CAMPAIGN</em>':''}</span><b>${cr(t)}</b></div>`;}).join('')}</div>`;}
 function TR_report(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();state='menu';
  const s=w.rep,P=TR_hist().filter(x=>x.id!==s.id),cr=n=>Math.round(n).toLocaleString(),pct=x=>Math.round(x*100)+'%',ec=e=>`<span style="color:${EMP[e].col}">${EMP[e].short}</span>`;
  const rate=x=>x.w+x.l?x.w/(x.w+x.l):0,top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];
@@ -7057,6 +7104,8 @@ function TR_report(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();state='m
  <div class="tr-hero"><small>VICTORY · ${dt.toUpperCase()}</small><h3>${TR_TYPE(s.type)}</h3>
   <p>${s.emp.map(ec).join(' and ')} ${s.type==='balance'?'hold the balance of the galaxy':'rule the galaxy'}, with your squadron behind them. Won in ${s.n} contracts from ${EMP[s.home]?'the '+EMP[s.home].short+' home port':'your home port'}.</p>
   <div class="tr-medal"><b>${TR_rank(s.score)}</b><span>${cr(s.score)} POINTS${nx?' · '+cr(nx[0]-s.score)+' SHORT OF '+nx[1]:''}</span>${rank===1&&P.length?'<i>YOUR BEST CAMPAIGN</i>':rank?`<i style="color:var(--ink-dim)">#${rank} OF ${all.length} CAMPAIGNS</i>`:'<i>YOUR FIRST VICTORY</i>'}</div></div>
+ <div class="gal-sec">WHERE YOUR POINTS CAME FROM</div>${TR_stack(s)}
+ <div class="gal-sec">THE RANKS</div>${TR_ladder(s,P)}
  <div class="gal-sec">THE CAMPAIGN IN NUMBERS</div><div class="tr-tiles">${tiles}</div>
  <div class="gal-sec">HIGHLIGHTS</div><div class="tr-hl">${hl.map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b>${c?`<em>${c}</em>`:''}</div>`).join('')}</div>
  ${mtH?`<div class="gal-sec">CONTRACTS BY TYPE</div>${mtH}`:''}
@@ -7064,7 +7113,6 @@ function TR_report(){const g=save.g,w=g&&g.won;if(!w)return;TR_record();state='m
  <div class="gal-sec">AGAINST YOUR OTHER CAMPAIGNS</div>${cmp||'<p class="tr-note" style="margin-top:0">This is your first won campaign on this device. Every campaign you win from now on is measured against it: your average, your best, and where each one ranks.</p>'}
  ${past?`<div class="gal-sec">YOUR VICTORIES</div>${past}`:''}
  ${s.part?`<p class="tr-note">This campaign began before the game kept detailed statistics (they start with version 0.16.3), so kills, losses, earnings, captures and battle time are missing here and it isn't compared on them. Your next campaign gets the full report.</p>`:''}
- <p class="tr-note">How the score works: 50 per contract won, −30 per contract lost, 12 per enemy ship destroyed, −45 per ship of yours lost, 40 per system captured, 20 per medal, 25 per holding at your peak, 30 for every contract under 45 it took you, and a bonus of 150 for conquest or 400 for winning the final war.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn gold" data-act="hubgo">KEEP PLAYING</button><button class="btn alt" data-act="newgame">NEW CAMPAIGN</button><button class="btn alt sm" data-act="trreplay">REPLAY VICTORY</button></div></div>`);
  try{SS_bus&&SS_bus('screen',{name:'report'});}catch(e){}
 }
