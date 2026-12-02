@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.15.8
+Version 0.16.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -57,6 +57,36 @@ An empire sells you its escorts at reputation 0, skirmishers and transports at +
 **Command points:** each mission takes up to four ships within 10 command points (transports free, capital ships 5), so two capital ships fill the squadron on their own.
 
 Damage stays with a ship after a mission and costs credits to repair. A destroyed ship becomes a wreck until you pay to salvage it. You can own five ships, rename them, and move fitted weapons and modules between them in the shipyard for a refit fee (so tech you can no longer buy stays in service).
+
+## Officers
+
+Every ship needs a commander to deploy. Recruit officers from the roster (Shipyard › Crew › Officer roster & recruiting): two captains and one more experienced recruit are on offer after each contract. Officers gain experience in every battle and are promoted at 30, 80 and 160 experience: Captain, Major, Lieutenant Colonel, Colonel.
+
+- **Command:** capital ships need a Colonel, line ships and artillery a Lieutenant Colonel, gunships a Major; everything else a Captain.
+- **Posts:** besides the commander, each ship can carry a first officer (learns at half rate, small all-round bonus), an engineer (engines and shields) and a tactical officer (weapons). Bonuses scale with rank; each officer also has a trait (Gunner, Pilot, Steady, Born Leader).
+- **Medals:** the Distinguished Service Cross (3 kills in a battle), the Medal of Valour (a win with the hull below a quarter), each empire's Order (five victories in its service) and Hero of an empire (from an event). Each medal adds experience.
+- **Casualties:** when a ship is destroyed, each officer aboard has a 25% chance of being killed; the rest are injured and off duty for two contracts.
+
+## Hardpoints
+
+A hull can take three added mounts, and you can see them: a port wing pylon, a starboard wing pylon and a dorsal weapons pod. In the shipyard's Weapons tab, each mount shows a small map of the ship with that mount highlighted and its firing arc.
+
+## The endgame
+
+- **The final war:** once an empire allied with you (+50) holds 35% of the galaxy (from contract 8), the strongest rival raises a grand alliance against you both. Three set-piece battles follow on the galaxy map: Break the Alliance Fleet, Hold the Line, and Storm Their Capital. Win the third and the campaign is won. Conquest and Balance of Power still count too.
+- **Capital assaults:** contracts against a capital are big battles with two reinforcement waves and double pay. Taking a capital brings up to three of its neighbouring systems over with it, and its empire fields weaker fleets for the next four contracts.
+- **Snowball:** from contract 8, every capture also takes one neighbouring system that is cut off from the rest of its empire.
+- **Wormholes:** two wormholes join the far edges of the galaxy (north to south, east to west), so empires can strike across the map. They are hard to take (in the background war and in funded offensives), give their empire +1 tech level, and pay double as your holding. Contracts there are tougher and pay 60% more.
+- **Aces:** from contract 14, enemy squadrons are increasingly led by a named ace with a tougher ship and a sharper captain.
+
+## Battle pacing
+
+- **Rout:** when the enemy's warships are down to under 30% of their hull and you clearly have the upper hand, the survivors jump out and the battle ends. Wanted captains fight to the end.
+- **Auto-resolve:** when your squadron is worth at least twice the opposition, the briefing offers AUTO-RESOLVE: the battle plays out unseen, with every ship on auto, in a few seconds. Not available for the final war.
+
+## Events
+
+About one contract in three is followed by a short event with a choice: a defector, stolen fleet plans, refugees, an old battlefield, a port brawl, war bonds or a hero's welcome.
 
 ## Weapons
 

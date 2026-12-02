@@ -2160,6 +2160,23 @@ function galDrift(lines,evs){const g=save.g;evs=evs||[];
    if(!alive(def))lines.push(`<b style="color:${EMP[def].col}">The ${EMP[def].name} has fallen.</b>`);}
   else lines.push(`<span style="color:${EMP[def].col}">${EMP[def].short}</span> held ${SECT[b].name} against the <span style="color:${EMP[att].col}">${EMP[att].short}</span>`);}
 }
+// the final war: once an ally of yours (+50) holds 35%, the strongest rival raises a grand alliance against you both.
+// Three battles decide it: break their fleet, hold the line, storm their capital. Win the third and the campaign is won
+const FSTAGE=[{n:'Break the Alliance Fleet',t:'strike',d:'Their combined battle fleet is massing on the border. Smash it before it moves.'},
+ {n:'Hold the Line',t:'blockade',d:'Their counter-attack is coming through a border system. Hold the blockade point for four turns.'},
+ {n:'Storm Their Capital',t:'strike',d:'Take the fight to their capital and end the war. Expect their home fleet and wave after wave of reinforcements.'}];
+function finaleCheck(news){const g=save.g;if(g.finale||g.won||g.n<8)return;const al=EORD.find(e=>repOf(e)>=50&&shareOf(e)>=.35);if(!al)return;
+ const foe=EORD.filter(e=>e!==al&&alive(e)).sort((a,b)=>shareOf(b)-shareOf(a))[0];if(!foe)return;
+ const fs=EORD.filter(e=>e!==al&&alive(e)&&repOf(e)<25).sort((a,b)=>shareOf(b)-shareOf(a)).slice(0,3);if(!fs.includes(foe))fs.unshift(foe);
+ g.finale={ally:al,foe,foes:fs,stage:0};for(const e of fs)g.rep[e]=Math.min(g.rep[e]||0,-30);
+ news.push(`<b style="color:#ff9a6b">THE GRAND ALLIANCE.</b> Alarmed by the ${EMP[al].short}, the ${fs.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short}</span>`).join(', ')} declare war on them and on you. The final war has begun: see the galaxy map.`);}
+function finaleOffer(){const g=save.g,F=g.finale;if(!F||g.won||F.stage>2)return null;const st=FSTAGE[F.stage];
+ let sid;if(F.stage===2)sid=SECT.findIndex(S=>S.cap===F.foe&&g.own[S.id]===F.foe);
+ if(sid==null||sid<0){const c=SECT.filter(S=>!S.cap&&(F.stage===1?g.own[S.id]===F.ally&&S.nb.some(n=>g.own[n]===F.foe):g.own[S.id]===F.foe&&S.nb.some(n=>g.own[n]===F.ally)));c.sort((a,b)=>b.val-a.val);sid=c.length?c[0].id:SECT.findIndex(S=>g.own[S.id]===F.foe);}
+ if(sid==null||sid<0)return null;const k=sid+':'+F.ally+':'+st.t;let c=g.offers[k];
+ if(!c||!c.final){c=contract(sid,F.ally,st.t,F.foe);c.final=F.stage+1;c.ev*=1.35;c.reward=Math.round(c.reward*2.5/10)*10;c.name='Final War '+(F.stage+1)+'/3 · '+st.n+' · '+SECT[sid].name;
+  const B=Math.max(3000,c.ev*.3);c.fleet.push({lo:genEnemy(B,F.foe),pers:EMP[F.foe].pers});if(F.stage===2)c.capital=true;}
+ return c;}
 function checkWin(){const g=save.g;if(g.won)return null;
  for(const e of EORD)if(repOf(e)>=50&&shareOf(e)>=.45)return g.won={type:'conquest',e:[e]};
  const al=EORD.filter(e=>repOf(e)>=50&&alive(e));
@@ -2861,12 +2878,14 @@ function start(c,idx){
  else if(M==='convoy'){mission.exit={x:o.x,y:2650};for(let k=0;k<3;k++){const f=mk(newLo('freighter'),o.x+rand(-50,50),-2450-k*230,Math.PI/2,'warden');f.obj=true;f.known=true;}
   c.fleet.forEach((f,k)=>mk(f.lo,o.x+(k%2?-170:170),-2150-k*120,Math.PI/2,f.pers));}
  else c.fleet.forEach((f,k)=>{const[fx,fy]=FORM[k];mk(f.lo,ex-fx,ey+fy,Math.PI,f.pers);});
- mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.routed=false;mission.eMax=ships.filter(routable).reduce((a,s)=>a+s.maxHull,0)||1;mission.reinfDone=false;mission._mk=mk;mission.waves=[];if(deepIn(c)||c.worm)mission.waves.push({t:2,lo:genEnemy(Math.max(2500,c.ev*.4),c.foe)});if(c.capital){mission.waves.push({t:2,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)},{t:4,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)});}
+ mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.routed=false;mission.eMax=ships.filter(routable).reduce((a,s)=>a+s.maxHull,0)||1;mission.reinfDone=false;mission._mk=mk;mission.waves=[];if(deepIn(c)||c.worm)mission.waves.push({t:2,lo:genEnemy(Math.max(2500,c.ev*.4),c.foe)});if(c.final){mission.waves.push({t:3,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)});}if(c.capital){mission.waves.push({t:2,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)},{t:4,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)});}
  {const n=allyCount(c),CE=EMP[c.client],L=fleet[0];for(let k=0;k<n;k++){const a=buildShip('player',genEnemy(allyBudget(c),c.client),L.x-140,L.y+(k?-1:1)*360,L.a);
   a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
   if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');
   if(c.mercLo){const ME=EMP[c.mercLo.e],a=buildShip('player',c.mercLo.lo,L.x-260,L.y,L.a);a.style=ME.style;a.auto=true;a.ally=true;a.merc=true;a.ai=mkAI(a,ME.pers,.65);a.nm='Mercenary '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:1};ships.push(a);delete c.mercLo;msg('MERCENARY '+a.H.tn.toUpperCase()+' JOINS YOU','#ffe066');}}
 
+ if(!MD.def&&M!=='bounty'&&save.g.n>=14){const es=ships.filter(s=>s.team==='e'&&!s.fixed&&s.role!=='frt'),a=es.sort((x,y)=>y.maxHull-x.maxHull)[0];
+  if(a&&Math.random()<Math.min(.8,.3+.03*(save.g.n-14))){a.ace=pick(['Commander Rhys','The Iron Wake','Captain Dray','Warden Sel','The Black Gull','Admiral Vost'])+"'s "+a.H.tn;a.known=true;a.maxHull=a.hull=Math.round(a.maxHull*1.25);a.dmgMul*=1.12;a.ai.skill=Math.min(.95,a.ai.skill+.2);}}
  if(M==='bounty'){const es=ships.filter(s=>s.team==='e'&&!s.fixed),a=es.sort((x,y)=>y.maxHull-x.maxHull)[0];
   if(a){a.bounty=true;a.known=true;a.obj=true;a.ace=pick(['Captain Vey','The Red Widow','Commodore Hask','Iron Mol','Captain Sarrow','The Pale Duke','Raider Osk','Captain Lunn'])+"'s "+a.H.cls;a.maxHull=a.hull=Math.round(a.maxHull*1.35);a.dmgMul*=1.1;}}
  if(M==='recon'){const P=[[-250,-950],[650,700],[1300,-450]];mission.svy=P.map(([x,y],i)=>{let p={x:x+rand(-200,200),y:y+rand(-200,200),done:false,n:i+1};
@@ -2925,7 +2944,9 @@ function endBattle(r){
  const hp=holdPay(),hn=holdings().length,upk=Math.round(save.fleet.filter(f=>!f.wreck).reduce((a,f)=>a+loValue(f.lo),0)*.012/10)*10;save.credits=Math.max(0,save.credits+earned+salv+hp-upk);
  galAnim={own0,evs,i:0,t:0};
  g.log=news.map(l=>`<i>${g.n}</i>`+l).concat(g.log).slice(0,14);
- const won=checkWin();persist();
+ if(g.bonds&&g.bonds.length){for(const b of g.bonds.filter(b=>g.n>=b.n)){save.credits+=b.a;news.push(`The <span style="color:${EMP[b.e].col}">${EMP[b.e].short}</span> repay your war bond: +${b.a} cr`);}g.bonds=g.bonds.filter(b=>g.n<b.n);}
+ finaleCheck(news);if(m.final&&win&&g.finale){g.finale.stage=m.final;news.push(m.final<3?`<b style="color:#7dffb0">The final war, ${m.final}/3:</b> ${FSTAGE[m.final-1].n} won. Next: ${FSTAGE[m.final].n}.`:`<b style="color:#ffe066">The grand alliance is broken.</b>`);if(m.final>=3)g.won={type:'finale',e:[g.finale.ally]};}
+ const won=checkWin()||(g.won&&g.won.type==='finale'&&m.final>=3?g.won:null);persist();
  $('#hud').classList.remove('on');state='menu';
  const t=Math.round(gameTime),row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
  const sub=win?(M.name.toUpperCase()+' COMPLETE'):retreat?(r.timeout?'THE ENEMY REINFORCED AND YOU WITHDREW. NO PAY.':r.left?'YOUR SHIPS LEFT THE SYSTEM. NO PAY FOR THIS ONE.':'YOU DISENGAGED. NO PAY FOR THIS ONE.'):r.nolander?'WITHOUT A LANDER THERE WAS NO ONE TO TAKE IT':r.lostres?'THE CRIPPLED SHIP WAS DESTROYED':M.def?'THE DEFENCES FELL':!fleet.some(s=>s.alive)?'YOUR SQUADRON WAS DESTROYED':'THE OBJECTIVE WAS LOST';
@@ -2937,7 +2958,7 @@ function endBattle(r){
  ${ch.map(([e,d])=>row(`<span style="color:${EMP[e].col}">${EMP[e].name}</span>`,`${d>0?'+':''}${d} → ${repOf(e)}`)).join('')}</div>
  <div id="rlines" style="margin-bottom:12px">${resLines()}</div>
  <div style="font-size:13px;line-height:1.6;opacity:.85">${news.join('<br>')}</div>
- ${won?`<div class="row cur" style="margin-top:10px"><b style="color:#ffe066">${won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`} You can keep playing or start a new campaign from Standings.</p></div>`:''}
+ ${won?`<div class="row cur" style="margin-top:10px"><b style="color:#ffe066">${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`} You can keep playing or start a new campaign from Standings.</p></div>`:''}
  <button class="btn" data-act="hub">CONTINUE</button> <button class="btn alt" data-act="yard">SHIPYARD</button>`);
  player=null;enemy=null;ships=[];fleet=[];
 }
@@ -3337,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.15.8';
+var SCR_boot=1;const VERSION='0.16.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3396,7 +3417,18 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
  <button class="btn alt" data-act="${titleBack}">BACK</button>`);}
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION} · WORKING TITLE</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Shorter campaigns. Conquest: an allied empire holds 45% of the galaxy (was two thirds). Balance of Power: after 10 contracts (was 15), two or more allied empires each hold 20% (was 25%) and 55% together (was 75%). Coalitions now form against empires above 48% (was 40%)</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0">
+ <li><b>Officers:</b> every ship needs a commander. Recruit officers (Shipyard › Crew › Roster), promote them on experience from Captain to Major, Lieutenant Colonel and Colonel, and win medals. Capital ships need a Colonel, line ships and artillery a Lieutenant Colonel, gunships a Major. Post first officers, engineers and tactical officers for bonuses scaled to rank. Ships that are destroyed can cost you officers</li>
+ <li><b>The final war:</b> once an ally of yours holds 35% of the galaxy, a grand alliance declares war. Win three set-piece battles, ending with an assault on their capital, to win the campaign</li>
+ <li><b>Capital assaults:</b> attacking a capital is a big battle with reinforcement waves and double pay. Taking one brings up to three neighbouring systems with it and leaves that empire weaker for a while</li>
+ <li><b>Late wins snowball:</b> from contract 8, a capture also takes a cut-off neighbouring system</li>
+ <li><b>Wormholes</b> join the far edges of the galaxy, north to south and east to west. They are hard to take, give their empire +1 tech level, and pay double as your holding</li>
+ <li><b>Enemies break and run</b> when they have clearly lost, so battles end without a long mop-up</li>
+ <li><b>Auto-resolve</b> in the briefing when you badly outclass the opposition</li>
+ <li><b>Aces:</b> from contract 14, enemy squadrons are often led by a named ace</li>
+ <li><b>Events</b> between contracts: defectors, stolen plans, refugees, war bonds and more</li>
+ <li><b>Physical hardpoints:</b> added mounts are a port wing pylon, a starboard wing pylon and a dorsal weapons pod that you can see on the ship. Each mount in the shipyard shows where it sits and its firing arc</li></ul>
+ <p><b>0.15.8</b></p><ul style="margin-top:0"><li>Shorter campaigns. Conquest: an allied empire holds 45% of the galaxy (was two thirds). Balance of Power: after 10 contracts (was 15), two or more allied empires each hold 20% (was 25%) and 55% together (was 75%). Coalitions now form against empires above 48% (was 40%)</li></ul>
  <p><b>0.15.7</b></p><ul style="margin-top:0"><li>Landing is easier: the landing zone is wider, and a Lander inside a ready zone holds station there (no drifting out or being pulled by the planet) unless you give it a course that leaves the zone</li></ul>
  <p><b>0.15.6</b></p><ul style="margin-top:0"><li>Choosing a jump no longer zooms out to the whole battlefield: it frames the area around your ship plus nearby squadron mates, enemies and the objective. Pinch out or tap MAP to jump further</li></ul>
  <p><b>0.15.5</b></p><ul style="margin-top:0"><li>Tapping a weapon or warhead in the shipyard opens its details first (what it does, its firing arc on this ship, damage at every mark, how it compares with what you have, and the real cost after the refund). You buy from there, so nothing is spent by accident. Locked ones open too</li></ul>
@@ -3447,7 +3479,22 @@ function loSummary(lo){const ws={};lo.mounts.forEach(m=>{if(m.t){const k=m.t==='
  return Object.entries(ws).map(([t,a])=>`${a.length>1?a.length+'x ':''}${t.startsWith('torp:')?TV[t.slice(5)].name+' '+WD.torp.name:WD[t].name}${best(a)!=='Mk I'?' '+best(a):''}`).join(', ')+(lo.mods.length?' · '+lo.mods.map(k=>MODS[k].name).join(', '):'')+(up.length?' · '+up.join(', '):'');}
 let yardTab='ship';
 let gal={sel:-1,img:null,R:0,cx:0,cy:0,k:'',z:1,ox:0,oy:0};
-function hub(){if(ensureFleet())msg('THE GUILD LENDS YOU A KESTREL','#ffe066');galaxy();}
+// events between contracts: a short choice with a consequence, about one contract in three
+function evList(){const g=save.g,al=EORD.filter(alive),rnd=a=>a[Math.random()*a.length|0],top=al.slice().sort((a,b)=>repOf(b)-repOf(a))[0],any=rnd(al),en=al.filter(e=>repOf(e)<0);
+ const E=[
+ {t:'A defector',d:`A ${EMP[any].short} major wants to change sides and serve under you.`,o:[['Take them on',()=>{const o=newOfficer(1);offs().push(o);repAdd(any,-5);return oName(o)+' joins you. The '+EMP[any].short+' are not pleased (−5).';}],['Send them back',()=>{repAdd(any,3);return 'The '+EMP[any].short+' appreciate it (+3).';}]]},
+ {t:'Stolen plans',d:`A Thane trader offers you the ${EMP[en.length?en[0]:any].short} fleet dispositions for 1,500 cr.`,o:[['Buy them (1,500 cr)',()=>{if(save.credits<1500)return 'You cannot afford them.';save.credits-=1500;const e=en.length?en[0]:any;g.weak=g.weak||{};g.weak[e]=Math.max(g.weak[e]||0,g.n+2);return 'The '+EMP[e].short+' fight weaker for your next two contracts.';}],['Pass',()=>'The trader shrugs and leaves.']]},
+ {t:'Refugees',d:`Civilian ships fleeing the fighting ask your squadron for an escort to ${EMP[top].short} space.`,o:[['Escort them (800 cr in fuel)',()=>{save.credits=Math.max(0,save.credits-800);repAdd(top,6);return 'The '+EMP[top].short+' are grateful (+6).';}],['Keep your distance',()=>'They make their own way.']]},
+ {t:'An old battlefield',d:'Your sensors pick up an old battlefield full of wrecks. Searching it costs 500 cr in time and fuel.',o:[['Search it',()=>{if(save.credits<500)return 'You cannot afford the search.';save.credits-=500;if(Math.random()<.6){save.credits+=2500;return 'You find a working reactor core and sell it: +2,500 cr.';}return 'Nothing worth salvaging.';}],['Move on',()=>'You move on.']]},
+ {t:'A port brawl',d:`Your crews started a brawl in a ${EMP[any].short} port. They want 1,000 cr in compensation.`,o:[['Pay up',()=>{save.credits=Math.max(0,save.credits-1000);return 'Paid, and forgotten.';}],['Refuse',()=>{repAdd(any,-8);return 'The '+EMP[any].short+' will remember this (−8).';}]]},
+ {t:'War bonds',d:`The ${EMP[top].short} ask you to lend them 2,000 cr, repaid with 3,000 cr after three contracts.`,o:[['Lend it',()=>{if(save.credits<2000)return 'You cannot spare it.';save.credits-=2000;g.bonds=(g.bonds||[]).concat([{n:g.n+3,a:3000,e:top}]);repAdd(top,4);return 'The '+EMP[top].short+' thank you (+4). You will be repaid in three contracts.';}],['Decline',()=>'They find the money elsewhere.']]},
+ {t:'A hero’s welcome',d:`The ${EMP[top].short} want to honour one of your officers at a ceremony.`,o:[['Send your best',()=>{const o=offs().slice().sort((a,b)=>b.xp-a.xp)[0];if(!o)return 'You have no officers to send.';o.med.push('Hero of the '+EMP[top].short);o.xp+=20;while(o.r<3&&o.xp>=RXP[o.r+1])o.r++;return oName(o)+' is made a Hero of the '+EMP[top].short+'.';}],['Too busy',()=>'You send your regrets.']]}];
+ return E;}
+let curEv=null;
+function eventScreen(){const g=save.g,E=evList(),ev=E[Math.random()*E.length|0];curEv=ev;
+ show(`<h2>${ev.t.toUpperCase()}</h2><p style="font-size:15px;line-height:1.5">${ev.d}</p>${ev.o.map((o,i)=>`<button class="btn ${i?'alt':''}" data-act="evpick" data-arg="${i}">${o[0].toUpperCase()}</button>`).join('')}`);}
+function hub(){if(ensureFleet())msg('THE GUILD LENDS YOU A KESTREL','#ffe066');const g=save.g;
+ if(g&&g.n>1&&g.evN!==g.n&&!g.won){g.evN=g.n;if(Math.random()<.35){eventScreen();return;}}galaxy();}
 function galaxy(){msgEl.innerHTML='';$('#scr').classList.remove('on');$('#hud').classList.remove('on');$('#gal').classList.add('on');state='galaxy';player=null;enemy=null;ships=[];
  if(galAnim&&galAnim.evs.length){gal.anim=galAnim;gal.dispOwn=galAnim.own0.slice();gal.z=1;gal.ox=gal.oy=0;gal.sel=-1;}galAnim=null;galPanels();}
 // step the between-mission replay: each move flashes its target in the attacker's colour, then the border shifts if it fell
@@ -3784,6 +3831,8 @@ function act(a,arg){if(save&&save.g&&!save.off)ensureOfficers();
   case'ounpost':{const[i,k]=arg.split(':'),f=save.fleet[+i];if(f){f[k]=null;persist();}yard();break;}
   case'recruit':{const P=recruitPool(),o=P[+arg];if(!o)return;const c=recruitCost(o.r);if(c>save.credits)return;save.credits-=c;offs().push(o);P.splice(+arg,1);msg(oName(o).toUpperCase()+' JOINS YOUR SERVICE','#7dffb0');persist();rosterScreen();break;}
   case'odismiss':{const id=+arg;unpost(id);save.off=offs().filter(o=>o.id!==id);persist();rosterScreen();break;}
+  case'evpick':{const ev=curEv;if(!ev)return galaxy();const r=ev.o[+arg][1]();curEv=null;persist();show(`<h2>${ev.t.toUpperCase()}</h2><p style="font-size:15px;line-height:1.5">${r}</p><button class="btn" data-act="hubgo">CONTINUE</button>`);break;}
+  case'hubgo':galaxy();break;
   case'buyrole':buyRole=arg;yard();break;
   case'crew':{const C=crewOf(lo),l=C[arg]||0,c=crewCost(l);if(cf.wreck||l>=5||c>save.credits)return;save.credits-=c;C[arg]=l+1;persist();yard();break;}
   case'fund':{const[sid0,e]=arg.split(':'),sid=+sid0,g=save.g,o=g.own[sid],c=fundCost(sid);if(g.fund===g.n||c>save.credits||o===e||!alive(e)||SECT[sid].cap)return;
@@ -5503,7 +5552,8 @@ function galPanels(){const g=save.g;
  let h='';
  const news=g.log.length?`<div class="news"><div class="nh"><span>GALAXY NEWS${gal.anim?' · REPLAYING':''}</span><span class="gal-nhr">WIRE</span></div>${g.log.slice(0,8).map(l=>`<div class="ni">${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:'';
  if(gal.sel<0){const ok=save.fleet.filter(opOK).length,hurt=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).length,wr=save.fleet.length-ok;
-  h=`<div class="gal-dos"><div class="gal-a"><div class="gal-eye">YOUR SQUADRON</div><h3>FLEET OF ${save.fleet.length} · RATING <span class="num">${Math.round(fleetValue()).toLocaleString().replace(/,/g,'<span class="gal-cm">,</span>')}</span></h3>
+  const FO=finaleOffer(),FW=g.finale;h=(FO?`<div class="gal-grp" style="--cc:#ff9a6b;margin-bottom:8px"><b style="color:#ff9a6b">THE FINAL WAR · ${FW.stage+1}/3</b> <span>· you and the ${EMP[FW.ally].short} against ${FW.foes.map(e=>'the '+EMP[e].short).join(', ')}</span></div>
+   <button class="ct" data-gact="go" data-arg="${FO.sid}:${FO.client}:${FO.type}:${FO.foe}" style="--cc:#ff9a6b"><div class="gal-ct1"><b>${FSTAGE[FW.stage].n.toUpperCase()}</b><span>${GAL_cr(FO.reward)}</span></div><p>${FSTAGE[FW.stage].d} At ${SECT[FO.sid].name}. Win all three to win the campaign.</p></button>`:'')+`<div class="gal-dos"><div class="gal-a"><div class="gal-eye">YOUR SQUADRON</div><h3>FLEET OF ${save.fleet.length} · RATING <span class="num">${Math.round(fleetValue()).toLocaleString().replace(/,/g,'<span class="gal-cm">,</span>')}</span></h3>
   <div class="gal-ships">${save.fleet.map(f=>`<span class="${f.wreck?'wr':f.dmg>.005?'dm':''}"><b>${f.n}</b> ${HULLS[f.lo.hull].tn}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join('')}</div>
   ${hurt||wr?`<p class="gal-warn">${hurt?hurt+' damaged':''}${hurt&&wr?', ':''}${wr?wr+' wrecked':''}. The shipyard can fix that.</p>`:''}
   <p class="gal-hint">Tap a star near a border to see the work on offer there. Gold-ringed stars are shipyards, trade hubs and forge worlds that help you while a friendly empire holds them. Core systems pay more and fight harder.</p>
@@ -5557,7 +5607,7 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
   ${chk(alA.length>0&&sum>=.55,'Together 55% or more',`${pc(sum)} / 55%`,bar(sum,1,'var(--ok)',[.55]))}</div>`;
  show(`<div class="gal-st"><div class="hdr"><h2>STANDINGS</h2>${GAL_cr(save.credits)}</div>
  <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div><button class="btn alt sm" data-act="holdings" style="margin:0 0 10px">MANAGE HOLDINGS</button>
- ${won?`<div class="gal-won"><b>${won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p></div>`:''}
+ ${won?`<div class="gal-won"><b>${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p></div>`:''}
  <div class="gal-sec">SPECIAL SYSTEMS HELD BY FRIENDLY EMPIRES</div>
  <div class="gal-perks"><span><b class="num">${perkCount('shipyard')}</b><em>shipyards</em><small>ships 3% cheaper each</small></span><span><b class="num">${perkCount('trade')}</b><em>trade hubs</em><small>patronage +10% each</small></span><span><b class="num">${perkCount('forge')}</b><em>forge worlds</em><small>repairs 10% cheaper each, up to 40%</small></span></div>
  <p class="gal-note">Gold-ringed stars on the map are special systems.</p>
