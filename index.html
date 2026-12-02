@@ -1589,7 +1589,7 @@ const TV={
 const tvOf=m=>TV[m.v]||TV.fusion;
 const mRange=m=>WD[m.t].range*(m.t==='torp'?tvOf(m).rng:1);
 const WCOL={beam:'#5fe3ff',torp:'#c08aff',barr:'#eaf6ff',bomb:'#ff8c28',rail:'#dff3ff'},WLAB={beam:'BEAM',torp:'TORP',barr:'SWARM',bomb:'BOMB',rail:'RAIL'};
-const TIERC=[1200,2800,7000],MC=[2200,4000],UPC=[800,1800,3500,6000],MK=['','I','II','III','IV'];
+const TIERC=[1200,2800,7000],MC=[2200,4000,6500],UPC=[800,1800,3500,6000],MK=['','I','II','III','IV'];
 // Mk IV is a prototype: sold only while an allied empire (+50) has tech level 2 or more
 const maxTier=()=>EORD.some(e=>repOf(e)>=50&&techOf(e)>=2)?4:3;
 const UPG={shd:{name:'Shields',d:'+20% shield strength per level'},arm:{name:'Armour',d:'+15% hull per level'},eng:{name:'Engines',d:'+8% speed, thrust and turning per level'},rct:{name:'Reactor',d:'+1 power to share between systems per level'}};
@@ -1945,6 +1945,18 @@ function hullSprite(style,hk,rgb){const key=style+hk+rgb;if(SPRC[key])return SPR
  return SPRC[key]={c,S};}
 // turrets and launchers, drawn live so they track the target and show their charge
 for(const k in HULLS){const b=HULLS[k].base;if(b&&b!==k){for(const st in DES)if(DES[st][b])DES[st][k]=DES[st][b];if(HP[b])HP[k]=HP[b];if(BRG[b])BRG[k]=BRG[b];}}
+// added hardpoints are physical: a port wing pylon, a starboard wing pylon, then a dorsal weapons pod
+const PYL={kestrel:[-1,11,-8],wasp:[-2,11,-9],lander:[0,13,-5],warhound:[0,13,-2],halberd:[-4,14,-5],longbow:[-1,11,-2],leviathan:[0,18,-10]};
+const XNAME=['PORT WING PYLON','STARBOARD WING PYLON','DORSAL WEAPONS POD'];
+function mountPos(hk,i){const H=HULLS[hk],hp=HP[hk]||[[0,0]],n=H?H.mounts:hp.length;if(i<n)return hp[i%hp.length];const P=PYL[(H&&H.base)||hk]||[0,12,-4],j=i-n;return j===0?[P[0],-P[1]]:j===1?[P[0],P[1]]:[P[2],0];}
+function mountLoc(hk,i){const H=HULLS[hk];if(i>=H.mounts)return XNAME[i-H.mounts]||'EXTRA MOUNT';const p=mountPos(hk,i);return(p[0]>8?'BOW':p[0]<-6?'STERN':'MIDSHIPS')+(p[1]<-1?' · PORT':p[1]>1?' · STARBOARD':'');}
+// the structure that carries an added hardpoint
+function drawPylons(hk,n,c,col){const H=HULLS[hk];if(!H)return;const ex=n-H.mounts;if(ex<=0)return;const P=PYL[H.base||hk]||[0,12,-4];c.save();
+ for(let j=0;j<Math.min(2,ex);j++){const sy=j?1:-1,y0=sy*(P[1]-7),y1=sy*P[1];c.fillStyle='#141c28';c.strokeStyle=col;c.lineWidth=.35;
+  c.beginPath();c.moveTo(P[0]-4,y0);c.lineTo(P[0]+2.5,y0);c.lineTo(P[0]+1.5,y1);c.lineTo(P[0]-3,y1);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#2a3646';c.beginPath();c.ellipse(P[0],y1,4.2,2.4,0,0,TAU);c.fill();c.stroke();}
+ if(ex>=3){c.fillStyle='#1d2735';c.strokeStyle=col;c.lineWidth=.4;c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(P[2]+Math.cos(a)*4.2,Math.sin(a)*4.2);}c.closePath();c.fill();c.stroke();}
+ c.restore();}
 function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;
  s.mounts.forEach((m,i)=>{const p=hp[i%hp.length],arc=(s.H.arcs[m.t]||180)*Math.PI/180,a=clamp(wrap(ta||0),-arc,arc),ready=Math.min(m.cd,1)>=1;
   c.save();c.translate(p[0],p[1]);
@@ -3643,6 +3655,12 @@ function yard(){
 }
 // moving fitted weapons and modules between your own ships (keeps tech you can no longer buy). A refit fee per item moved.
 let buyRole='esc';
+function mountMap(lo,i){const H=HULLS[lo.hull],m=lo.mounts[i],p=mountPos(lo.hull,i),x=80+p[0],y=32+p[1],c=m.t?SCR_mountCol(m):'#9fb3c8',A=m.t?(H.arcs[m.t]||180):0;
+ let wedge='';if(m.t){const R=34;if(A>=180)wedge=`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-opacity=".5" stroke-width=".35" stroke-dasharray="1.5 1.2"/>`;
+  else{const a=A*Math.PI/180,x1=x+Math.cos(-a)*R,y1=y+Math.sin(-a)*R,x2=x+Math.cos(a)*R,y2=y+Math.sin(a)*R;wedge=`<path d="M${x} ${y}L${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 ${A>90?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-opacity=".6" stroke-width=".35"/>`;}}
+ return`<svg viewBox="22 0 116 64" style="width:100%;max-width:300px;display:block;margin:6px 0 2px" aria-label="Mount ${i+1} position and firing arc"><image href="${shipPic('line',lo.hull,'95,227,255',lo.mounts)}" x="48" y="12" width="64" height="40" opacity=".9"/>${wedge}
+ <circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#ffe066" stroke-width=".6"/><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="#ffe066" stroke-width=".3" stroke-opacity=".6"/>
+ <text x="${x}" y="${y<32?y-5.5:y+8}" text-anchor="middle" font-size="3.4" font-weight="700" fill="#ffe066">${i+1}</text>${m.t?`<text x="134" y="60" text-anchor="end" font-size="3" fill="${c}">${A>=180?'any direction':(A*2)+'° forward arc'}</text>`:''}</svg>`;}
 function oCard(o,acts){const p=offPost(o),nx=o.r<3?RXP[o.r+1]:null;return`<div class="scr-sys"><div class="scr-card-h"><b>${oName(o).toUpperCase()}</b><span class="scr-lvl num">${RANKS[o.r].toUpperCase()}</span></div>
  <p>${OTR[o.tr].n} (${OTR[o.tr].d}) · ${nx?`experience ${o.xp}/${nx} to ${RANKS[o.r+1]}`:'experience '+o.xp+' · highest rank'}${p?` · <b>${POSTS[p.k]}, ${save.fleet[p.i].n}</b>`:' · unassigned'}${o.inj>save.g.n?' · <span style="color:#ffd166">injured until contract '+(o.inj+1)+'</span>':''}</p>
  ${o.med.length?`<p style="font-size:12.5px;color:#ffe066">🎖 ${o.med.join(' · ')}</p>`:''}${acts?`<div class="scr-acts">${acts}</div>`:''}</div>`;}
@@ -3755,7 +3773,7 @@ function act(a,arg){if(save&&save.g&&!save.off)ensureOfficers();
   case'tier':{const m=lo.mounts[+arg],c=TIERC[m.tier-1];if(m.tier>=maxTier()||c>save.credits)return;save.credits-=c;m.tier++;persist();yard();break;}
   case'setw':{const[i,t]=arg.split(':');if(!unlocked('wpn',t))return;const m=lo.mounts[+i],ref=Math.round(mountVal(m)*.5),c=WD[t].price;if(c>save.credits+ref)return;save.credits+=ref-c;lo.mounts[+i]={t,tier:1,stock:0};if(t==='torp')lo.mounts[+i].v='fusion';persist();yardTab='weapons';yard();wRestore();break;}
   case'setv':{const[i,v]=arg.split(':');if(!unlocked('tv',v))return;const m=lo.mounts[+i],c=TV[v].price-Math.round(tvOf(m).price*.5);if(c>save.credits)return;save.credits-=c;m.v=v;persist();yardTab='weapons';yard();wRestore();break;}
-  case'mount':{const c=MC[lo.extra];if(c>save.credits)return;save.credits-=c;lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});persist();yard();break;}
+  case'mount':{const c=MC[lo.extra];if(lo.extra>=3||c==null||c>save.credits)return;save.credits-=c;lo.extra++;lo.mounts.push({t:null,tier:1,stock:0});persist();yard();break;}
   case'buymod':{const M=MODS[arg];if(!unlocked('mod',arg))return;if(M.price>save.credits||lo.mods.length>=HULLS[lo.hull].mods)return;save.credits-=M.price;lo.mods.push(arg);persist();yard();break;}
   case'winfo':case'vinfo':{const[i,x]=arg.split(':'),yb=document.querySelector('#scrBox .scr-ybody');wInfo.ret={a:$('#scrBox').scrollTop,b:yb?yb.scrollTop:0};if(a==='winfo')wInfo(+i,x);else wInfo(+i,'torp',x);break;}
   case'wback':yardTab='weapons';yard();wRestore();break;
@@ -4208,8 +4226,8 @@ function hullSprite(style,hk,rgb){const key=style+hk+rgb;if(SPRC[key])return SPR
  return SPRC[key]={c,S,lo};}
 
 // turrets and launchers, drawn live so they track the target and show their charge
-function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;const col=s.S.col;
- s.mounts.forEach((m,i)=>{const p=hp[i%hp.length],arc=(s.H.arcs[m.t]||180)*Math.PI/180,a=clamp(wrap(ta||0),-arc,arc),ready=Math.min(m.cd,1)>=1;
+function drawHardpoints(s,c,ta){const hp=HP[s.hk];c=c||ctx;const col=s.S.col;drawPylons(s.hk,s.mounts.length,c,col);
+ s.mounts.forEach((m,i)=>{const p=mountPos(s.hk,i);if(!m.t)return;arc=(s.H.arcs[m.t]||180)*Math.PI/180,a=clamp(wrap(ta||0),-arc,arc),ready=Math.min(m.cd,1)>=1;
   c.save();c.translate(p[0],p[1]);
   if(m.t==='beam'){c.rotate(a);
    c.fillStyle='#0a0f16';c.fillRect(.4,-1.45,4.5,1.25);c.fillRect(.4,.2,4.5,1.25);
@@ -5704,11 +5722,11 @@ function SCR_hero(f,i){const lo=f.lo,H=HULLS[lo.hull],pct=f.wreck?0:Math.round(1
  <button class="btn alt sm" data-act="sellship" ${save.fleet.length<2?'disabled':''}>${f.wreck?'SCRAP':'SELL'} · +${sellVal(f).toLocaleString()} cr</button></div></section>`;}
 // wide fit-out: the ship as a schematic, each fitted mount called out from its own hardpoint (Jeff's HP table)
 function SCR_schem(f){const lo=f.lo,hp=(typeof HP==='object'&&HP[lo.hull])||[[0,0]],top=[],bot=[],emp=[];let j=0;
- lo.mounts.forEach((m,i)=>{if(!m.t){emp.push(i);return;}const p=hp[j%hp.length];j++;const o={i,m,x:80+p[0],y:32+p[1]};(p[1]<0?top:p[1]>0?bot:top.length<=bot.length?top:bot).push(o);});
+ lo.mounts.forEach((m,i)=>{if(!m.t){emp.push(i);return;}const p=mountPos(lo.hull,i);j++;const o={i,m,x:80+p[0],y:32+p[1]};(p[1]<0?top:p[1]>0?bot:top.length<=bot.length?top:bot).push(o);});
  const row=(L,up)=>{L.sort((a,b)=>a.x-b.x);return L.map((o,k)=>{const lx=160*(k+.5)/L.length,ly=up?7.5:57,yk=up?13.2-k*1.1:50.8+k*1.1,c=SCR_mountCol(o.m);
   return`<path d="M${o.x} ${o.y}V${yk}H${lx}V${up?ly+1.6:ly-4.6}" fill="none" stroke="${c}" stroke-width=".22" opacity=".6"/><circle cx="${o.x}" cy="${o.y}" r="1.5" fill="none" stroke="${c}" stroke-width=".3"/><circle cx="${o.x}" cy="${o.y}" r=".45" fill="${c}"/>
   <text x="${lx}" y="${ly-2.6}" text-anchor="middle" font-size="1.9" letter-spacing=".25" fill="#56687a">MOUNT ${o.i+1}</text><text x="${lx}" y="${ly}" text-anchor="middle" font-size="2.35" font-weight="700" letter-spacing=".12" fill="${c}">${SCR_mountName(o.m)}</text>`;}).join('');};
- return`<div class="scr-schem ${f.wreck?'scr-wreck':''}"><svg viewBox="0 0 160 64" role="img" aria-label="${f.n} weapon mounts"><image href="${shipPic('line',lo.hull,'95,227,255',lo.mounts.filter(m=>m.t))}" x="48" y="12" width="64" height="40"/>${row(top,1)}${row(bot,0)}</svg>
+ return`<div class="scr-schem ${f.wreck?'scr-wreck':''}"><svg viewBox="0 0 160 64" role="img" aria-label="${f.n} weapon mounts"><image href="${shipPic('line',lo.hull,'95,227,255',lo.mounts)}" x="48" y="12" width="64" height="40"/>${row(top,1)}${row(bot,0)}</svg>
  ${emp.length?`<div class="scr-schem-e">${emp.map(i=>`<span>MOUNT ${i+1} · EMPTY</span>`).join('')}</div>`:''}</div>`;}
 function SCR_mountName(m){return m.t?(m.t==='torp'?tvOf(m).name.toUpperCase()+' ':'')+WD[m.t].name.toUpperCase()+' MK '+MK[m.tier]:'EMPTY';}
 const SCR_mountCol=m=>m.t==='torp'?tvOf(m).col:m.t?WCOL[m.t]:'#888';
@@ -5750,11 +5768,11 @@ function yard(){
    <p class="scr-note" style="margin:6px 0 0">Per volley is one charge at full hit. Weapons bank up to three charges; Hold and Fire release them together for a bigger volley. Ship type, crew gunnery and ambushes add to these.</p></div>`;}
   h+=`<p class="scr-lede">${H.name} firing arcs: beams ${arcTxt(H.arcs.beam).toLowerCase()}, torpedoes forward ${H.arcs.torp*2}°, railguns forward ${H.arcs.rail*2}°, swarms any direction. Swapping a weapon refunds half its value.</p>`;
   lo.mounts.forEach((m,i)=>{const wc=SCR_mountCol(m);
-   h+=`<div class="scr-mount" style="--wc:${wc}"><div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small><small style="display:block;font-size:12.5px;line-height:1.4;margin-top:5px;letter-spacing:0;color:#e8f4ff">${wStatTxt(m)}</small>${m.tier<maxTier()?`<small style="display:block;font-size:12px;line-height:1.4;margin-top:2px;letter-spacing:0;color:#7dffb0">Mk ${MK[m.tier+1]}: ${wStatTxt(Object.assign({},m,{tier:m.tier+1}),1)} (+${Math.round((wStats(Object.assign({},m,{tier:m.tier+1})).dps/wStats(m).dps-1)*100)}%)</small>`:''}`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3,4].slice(0,Math.max(3,maxTier(),m.tier)).map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
+   h+=`<div class="scr-mount" style="--wc:${wc}">${mountMap(lo,i)}<div class="scr-mount-h"><span class="scr-gun"><i></i></span><div><em>MOUNT ${i+1} · ${mountLoc(lo.hull,i)}</em><b style="color:${wc}">${SCR_mountName(m)}</b>${m.t?`<small class="scr-wd" style="display:block;opacity:.75;font-size:12px;line-height:1.35;margin-top:3px;letter-spacing:0">${WDESC[m.t]}</small><small style="display:block;font-size:12.5px;line-height:1.4;margin-top:5px;letter-spacing:0;color:#e8f4ff">${wStatTxt(m)}</small>${m.tier<maxTier()?`<small style="display:block;font-size:12px;line-height:1.4;margin-top:2px;letter-spacing:0;color:#7dffb0">Mk ${MK[m.tier+1]}: ${wStatTxt(Object.assign({},m,{tier:m.tier+1}),1)} (+${Math.round((wStats(Object.assign({},m,{tier:m.tier+1})).dps/wStats(m).dps-1)*100)}%)</small>`:''}`:''}</div>${m.t?`<span class="scr-mk">${[1,2,3,4].slice(0,Math.max(3,maxTier(),m.tier)).map(n=>`<i class="${n<=m.tier?'on':''}">${MK[n]}</i>`).join('')}</span>`:''}</div>
    ${m.t?`<div class="scr-acts">${m.tier<maxTier()?`<button class="btn sm" data-act="tier" data-arg="${i}" ${TIERC[m.tier-1]>save.credits?'disabled':''}>UPGRADE TO MK ${MK[m.tier+1]} · ${TIERC[m.tier-1]} cr</button>`:''}${save.fleet.length>1?`<button class="btn alt sm" data-act="movew" data-arg="${i}">MOVE TO ANOTHER SHIP</button>`:''}</div>`:''}
    ${m.t==='torp'?`<p class="scr-wh" style="color:${tvOf(m).col}">${tvOf(m).name} warheads: ${tvOf(m).d}</p><div class="scr-sub">CHANGE WARHEAD · TAP FOR DETAILS</div><div class="scr-chips">${Object.keys(TV).filter(v=>v!==(m.v||'fusion')).map(v=>{const c=TV[v].price-Math.round(tvOf(m).price*.5);if(!unlocked('tv',v))return`<button class="scr-chip scr-lk" style="--cc:${TV[v].col}" data-act="vinfo" data-arg="${i}:${v}"><b>${TV[v].name.toUpperCase()} · DETAILS</b><small>${lockTxt('tv',v)}</small></button>`;return`<button class="scr-chip" style="--cc:${TV[v].col}" data-act="vinfo" data-arg="${i}:${v}"><b>${TV[v].name.toUpperCase()}</b><small class="num">${wStatTxt(Object.assign({},m,{v}),1)} · ${c>0?c+' cr':c<0?'+'+(-c)+' cr':'FREE'}</small></button>`;}).join('')}</div>`:''}
    <div class="scr-sub">${m.t?'SWAP WEAPON · TAP FOR DETAILS':'FIT A WEAPON · TAP FOR DETAILS'}</div><div class="scr-chips">${WTYPES.filter(t=>t!==m.t).map(t=>!unlocked('wpn',t)?`<button class="scr-chip scr-lk" style="--cc:${WCOL[t]}" data-act="winfo" data-arg="${i}:${t}"><b>${WD[t].name.toUpperCase()} · DETAILS</b><small>${lockTxt('wpn',t)}</small></button>`:`<button class="scr-chip" style="--cc:${WCOL[t]}" data-act="winfo" data-arg="${i}:${t}"><b>${m.t?'SWAP TO ':''}${WD[t].name.toUpperCase()}</b><small class="num">${WTAG[t]} · ${wStatTxt({t,tier:1,v:'fusion'},1)} · ${WD[t].price} cr</small></button>`).join('')}</div></div>`;});
-  if(lo.extra<2)h+=`<div class="scr-mount scr-addm"><div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/2 added</em><b>ADD HARDPOINT</b></div></div><p>Fit an extra weapon mount to this hull.</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>ADD MOUNT · ${MC[lo.extra]} cr</button></div></div>`;
+  if(lo.extra<3)h+=`<div class="scr-mount scr-addm">${mountMap(Object.assign({},lo,{mounts:lo.mounts.concat([{t:null}])}),lo.mounts.length)}<div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/3 added</em><b>ADD ${XNAME[lo.extra]}</b></div></div><p>${['A pylon bolted to the port side of the hull, carrying one more weapon. You will see it on the ship.','A matching pylon on the starboard side for one more weapon.','A raised weapons pod on the spine of the ship: the last mount this hull can take.'][lo.extra]}</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>BUILD IT · ${MC[lo.extra].toLocaleString()} cr</button></div></div>`;
  }
  if(yardTab==='crew'){h+=`<div class="scr-lbl">OFFICERS ABOARD ${f.n.toUpperCase()}</div><p class="scr-note" style="margin:2px 0 8px">The commander must be a ${RANKS[needRank(f)]} or higher to take this ${ROLE[H.role].toLowerCase()} into battle. First officers learn on the job (half experience); engineers boost engines and shields, tactical officers boost weapons, all scaled to rank.</p><div class="scr-syss">`;
   for(const k in POSTS){const o=offById(f[k]),bad=k==='co'&&!coOK(f);h+=`<div class="scr-sys" ${bad?'style="border-color:rgba(255,154,107,.6)"':''}><div class="scr-card-h"><b>${POSTS[k].toUpperCase()}</b><span class="scr-lvl num">${o?RSH[o.r]:'VACANT'}</span></div>
