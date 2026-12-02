@@ -291,6 +291,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #alertBar button.go{background:linear-gradient(180deg,#7fe9ff,#45c8e8);color:#04121a;font-weight:700;letter-spacing:.14em;border:none;padding:10px}
 #alertBar button.alt{letter-spacing:.08em;font-size:12px}
 @media (orientation:landscape) and (max-height:520px){#alertBar{padding:7px;gap:4px;width:min(760px,calc(100% - 16px))}#alertBar .alh>b{display:inline;margin-right:8px;font-size:12px}#alertBar .alh span{font-size:12px}#alertBar button{padding:4px 6px}#alertBar button.go{padding:6px}}
+#autoRes{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(3,6,12,.86);color:#e8f4ff;font-family:B612,system-ui,sans-serif}#autoRes.on{display:flex}#autoRes b{letter-spacing:.24em;color:#5fe3ff;font-size:16px}#autoRes span{font-size:13px;opacity:.8}
 </style>
 <style data-mod="30-hud">
 /* ===== HUD_ : the battle console (FLAG PLOT). Layout + materials only; every id/class/data-* Jeff's handlers use is kept. =====
@@ -1763,6 +1764,7 @@ const STYPE={
  ruins:{n:'Ancient Ruins',d:'Something built here long before any of the six empires. Nobody agrees what.',w:[1,1,1,1]},
  shrine:{n:'Pilgrim Shrine',d:'Pilgrims from every empire make the crossing to see it.',w:[1,1,1,1]},
  haven:{n:'Nebula Haven',d:'Hidden in glowing gas and popular with smugglers.',w:[0,1,2,3]},
+ wormhole:{n:'Wormhole',d:'A stable wormhole to the far side of the galaxy. Whoever holds it can strike across the map.',perk:'Its empire gets +1 tech level; as your holding it pays double',w:[0,0,0,0]},
  outpost:{n:'Frontier Outpost',d:'A few hundred settlers, a beacon and a lot of empty sky.',w:[0,0,2,4]}
 };
 const PLT={refinery:0,ice:1,ocean:1,mine:2,fortress:2,ruins:2,outpost:2,forge:3,shipyard:2};
@@ -1796,13 +1798,17 @@ const SECT=[];let SOL=0;
   if(seen.size===SECT.length)break;let best=null,bd=9;for(const a of seen)for(const b of SECT)if(!seen.has(b.id)&&D(a,b.id)<bd){bd=D(a,b.id);best=[a,b.id];}L[best[0]].add(best[1]);L[best[1]].add(best[0]);}
  SECT.forEach(S=>S.nb=[...L[S.id]]);})();
 const nbrs=id=>SECT[id].nb;
+// two wormholes join the far edges of the galaxy: north to south and east to west
+(()=>{const rim=SECT.filter(S=>!S.cap&&S.r>=2),by=f=>rim.reduce((a,b)=>f(b)<f(a)?b:a);
+ const pairs=[[by(S=>S.y),by(S=>-S.y)],[by(S=>S.x),by(S=>-S.x)]];
+ for(const[a,b]of pairs){for(const S of[a,b]){S.type='wormhole';S.val=3;S.pt=3;S.pop=Math.round(5+mulb(S.id*7+1)()*60)+' thousand';}a.worm=b.id;b.worm=a.id;a.nb.push(b.id);b.nb.push(a.id);}})();
 const TOTV=SECT.reduce((a,x)=>a+x.val,0);
 // every empire starts with exactly one shipyard, one trade hub and one forge world inside its own borders
 (()=>{const own=growOwn((()=>{const t={};EORD.forEach(e=>t[e]=16);return t;})()),PK=['shipyard','trade','forge'],D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const retype=(S,type)=>{const qq=mulb(S.id*977+29);S.type=type;S.pt=PLT[type]!=null?PLT[type]:Math.floor(qq()*4);
   S.pop=['outpost','haven','research','ruins'].includes(type)?Math.round(2+qq()*90)+' thousand':type==='mine'||type==='ice'?Math.round(20+qq()*800)+' thousand':(0.2+qq()*(4-S.r)*1.4).toFixed(1)+' billion';};
  const plain=S=>{const qq=mulb(S.id*131+7),tw=Object.entries(STYPE).filter(([k,v])=>k!=='capital'&&!v.perk&&v.w[S.r]>0),tot=tw.reduce((a,x)=>a+x[1].w[S.r],0);let u=qq()*tot;return tw.find(x=>(u-=x[1].w[S.r])<0)[0];};
- for(const e of EORD){const cap=SECT.find(S=>S.cap===e),mine=SECT.filter(S=>own[S.id]===e&&!S.cap).sort((a,b)=>D(a,cap)-D(b,cap));
+ for(const e of EORD){const cap=SECT.find(S=>S.cap===e),mine=SECT.filter(S=>own[S.id]===e&&!S.cap&&S.worm==null).sort((a,b)=>D(a,cap)-D(b,cap));
   for(const k of PK){const have=mine.filter(S=>S.type===k);have.slice(1).forEach(S=>retype(S,plain(S)));
    if(!have.length){const S=mine.find(S=>!STYPE[S.type].perk&&S.type!=='fortress'&&mine.indexOf(S)>=1)||mine.find(S=>!STYPE[S.type].perk);if(S)retype(S,k);}}}
 })();
@@ -1812,7 +1818,7 @@ function growOwn(target,seed){const q=mulb(seed||777),own=SECT.map(()=>null),cnt
  const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  while(left>0){
   const es=EORD.filter(e=>(target[e]||0)>cnt[e]).sort((a,b)=>cnt[a]/target[a]-cnt[b]/target[b]);let took=false;
-  const pickFor=e=>{let best=null,bs=9;if(!cnt[e])return null;for(const S of SECT)if(own[S.id]===e)for(const n of S.nb)if(!own[n]){const far=D(SECT[n],S)>.19;const sc=D(SECT[n],cap[e])+q()*.1+(far?.6:0);if(sc<bs){bs=sc;best=n;}}return best==null?null:[best,bs];};
+  const pickFor=e=>{let best=null,bs=9;if(!cnt[e])return null;for(const S of SECT)if(own[S.id]===e)for(const n of S.nb)if(n!==S.worm&&!own[n]){const far=D(SECT[n],S)>.19;const sc=D(SECT[n],cap[e])+q()*.1+(far?.6:0);if(sc<bs){bs=sc;best=n;}}return best==null?null:[best,bs];};
   for(const e of es){const b=pickFor(e);if(b){own[b[0]]=e;cnt[e]++;left--;took=true;break;}}
   // everyone is at size: whoever is closest takes what's left
   if(!took){let bb=null,be=null;for(const e of EORD){const b=pickFor(e);if(b&&(!bb||b[1]<bb[1])){bb=b;be=e;}}if(bb){own[bb[0]]=be;cnt[be]++;left--;took=true;}}
@@ -1820,7 +1826,7 @@ function growOwn(target,seed){const q=mulb(seed||777),own=SECT.map(()=>null),cnt
  // even things out along the borders where growth got boxed in
  for(let it=0;it<400;it++){const c={};EORD.forEach(e=>c[e]=0);own.forEach(o=>c[o]++);let moved=false;
   const short=EORD.filter(e=>c[e]<(target[e]||0)).sort((a,b)=>(c[a]-target[a])-(c[b]-target[b]));
-  for(const e of short){for(const S of SECT){const o=own[S.id];if(o===e||S.cap||c[o]<=(target[o]||0))continue;if(S.nb.some(n=>own[n]===e)){own[S.id]=e;moved=true;break;}}if(moved)break;}
+  for(const e of short){for(const S of SECT){const o=own[S.id];if(o===e||S.cap||c[o]<=(target[o]||0))continue;if(S.nb.some(n=>n!==S.worm&&own[n]===e)){own[S.id]=e;moved=true;break;}}if(moved)break;}
   if(!moved)break;}
  return own;}
 function newGalaxy(home){const rep={};EORD.forEach(e=>rep[e]=0);rep[home||'terran']=15;const t={};EORD.forEach(e=>t[e]=16);return{map:2,own:growOwn(t),rep,n:0,log:[],offers:{},won:null};}
@@ -1831,7 +1837,7 @@ function perkCount(type){let n=0;save.g.own.forEach((o,i)=>{if(SECT[i].type===ty
 const holdOK=sid=>{const g=save.g,h=g&&g.hold&&g.hold[sid];return !!h&&g.own[sid]===h&&repOf(h)>=0;};
 const holdings=()=>save.g&&save.g.hold?Object.keys(save.g.hold).map(Number).filter(holdOK):[];
 const hdev=sid=>{const g=save.g;g.hdev=g.hdev||{};return g.hdev[sid]||(g.hdev[sid]={gar:0,trd:0,stn:0});};
-const holdVal=sid=>Math.round((40+40*SECT[sid].val)*(1+.4*((save.g.hdev&&save.g.hdev[sid]||{}).trd||0)));
+const holdVal=sid=>Math.round((40+40*SECT[sid].val)*(SECT[sid].worm!=null?2:1)*(1+.4*((save.g.hdev&&save.g.hdev[sid]||{}).trd||0)));
 const HDEV={gar:{n:'Garrison',max:2,c:(S,l)=>1500*(l+1),d:'Troops dug in: 30% less likely to fall in the fighting between your contracts, per level.'},
  trd:{n:'Trade Post',max:2,c:(S,l)=>(1000+600*S.val)*(l+1),d:'+40% income from this holding per level.'},
  stn:{n:'Defence Station',max:1,c:()=>6000,d:'An orbital fortress: halves the chance it falls between contracts, and any defence contract here is fought at its starbase.'}};
@@ -1849,11 +1855,11 @@ function holdingsScreen(){const g=save.g,ids=g.hold?Object.keys(g.hold).map(Numb
  h+=`<div class="scr-lbl" style="margin-top:14px">UPGRADES</div>${Object.keys(HDEV).map(k=>`<p class="scr-note" style="margin:4px 0"><b>${HDEV[k].n}:</b> ${HDEV[k].d}</p>`).join('')}</div></div>`;
  SCR_next='yard';show(h);}
 // funding an offensive: pay an empire to attack a system between contracts. Bigger, friendlier empires do better; a win becomes your holding
-const fundCost=sid=>Math.round((1000+900*SECT[sid].val)*(1+.05*save.g.n)/100)*100;
-const fundOdds=(sid,e)=>{const o=save.g.own[sid],h=save.g.hdev&&save.g.hdev[sid];return clamp(.3+.8*(shareOf(e)-shareOf(o))+(repOf(e)>=25?.1:0)-(h&&holdOK(sid)?.15*h.gar+.25*h.stn:0),.12,.8);};
+const fundCost=sid=>Math.round((1000+900*SECT[sid].val)*(SECT[sid].worm!=null?2:1)*(1+.05*save.g.n)/100)*100;
+const fundOdds=(sid,e)=>{const o=save.g.own[sid],h=save.g.hdev&&save.g.hdev[sid];return clamp((.3+.8*(shareOf(e)-shareOf(o))+(repOf(e)>=25?.1:0)-(h&&holdOK(sid)?.15*h.gar+.25*h.stn:0))*(SECT[sid].worm!=null?.55:1),.08,.8);};
 const holdPay=()=>Math.round(holdings().reduce((a,i)=>a+holdVal(i),0)/10)*10;
 // an empire's size sets its tech: bigger empires field better fleets and build better, cheaper ships
-const techOf=e=>{if(!alive(e))return -1;const x=shareOf(e);return x<.1?0:x<.18?1:x<.3?2:3;};
+const techOf=e=>{if(!alive(e))return -1;const x=shareOf(e),w=SECT.some(S=>S.worm!=null&&save.g.own[S.id]===e)?1:0;return Math.min(3,(x<.1?0:x<.18?1:x<.3?2:3)+w);};
 const hullTechOK=k=>{const H=HULLS[k],t=techOf(H.race||'terran');return k==='kestrel'||(t>=0&&!((H.role==='art'||H.role==='cap')&&t<1));};
 // allied support: a client you stand well with sends ships of its own; deep in hostile space the enemy calls in more
 const allyCount=c=>{if(!c||MT[c.type].def&&false)return 0;const r=repOf(c.client);return r<10||!alive(c.client)?0:r>=25&&shareOf(c.client)>=.15?2:1;};
@@ -2067,16 +2073,18 @@ function contract(sid,client,type,foe){
  const S=SECT[sid],M=MT[type],RK=S.cap?0:S.r;foe=foe||g.own[sid];const sf=shareOf(foe),sc=shareOf(client);
  // the map sets a floor; each ring also keeps pace with your fleet, so the core always outclasses you and the rim never does
  const rf=[3.2,2,1.3,1][RK],mapB=450*Math.pow(rf,2.2)+sf*1500*rf+g.n*110,pv=fleetValue(),relB=pv*[1.3,.95,.7,.45][RK]*(.85+sf*.9);
- let B=Math.max(mapB,relB)*(.85+.1*Math.max(0,techOf(foe)));if(repOf(foe)<=-60)B*=1.25;if(sc>.4&&!M.def)B*=1.2;
+ const capA=!!S.cap&&M.terr,wormA=S.worm!=null&&!M.def;
+ let B=Math.max(mapB,relB)*(.85+.1*Math.max(0,techOf(foe)))*(capA?1.3:wormA?1.25:1)*(g.weak&&g.weak[foe]>g.n?.8:1);if(repOf(foe)<=-60)B*=1.25;if(sc>.4&&!M.def)B*=1.2;
  const st=relB>mapB?clamp([3,2,1,1][RK]+(sf>.3?1:0)+(repOf(foe)<=-60?1:0),1,4):clamp(Math.round(1+(B-700)/3500),1,4);
  // fixed defences soak up part of the budget; defenders get help, so attackers come in strength
  const FB=B*(M.def?1.4:M.st==='base'?.55:M.st==='planet'?.72:M.st==='convoy'?.7:M.st==='escort'?.9:M.st==='zone'?1.3:1),n=['planet','base','convoy'].includes(M.st)&&!M.def&&FB<900?0:Math.min(3,(FB<6500?1:FB<20000?2:3)+(M.def&&FB>=2500?1:0)),fleet=[],sm=clamp(B/7000,.3,1.25),nbat=B<2500?2:3;
  for(let i=0;i<n;i++){const lo=genEnemy(FB/n*rand(.85,1.15),foe);fleet.push({lo,pers:Math.random()<.6?EMP[foe].pers:pick(Object.keys(AIS))});}
  let ev=fleet.reduce((a,f)=>a+loValue(f.lo),0)*(M.def?.72:1)*(!M.def&&nbrs(sid).filter(n=>g.own[n]===foe).length/nbrs(sid).length>=.7?1.25:1);
  if(M.st==='base')ev+=(M.def?0:4000*(.8+.25*st)*sm);if(M.st==='planet')ev+=M.def?0:nbat*800*(.8+.2*st)*sm;if(M.st==='convoy')ev+=600;if(M.st==='escort')ev*=.85;
- const reward=Math.round(((mapB*.35+350)*(sf>.48?1.3:1)+Math.max(0,B-mapB)*.03)*M.pay/10)*10;
+ const reward=Math.round(((mapB*.35+350)*(sf>.48?1.3:1)+Math.max(0,B-mapB)*.03)*M.pay*(capA?2:wormA?1.6:1)/10)*10;
+ if(capA)ev*=1.6;else if(wormA)ev*=1.2;
  const pl=genPlanets(type,sid);if(pl.length&&!pl[0].obj)pl[0].t=SECT[sid].pt;
- return g.offers[key]={sid,client,foe,type,fleet,ev,st,pl,nb:genNebulae(pl,type),reward,sm,nbat,marked:repOf(foe)<=-60,coal:sf>.48&&!M.def,name:M.name+' · '+S.name};
+ return g.offers[key]={sid,client,foe,type,fleet,ev,st,pl,nb:genNebulae(pl,type),reward,sm,nbat,marked:repOf(foe)<=-60,coal:sf>.48&&!M.def,capital:capA,worm:wormA,name:(capA?'Capital Assault · ':'')+M.name+' · '+S.name};
 }
 // diplomacy: pay an envoy to buy back goodwill. Dearer the more they hate you and the later the campaign; one envoy per empire per contract
 function dipCost(e){const r=repOf(e);return Math.round((400+40*Math.max(0,-r))*(1+.05*save.g.n)/10)*10;}
@@ -2094,6 +2102,7 @@ function galDrift(lines,evs){const g=save.g;evs=evs||[];
  for(let k=0;k<2;k++){const pairs=[];for(let i=0;i<SECT.length;i++)for(const n of nbrs(i))if(g.own[i]!==g.own[n])pairs.push([i,n]);if(!pairs.length)return;
   const[a,b]=pick(pairs),att=g.own[a],def=g.own[b],sa=shareOf(att),sd=shareOf(def);
   let p=clamp(.5+(sa-sd)*.6,.25,.7);if(sa>.48)p*=.6;if(sd>.48)p=Math.min(.8,p*1.3);
+  if(SECT[b].worm!=null)p*=.35;
   if(g.hdev&&g.hdev[b]&&g.hold&&g.hold[b]===def){const h=g.hdev[b];p*=(1-.3*h.gar)*(h.stn?.5:1);}
   const took=Math.random()<p;evs.push({att,def,sid:b,src:a,took});
   if(took){g.own[b]=att;lines.push(`<span style="color:${EMP[att].col}">${EMP[att].short}</span> took ${SECT[b].name} from the <span style="color:${EMP[def].col}">${EMP[def].short}</span>`);
@@ -2712,10 +2721,16 @@ function objTurn(){const z=landZone();
   else{if(mission.hold)msg('LANDING ABORTED','#ff9a6b');mission.hold=0;}}
  if(mission.type==='rescue'&&!mission.rescued){const d=ships.find(s=>s.alive&&s.rescue);if(d&&fleet.some(s=>s.alive&&dist(s,d)<s.rad+d.rad+170)){mission.rescued=true;msg('CREW TAKEN OFF · RESCUE COMPLETE','#7dffb0');}}
  if(mission.type==='blockade'&&mission.zone){const z=mission.zone;if(fleet.some(s=>s.alive&&Math.hypot(s.x-z.x,s.y-z.y)<z.r)){mission.zh++;msg(mission.zh>=4?'THE BLOCKADE HELD':'BLOCKADE HOLDING · '+mission.zh+'/4','#ffe066');}else if(mission.zh)msg('NO SHIP ON STATION · THE BLOCKADE IS OPEN','#ff9a6b');}
- if(mission.reinf&&!mission.reinfDone&&turnN>=2&&!mission.result){mission.reinfDone=true;const e=mission._mk(mission.reinf,1950,rand(-900,900),Math.PI,EMP[mission.foe].pers);e.known=false;e.ctm.p={x:e.x,y:e.y,vx:0,vy:0,a:e.a,t:gameTime};msg('ENEMY REINFORCEMENTS INBOUND · '+uname(e),'#ff9a6b');}
+ for(const w of mission.waves||[])if(!w.done&&turnN>=w.t&&!mission.result){w.done=true;const e=mission._mk(w.lo,1950,rand(-900,900),Math.PI,EMP[mission.foe].pers);mission.eMax+=e.maxHull;e.known=false;e.ctm.p={x:e.x,y:e.y,vx:0,vy:0,a:e.a,t:gameTime};msg('ENEMY REINFORCEMENTS INBOUND · '+uname(e),'#ff9a6b');}
+ if(!mission.result&&!mission.routed&&turnN>=2){const es=ships.filter(s=>routable(s)&&s.alive&&!s.jump),eh=es.reduce((a,s)=>a+s.hull,0),
+   mh=ships.filter(s=>s.alive&&s.team==='p'&&!s.fixed&&!s.left).reduce((a,s)=>a+s.hull,0);
+  if(es.length&&eh<mission.eMax*.3&&mh>eh*1.6){mission.routed=true;for(const s of es)if(!s.bounty){if(isOn(s,'cloak'))cloakOff(s);startJump(s,{x:s.x,y:s.y});s.jump.leave=true;s.routed=true;}
+   msg(es.some(s=>s.bounty)?'THE ESCORTS BREAK AND RUN':'THE ENEMY BREAKS AND RUNS','#7dffb0');}}
  checkEnd();
  if(!mission.result&&turnN>30){msg('THE ENEMY IS REINFORCING · WITHDRAW','#ff9a6b');finish({win:false,retreat:true,timeout:true});}}
 function objTick(){for(const p of mission.svy)if(!p.done&&fleet.some(s=>s.alive&&Math.hypot(s.x-p.x,s.y-p.y)<230)){p.done=true;const n=mission.svy.filter(p=>p.done).length;msg('SURVEY POINT '+p.n+' LOGGED · '+n+'/3','#7dffb0');checkEnd();}}
+// enemy warships that can lose their nerve: not stations, batteries, freighters or a wanted captain
+const routable=s=>s.team==='e'&&!s.fixed&&s.role!=='frt'&&!s.bounty;
 // has the mission been won or lost?
 function checkEnd(){if(!mission||mission.result)return;const M=mission.type,live=(T,f)=>ships.some(s=>s.alive&&s.team===T&&f(s));
  if(!fleet.some(s=>s.alive))return finish(fleet.some(s=>s.left)?{win:false,retreat:true,left:true}:{win:false});
@@ -2795,7 +2810,7 @@ function start(c,idx){
  else if(M==='convoy'){mission.exit={x:o.x,y:2650};for(let k=0;k<3;k++){const f=mk(newLo('freighter'),o.x+rand(-50,50),-2450-k*230,Math.PI/2,'warden');f.obj=true;f.known=true;}
   c.fleet.forEach((f,k)=>mk(f.lo,o.x+(k%2?-170:170),-2150-k*120,Math.PI/2,f.pers));}
  else c.fleet.forEach((f,k)=>{const[fx,fy]=FORM[k];mk(f.lo,ex-fx,ey+fy,Math.PI,f.pers);});
- mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.reinfDone=false;mission._mk=mk;mission.reinf=deepIn(c)?genEnemy(Math.max(2500,c.ev*.4),c.foe):null;
+ mission.svy=null;mission.zone=null;mission.zh=0;mission.rescued=false;mission.routed=false;mission.eMax=ships.filter(routable).reduce((a,s)=>a+s.maxHull,0)||1;mission.reinfDone=false;mission._mk=mk;mission.waves=[];if(deepIn(c)||c.worm)mission.waves.push({t:2,lo:genEnemy(Math.max(2500,c.ev*.4),c.foe)});if(c.capital){mission.waves.push({t:2,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)},{t:4,lo:genEnemy(Math.max(3000,c.ev*.3),c.foe)});}
  {const n=allyCount(c),CE=EMP[c.client],L=fleet[0];for(let k=0;k<n;k++){const a=buildShip('player',genEnemy(allyBudget(c),c.client),L.x-140,L.y+(k?-1:1)*360,L.a);
   a.style=CE.style;a.auto=true;a.ally=true;a.ai=mkAI(a,CE.pers,.6);a.nm=CE.short+' '+a.H.tn;a.shAuto=true;a.thrAuto=true;a.act='fire';a.ps={k:defPat(a),ph:'',tm:0,side:k?-1:1};ships.push(a);}
   if(n)msg(n+' '+CE.short.toUpperCase()+' SHIP'+(n>1?'S':'')+' FIGHTING WITH YOU','#7dffb0');
@@ -2838,6 +2853,10 @@ function endBattle(r){
  const hold0=holdings();
  if(win){earned=m.type==='convoy'?Math.round(m.reward*(r.kills||0)/3/10)*10:m.reward;save.wins++;
   if(M.terr&&g.own[m.sid]===m.foe){g.own[m.sid]=m.client;g.hold=g.hold||{};g.hold[m.sid]=m.client;news.push(`${S.name} is now <b style="color:#ffe066">your holding</b>: +${holdVal(m.sid)} cr after every contract while the ${EMP[m.client].short} hold it`);news.push(`<b style="color:${EMP[m.client].col}">${EMP[m.client].short}</b> took ${S.name} from the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
+   if(S.cap){g.weak=g.weak||{};g.weak[m.foe]=g.n+4;let k=0;for(const n of S.nb)if(k<3&&g.own[n]===m.foe&&!SECT[n].cap&&SECT[n].worm==null){g.own[n]=m.client;k++;news.push(`With its capital gone, <b>${SECT[n].name}</b> goes over to the <span style="color:${EMP[m.client].col}">${EMP[m.client].short}</span>`);}
+    news.push(`<span style="color:${EMP[m.foe].col}">The ${EMP[m.foe].short}</span> fleets are in disarray: weaker for the next few contracts`);}
+   else if(g.n>=8){const n=S.nb.filter(n=>g.own[n]===m.foe&&!SECT[n].cap&&SECT[n].worm==null).sort((a,b)=>SECT[a].nb.filter(x=>g.own[x]===m.foe).length-SECT[b].nb.filter(x=>g.own[x]===m.foe).length)[0];
+    if(n!=null&&SECT[n].nb.filter(x=>g.own[x]===m.foe).length<=1){g.own[n]=m.client;news.push(`Cut off, <b>${SECT[n].name}</b> goes over to the <span style="color:${EMP[m.client].col}">${EMP[m.client].short}</span> too`);}}
    if(!alive(m.foe))news.push(`<b style="color:${EMP[m.foe].col}">The ${EMP[m.foe].name} has fallen.</b>`);}
   if(M.def)news.push(`The <span style="color:${EMP[m.client].col}">${EMP[m.client].short}</span> held ${S.name} against the <span style="color:${EMP[m.foe].col}">${EMP[m.foe].short}</span>`);
   repAdd(m.client,M.terr||M.def?repGain(m.client,S.val):Math.ceil(repGain(m.client,S.val)*.6),ch);repAdd(m.foe,-(M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val),ch);
@@ -3674,6 +3693,7 @@ function act(a,arg){
   case'salvage':case'bsalvage':{const f=save.fleet[+arg],c=f?salvageCost(f):0;if(!f||!f.wreck||c>save.credits)return;save.credits-=c;f.wreck=0;f.dmg=0;persist();msg(f.n.toUpperCase()+' REBUILT','#7dffb0');a==='salvage'?yard():briefScreen();break;}
   case'bpick':{const i=+arg,k=brief.pick.indexOf(i);if(k>=0)brief.pick.splice(k,1);else{if(brief.pick.length>=MAXDEPLOY){msg('UP TO '+MAXDEPLOY+' SHIPS PER MISSION','#ff9a6b');return;}if(cpSum(brief.pick)+cpOf(save.fleet[i])>CPMAX){msg('NOT ENOUGH COMMAND POINTS · '+cpSum(brief.pick)+'/'+CPMAX+' USED','#ff9a6b');return;}brief.pick.push(i);}briefScreen();break;}
   case'merc':{const i=+arg;brief.merc=brief.merc===i?null:i;briefScreen();break;}
+  case'autolaunch':act('launch');if(state==='plan')autoStart();break;
   case'launch':{const c=brief.c;if(!c||!brief.pick.length)return;if(brief.merc!=null&&brief.mercs[brief.merc]){const m=brief.mercs[brief.merc];if(m.cost>save.credits)return;save.credits-=m.cost;c.mercLo={e:m.e,lo:m.lo};brief.merc=null;}if(MT[c.type].lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans'))return;initAudio();start(c,brief.pick.slice());break;}
   case'tab':yardTab=arg;yard();$('#scrBox').scrollTop=0;break;
   case'upg':{const c=UPC[lo.upg[arg]];if(c>save.credits)return;save.credits-=c;lo.upg[arg]++;persist();yard();break;}
@@ -3810,7 +3830,15 @@ function measure(){if(state==='galaxy'){galGeom();return;}const t=$('#top').getB
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cvs.width=W*DPR;cvs.height=H*DPR;cvs.style.width=W+'px';cvs.style.height=H+'px';measure();}
 addEventListener('resize',resize);resize();
 let last=performance.now();
+// auto-resolve: the battle plays out unseen, as fast as the device allows, with every ship on auto
+let autoRes=null;
+const autoOK=()=>{const c=brief.c;if(!c||!brief.pick.length||c.final)return false;return brief.pick.reduce((a,i)=>a+loValue(save.fleet[i].lo),0)>=2*Math.max(1,c.ev);};
+function autoStart(){autoRes={al:OPT.alerts,t:0};OPT.alerts=false;for(const s of fleet)s.auto=true;let el=$('#autoRes');if(!el){el=document.createElement('div');el.id='autoRes';document.body.appendChild(el);}el.className='on';el.innerHTML='<b>AUTO-RESOLVING</b><span>turn 1</span>';}
+function autoEnd(){if(!autoRes)return;OPT.alerts=autoRes.al;autoRes=null;const el=$('#autoRes');if(el)el.className='';last=performance.now();}
 function loop(now){
+ if(autoRes){const t0=performance.now();while(autoRes&&performance.now()-t0<26){if(state==='plan')engage();else if(state==='pause'){if(alertOn)alertEnd();else state='exec';}
+   if(state==='exec'||state==='end')advance(1/20);else{autoEnd();break;}}
+  if(autoRes){const el=$('#autoRes');if(el)el.lastChild.textContent='turn '+turnN+' · '+fleet.filter(s=>s.alive).length+' of yours · '+ships.filter(s=>s.alive&&s.team==='e'&&!s.fixed).length+' enemy ships';requestAnimationFrame(loop);return;}}
  const rdt=Math.min(.05,(now-last)/1000);last=now;
  advance(rdt);
  if(state!=='pause'||alertOn)updCam(rdt);
@@ -5283,8 +5311,8 @@ function drawGalaxy(){
  const cand=sel>=0&&work[sel]?work[sel].cl:[];
  // hyperlanes: hairlines inside an empire, brighter where they cross a border
  ctx.lineWidth=.8;
- for(const e of EORD){ctx.strokeStyle=`rgba(${EMP[e].rgb},.17)`;ctx.beginPath();let n0=0;for(const S of SECT)if(own[S.id]===e)for(const n of S.nb)if(n>S.id&&own[n]===e){ctx.moveTo(P[S.id].x,P[S.id].y);ctx.lineTo(P[n].x,P[n].y);n0++;}if(n0)ctx.stroke();}
- ctx.strokeStyle='rgba(236,244,255,.34)';ctx.lineWidth=.8;ctx.setLineDash([2,3]);ctx.beginPath();for(const S of SECT)for(const n of S.nb)if(n>S.id&&own[n]!==own[S.id]){ctx.moveTo(P[S.id].x,P[S.id].y);ctx.lineTo(P[n].x,P[n].y);}ctx.stroke();ctx.setLineDash([]);
+ for(const e of EORD){ctx.strokeStyle=`rgba(${EMP[e].rgb},.17)`;ctx.beginPath();let n0=0;for(const S of SECT)if(own[S.id]===e)for(const n of S.nb)if(n>S.id&&n!==S.worm&&own[n]===e){ctx.moveTo(P[S.id].x,P[S.id].y);ctx.lineTo(P[n].x,P[n].y);n0++;}if(n0)ctx.stroke();}
+ ctx.strokeStyle='rgba(236,244,255,.34)';ctx.lineWidth=.8;ctx.setLineDash([2,3]);ctx.beginPath();for(const S of SECT)for(const n of S.nb)if(n>S.id&&n!==S.worm&&own[n]!==own[S.id]){ctx.moveTo(P[S.id].x,P[S.id].y);ctx.lineTo(P[n].x,P[n].y);}ctx.stroke();ctx.setLineDash([]);
  // fronts: a white hairline down the middle of every contested border
  const solo=GAL_S.soloK===T.k?GAL_S.solo:(GAL_S.soloK=T.k,GAL_S.solo=GAL_solo(own));
  ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=.7;ctx.beginPath();for(const f of G.fronts)if(own[f.a]!==own[f.b]&&!solo[f.a]&&!solo[f.b]){ctx.moveTo(cx+f.x1*R,cy+f.y1*R);ctx.lineTo(cx+f.x2*R,cy+f.y2*R);}ctx.stroke();
@@ -5297,6 +5325,10 @@ function drawGalaxy(){
  for(const S of SECT){const p=P[S.id];if(!vis(p))continue;const m=GAL_mark(S,own[S.id],zs),w=m.w,wk=work[S.id];
   ctx.globalAlpha=wk&&wk.any||S.cap||S.id===sel?1:.62;ctx.drawImage(m.c,snap(p.x-w/2),snap(p.y-w/2),w,w);}
  ctx.globalAlpha=1;
+ // wormholes: a violet swirl at each mouth, with its pair's name
+ for(const S of SECT)if(S.worm!=null){const p=P[S.id];if(!p||!vis(p))continue;const R=Math.max(9,11*zs),t=performance.now()/900;ctx.save();ctx.translate(p.x,p.y);
+  for(let k=0;k<3;k++){ctx.strokeStyle=`rgba(190,140,255,${.55-.15*k})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,R+k*4,t+k*2.1,t+k*2.1+4.2);ctx.stroke();}
+  ctx.restore();if(Z>=1.2||S.id===sel){ctx.fillStyle='rgba(205,170,255,.9)';ctx.font=`600 ${Math.round(9*Math.min(1.4,zs))}px B612, system-ui, sans-serif`;ctx.textAlign='center';ctx.fillText('⇄ '+SECT[S.worm].name.toUpperCase(),p.x,p.y+R+22);}}
  // your holdings: a small gold diamond above-right of the star
  if(save.g&&save.g.hold)for(const k in save.g.hold){const i=+k,p=P[i];if(!p||!vis(p))continue;const ok=holdOK(i),d=Math.max(3,3.2*zs),x=p.x+GAL_mark(SECT[i],own[i],zs).ring*.8+d,y=p.y-GAL_mark(SECT[i],own[i],zs).ring*.8-d;
   ctx.fillStyle=ok?'#ffe066':'rgba(255,154,107,.8)';ctx.strokeStyle='rgba(5,8,14,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-d);ctx.lineTo(x+d,y);ctx.lineTo(x,y+d);ctx.lineTo(x-d,y);ctx.closePath();ctx.stroke();ctx.fill();}
@@ -5712,7 +5744,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
   brief.mercs.forEach((m,i)=>{const X=HULLS[m.lo.hull],on=brief.merc===i;h+=`<div class="scr-pick ${on?'on':''}"><div class="scr-pick-h"><b style="color:${EMP[m.e].col}">${EMP[m.e].short.toUpperCase()} MERCENARY</b><span>${X.tn.toUpperCase()}</span></div>
    <div class="scr-pick-b"><p>${loSummary(m.lo)}</p></div><div class="scr-acts"><button class="btn sm ${on?'':'alt'}" data-act="merc" data-arg="${i}" ${!on&&m.cost>save.credits?'disabled':''}>${on?'✓ HIRED · '+m.cost.toLocaleString()+' cr':'HIRE · '+m.cost.toLocaleString()+' cr'}</button></div></div>`;});}
  h+=`</section></div><div class="scr-foot scr-launch">${needL?'<p class="scr-warn">This mission needs a Lander in the squadron. Landers are sold in the shipyard.</p>':''}
- <button class="btn alt" data-act="hub">BACK</button><button class="btn gold scr-go" data-act="launch" ${!brief.pick.length||needL?'disabled':''}>LAUNCH</button></div></div>`;
+ <button class="btn alt" data-act="hub">BACK</button>${autoOK()&&!needL?`<button class="btn alt" data-act="autolaunch" title="You badly outclass them: let it play out unseen">AUTO-RESOLVE</button>`:''}<button class="btn gold scr-go" data-act="launch" ${!brief.pick.length||needL?'disabled':''}>LAUNCH</button></div></div>`;
  SCR_next='brief';show(h);$('#scrBox').dataset.k='brief';}
 
 /* ---------- RESULTS ---------- */
