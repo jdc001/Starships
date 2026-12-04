@@ -406,6 +406,8 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #hud .tctl #focusBtn::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--ink-faint);transition:all var(--t) var(--ease)}
 #hud .tctl #focusBtn.on{border-color:var(--gold);color:var(--gold);background:linear-gradient(180deg,#2c2710,#16130a)}
 #hud .tctl #focusBtn.on::before{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+#hud .tctl #focusBtn.split{color:var(--cy)}#hud .tctl #focusBtn.split::before{background:var(--cy);box-shadow:0 0 6px var(--cy)}
+#hud .tctl #focusBtn{white-space:nowrap;font-size:10px;letter-spacing:.12em}
 
 /* ---------- objective ---------- */
 #hud #obj{grid-area:tr;align-self:stretch;margin:0 calc(80px + var(--HUD-gap)) 0 calc(38px + var(--HUD-gap));min-height:34px;padding:4px 9px;display:flex;align-items:center;justify-content:center;
@@ -2275,10 +2277,16 @@ function mountStatus(s,m,t){
 const ORD={ok:7,arc:5,range:5,los:5,nolock:4,cloaked:4,phase:4,locked:4,charging:1,none:0};
 function typeStatus(s,type,t){let st='none',pct=0,n=0;for(const m of s.mounts){if(m.t!==type)continue;n++;pct=Math.max(pct,Math.min(1,m.cd));const x=mountStatus(s,m,t);if(ORD[x]>ORD[st])st=x;}return{st,pct,n};}
 const foesOf=s=>ships.filter(o=>o.alive&&o.team!==s.team);
-// each mount fires on the ship's chosen target, or failing that on the nearest enemy it can reach
+// Split fire: each mount fires on the ship's primary target when it can bear on it. A mount that can't (out of range, out of arc,
+// blocked) takes the nearest other enemy it can hit instead, so a swarm launcher isn't idle while the railguns work on a distant target.
+// A mount whose primary is in range and only just outside its arc holds, because the ship is about to swing onto it.
+// FOCUS ONLY turns secondary targets off for that ship.
+function holdForPrimary(s,m,t){if(!t||!t.alive||!t.vis[s.team]||dist(s,t)>mRange(m))return false;const over=Math.abs(wrap(angTo(s,t)-s.a))-s.H.arcs[m.t]*Math.PI/180;return over>0&&over<.7;}
 function fireType(s,type,t){let n=0,alt=null;const amb=gameTime-s.seenAt>2.5&&s.ambOk;
  for(const m of s.mounts){if(m.t!==type)continue;let tt=t;
-  if(mountStatus(s,m,t)!=='ok'){if(m.cd<1||(s.focus&&t&&t.alive))continue;if(!alt)alt=foesOf(s).filter(o=>o!==t&&o.vis[s.team]).sort((a,b)=>dist(s,a)-dist(s,b));tt=alt.find(o=>mountStatus(s,m,o)==='ok');if(!tt)continue;}
+  const st=mountStatus(s,m,t);
+  if(st!=='ok'){if(m.cd<1||(s.focus&&t&&t.alive)||holdForPrimary(s,m,t))continue;if(!alt)alt=foesOf(s).filter(o=>o!==t&&o.vis[s.team]).sort((a,b)=>dist(s,a)-dist(s,b));tt=alt.find(o=>mountStatus(s,m,o)==='ok');if(!tt)continue;
+   if(s.team==='p'&&!s.auto&&t&&t.alive){s.divT=s.divT||{};if(s.divT[type]!==turnN){s.divT[type]=turnN;msg(uname(s)+' · '+WD[type].name.toUpperCase()+'S ON SECONDARY: '+uname(tt),WCOL[type]);}}}
   fireMount(s,m,tt,n,amb);n++;}
  if(n){s.lit=Math.max(s.lit,1.5);if(amb&&!s.ambSaid){s.ambSaid=1;msg(s.team==='p'?uname(s)+' AMBUSH · +50% DAMAGE':'AMBUSHED BY A '+uname(s),'#ffe066');}}
  return n;}
@@ -2474,7 +2482,7 @@ function alertDraw(){if(!alertOn)return;const z=cam.z,sc=(o)=>[camO.x+o.x*z,camO
 function alertShow(b){alertShow.b=b;const foes=ships.filter(o=>o.alive&&o.team==='e'&&o.vis.p&&!o.disabled);
  let h=`<h2>NEW CONTACT</h2><div class="tag">${uname(b)} · RETARGET YOUR SHIPS?</div><p style="font-size:13.5px;opacity:.85">The turn is paused. Pick a target for each ship, or carry on as ordered.</p>`;
  for(const s of fleet.filter(s=>s.alive&&!s.auto&&!s.left)){const R=shipRng(s),opts=foes.filter(o=>dist(s,o)<R*1.5||o===s.tgt).sort((a,c)=>dist(s,a)-dist(s,c)).slice(0,4);
-  h+=`<div class="row"><div class="t"><b>${uname(s)}</b><p>Target: ${s.tgt&&s.tgt.alive?uname(s.tgt)+' · '+Math.round(dist(s,s.tgt)):'none'}${s.focus?' · FOCUS (fires only on its target)':''}</p></div><div>${opts.map(o=>`<button class="btn sm ${o===s.tgt?'gold':'alt'}" data-act="rtgt" data-arg="${fleet.indexOf(s)}:${ships.indexOf(o)}">${o===b?'NEW · ':''}${uname(o)} · ${Math.round(dist(s,o))}${dist(s,o)>R?' (out of range)':''}</button>`).join(' ')}</div></div>`;}
+  h+=`<div class="row"><div class="t"><b>${uname(s)}</b><p>Target: ${s.tgt&&s.tgt.alive?uname(s.tgt)+' · '+Math.round(dist(s,s.tgt)):'none'}${s.focus?' · FOCUS ONLY (fires only on its target)':' · SPLIT FIRE'}</p></div><div>${opts.map(o=>`<button class="btn sm ${o===s.tgt?'gold':'alt'}" data-act="rtgt" data-arg="${fleet.indexOf(s)}:${ships.indexOf(o)}">${o===b?'NEW · ':''}${uname(o)} · ${Math.round(dist(s,o))}${dist(s,o)>R?' (out of range)':''}</button>`).join(' ')}</div></div>`;}
  h+=`<button class="btn" data-act="resume">RESUME</button><button class="btn alt" data-act="rtgtoff">RESUME · STOP ASKING</button>`;
  show(h);}
 // how long since team T last saw ship b, and how far it could have gone since
@@ -2864,7 +2872,7 @@ function start(c,idx){
  // your squadron
  idx.forEach((fi,k)=>{const f=save.fleet[fi],[fx,fy]=FORM[k],s=M==='escort'?buildShip('player',f.lo,o.x-260+fx*.6,-2150+fy*.6,Math.PI/2):buildShip('player',f.lo,(MD.def?-1350:-1550)+fx,py+fy,0);
   s.nm=f.n;s.fi=fi;{const b=offBonus(f);s.cg=(s.cg||0)+b.g;s.ce=(s.ce||0)+b.e;s.cdc=(s.cdc||0)+b.d;const co=offById(f.co);s.cmd=co?oName(co):'';}s.hull=Math.max(1,Math.round(s.maxHull*(1-f.dmg)));s.lastPat=defPat(s);s.ps={k:s.lastPat,ph:'',tm:0,side:k===2?-1:1};
-  s.shAuto=true;s.thrAuto=true;s.act='fire';s.focus=true;s.wps=[];s.ai=mkAI(s,'warden',.72);ships.push(s);fleet.push(s);});
+  s.shAuto=true;s.thrAuto=true;s.act='fire';s.focus=!!f.focus;s.wps=[];s.ai=mkAI(s,'warden',.72);ships.push(s);fleet.push(s);});
  // the opposition, in their empire's colours
  const E=EMP[c.foe],HO=c.foe==='terran';// Concord blue is too close to your own cyan, so their ships fight in hostile red
  const ec=HO?'#ff6b5a':E.col,er=HO?'255,107,90':E.rgb,eg=HO?'red':E.spr;ECOL=ec;ERGB=er;const eS={col:ec,rgb:er,g:eg,torp:'red',miss:eg,bomb:'red',beam:eg,bc:er};
@@ -3271,7 +3279,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='e
 function pause(){prevState=state;state='pause';show(`<h2>PAUSED</h2><div class="tag">${mission.name.toUpperCase()}</div><p style="font-size:13.5px;opacity:.85">${MT[mission.type].d}</p><button class="btn" data-act="resume">RESUME</button><button class="btn alt" data-act="retreatq">RETREAT</button><button class="btn alt" data-act="sndtog" id="sndP">SOUND ${muted?'OFF':'ON'}</button>
  <ul><li>You command up to four ships (within 10 command points). Tap a ship (or its button in the fleet bar) to select it, then give it a course and ONE action. When every ship has orders, ENGAGE. Everyone, friend and enemy, carries out their orders together. The enemy chooses in secret.</li>
  <li>AUTO hands a ship to its own captain. Tap AUTO again, or give it any order, to take it back.</li>
- <li>Tap an enemy, or use ◀ ▶ on the target card, to choose the selected ship's target. FOCUS (the default) keeps its guns on that target only. Switch to FREE and guns that can't bear on the target fire at anything else in reach.</li>
+ <li>Tap an enemy, or use ◀ ▶ on the target card, to choose the selected ship's target. By default ships use SPLIT FIRE: every gun that can bear on the target fires on it, and guns that can't (out of range, out of arc, or blocked) fire at the nearest other enemy they can hit. Guns that are only just out of arc wait for the ship to swing round. Tap SPLIT FIRE to switch a ship to FOCUS ONLY, and every gun waits for its target. Each ship remembers its setting.</li>
  <li>Tap the map to set a course. + WAYPOINT adds up to five stops. Drag a waypoint to move it, tap one to remove it, and tap the last one to choose between sailing through it and braking to a stop there, facing the target.</li>
  <li>No weapon fires through a planet. Use them as cover.</li>
  <li>Weapons: tap a weapon to arm and select it, tap it again to hold it this turn. Each armed weapon shows its range on the map inside its firing arc; the solid line is your shortest-range weapon, the one you have to close to. With a weapon selected, tap an enemy to give that weapon its own target.</li>
@@ -3362,7 +3370,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.18.0';
+var SCR_boot=1;const VERSION='0.18.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3427,7 +3435,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Guided first contract:</b> a new campaign walks you through your first job one step at a time, from picking a contract to course, actions, power and ENGAGE, reading your target, AUTO captains and the results. Skip it any time; run it again from Options</li><li><b>Officer portraits:</b> every officer has a face, drawn from their record, with rank insignia on the collar, grey hair on some senior officers and scars on decorated veterans</li><li><b>Comms:</b> your officers speak up in battle: first orders, kills, a ship in trouble, a ship lost, and the outcome</li><li><b>Haptics:</b> feedback on buttons, ENGAGE, kills, hits and the result (Options › Haptics). On iPhone it needs iOS 18 or later</li><li><b>ENGAGE</b> now has a commit beat: the camera draws a breath out and settles back as the turn begins</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Split fire</b> is now the default: guns that can bear on your target fire on it, and guns that can't reach it (a swarm launcher when the target is at railgun range, say) take the nearest other enemy they can hit. Guns only just out of arc wait for the ship to swing round. A message tells you when a weapon type switches to a secondary target</li><li>Tap <b>SPLIT FIRE</b> on the target card to set a ship to <b>FOCUS ONLY</b>; each ship remembers its setting between battles</li></ul>
+ <p><b>0.18.0</b></p><ul style="margin-top:0"><li><b>Guided first contract:</b> a new campaign walks you through your first job one step at a time, from picking a contract to course, actions, power and ENGAGE, reading your target, AUTO captains and the results. Skip it any time; run it again from Options</li><li><b>Officer portraits:</b> every officer has a face, drawn from their record, with rank insignia on the collar, grey hair on some senior officers and scars on decorated veterans</li><li><b>Comms:</b> your officers speak up in battle: first orders, kills, a ship in trouble, a ship lost, and the outcome</li><li><b>Haptics:</b> feedback on buttons, ENGAGE, kills, hits and the result (Options › Haptics). On iPhone it needs iOS 18 or later</li><li><b>ENGAGE</b> now has a commit beat: the camera draws a breath out and settles back as the turn begins</li></ul>
  <p><b>0.17.1</b></p><ul style="margin-top:0"><li>Sharper title screen: the squadron is drawn at full screen resolution with clean edges and a fine rim light</li><li>While a turn plays, the order deck steps aside and the camera uses the whole screen</li><li>Every kill gets a short slow-motion beat, a firmer camera punch and a flash; the victory and defeat banners now have the screen to themselves</li><li>Stretches of a turn with nobody in contact and nothing in flight play at fast forward</li><li>Small ships are drawn larger when the camera is pulled out; firing arcs are fainter while planning and outline-only while a turn plays</li><li>Fewer, clearer pop-ups: no empty DEALT 0 · TOOK 0, and a contact that blinks in and out says nothing</li><li>Numbers read properly everywhere (1,500 cr, 1:16), reputation changes show what they are now, and a round of wording fixes</li></ul>
  <p><b>0.17.0</b></p><ul style="margin-top:0"><li>A Loveseyland studio ident when the game starts (once per session, tap to skip)</li><li>A proper app icon for the home screen, and a web app manifest</li><li>Standings and the campaign report now have the same header and GALAXY back button as every other screen</li><li>If every officer who could command is lost and you can't afford a recruit, the guild assigns you a captain, so a campaign can't get stuck</li><li>Credit amounts on the results screen now have thousands separators</li></ul>
  <p><b>0.16.5</b></p><ul style="margin-top:0"><li>The opening film, on first launch and any time from WATCH INTRO on the title screen</li></ul>
@@ -3940,12 +3949,12 @@ function syncWP(s){if(s.wps&&s.wps.length){s.wp.x=s.wps[0].x;s.wp.y=s.wps[0].y;}
 function wpTapEnd(){const P=player;if(!P||dragWP<0||dragMoved||!P.wps)return;if(dragWP===P.wps.length-1){P.wpStop=!P.wpStop;msg(P.wpStop?uname(P)+' WILL STOP AT THE LAST WAYPOINT AND FACE ITS TARGET':uname(P)+' WILL SAIL THROUGH THE LAST WAYPOINT','#5fe3ff');}
  else{P.wps.splice(dragWP,1);msg('WAYPOINT REMOVED','#5fe3ff');syncWP(P);}wpPulse=1;}
 function setTarget(P,t){if(P.selW&&P.armed[P.selW]){(P.wtgt=P.wtgt||{})[P.selW]=t;wpPulse=1;msg(WD[P.selW].name.toUpperCase()+'S → '+uname(t),WCOL[P.selW]);return;}
- P.tgt=t;enemy=t;if(P.auto){P.auto=false;updFleetBar(true);}wpPulse=1;msg(uname(P)+' TARGETING '+uname(t)+(P.focus?' · FOCUSED FIRE':''),'#ffe066');}
+ P.tgt=t;enemy=t;if(P.auto){P.auto=false;updFleetBar(true);}wpPulse=1;msg(uname(P)+' TARGETING '+uname(t)+(P.focus?' · FOCUS ONLY':''),'#ffe066');}
 // cycle the selected ship's target through everything you know about
 function cycleTarget(d){const P=player;if(!P||!P.alive)return;if(P.selW){P.selW=null;}const L=ships.filter(o=>o.alive&&o.team==='e'&&(o.vis.p||(o.ctm.p&&ctAge('p',o)<TURN*5))).sort((a,b)=>dist(P,a.vis.p?a:a.ctm.p)-dist(P,b.vis.p?b:b.ctm.p));
  if(!L.length){msg('NO TARGETS IN SIGHT','#ff9a6b');return;}const i=L.indexOf(P.tgt);setTarget(P,L[(i+d+L.length)%L.length]);}
 function updCrs(){const b=$('#crsBtn');if(!b)return;const m=player&&player.alive&&!player.auto&&player.ps.k==='manual'&&state==='plan';b.style.display=m?'':'none';b.classList.toggle('on',addWP);b.textContent=addWP?'TAP MAP':'+ WAYPOINT';
- const f=$('#focusBtn');if(f&&player){f.textContent=player.focus?'FOCUS':'FREE';f.classList.toggle('on',!!player.focus);}}
+ const f=$('#focusBtn');if(f&&player){f.textContent=player.focus?'FOCUS ONLY':'SPLIT FIRE';f.classList.toggle('on',!!player.focus);f.classList.toggle('split',!player.focus);}}
 $('#crsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='plan'||!player)return;if(!player.wps||!player.wps.length){msg('TAP THE MAP TO START A COURSE FIRST','#ff9a6b');return;}if(player.wps.length>=5){msg('FIVE WAYPOINTS AT MOST','#ff9a6b');return;}addWP=!addWP;updCrs();if(addWP)msg('TAP THE MAP TO ADD A WAYPOINT','#5fe3ff');});
 function nextShip(){const L=fleet.filter(s=>s.alive);if(L.length<2)return;const n=L[(L.indexOf(player)+1)%L.length];select(n);msg(uname(n)+(n.auto?' · AUTO':'')+' SELECTED','#ffe066');}
 addEventListener('keydown',e=>{if(!player||!(state==='plan'||state==='exec'||state==='pause'))return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
@@ -3955,7 +3964,7 @@ $('#shipSw').addEventListener('pointerdown',e=>{const b=e.target.closest('.sw');
 $('#retBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='plan'||state==='exec')act('retreatq');});
 $('#tPrev').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget(-1);});
 $('#tNext').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cycleTarget(1);});
-$('#focusBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!player)return;player.focus=!player.focus;updCrs();msg(player.focus?uname(player)+' FIRES ONLY ON ITS TARGET':uname(player)+' FIRES ON ANYTHING IN REACH, TARGET FIRST','#ffe066');});
+$('#focusBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!player)return;player.focus=!player.focus;{const f=save.fleet[player.fi];if(f)f.focus=player.focus||undefined;}updCrs();msg(player.focus?uname(player)+' · FOCUS ONLY: EVERY GUN ON THE TARGET, NOTHING ELSE':uname(player)+' · SPLIT FIRE: GUNS THAT CAN\u2019T REACH THE TARGET TAKE OTHERS','#ffe066');});
 // two fingers zoom the battle map; the first finger's tap is undone so a pinch never moves your ship
 const ptrs=new Map();let pinch=null,undo=null,panDrag=null;
 function snapOrders(){if(!player)return null;return{p:player,wps:(player.wps||[]).map(w=>({x:w.x,y:w.y})),wpStop:player.wpStop,wp:{x:player.wp.x,y:player.wp.y},wpDone:player.wpDone,ps:Object.assign({},player.ps),tgt:player.tgt,foldTo:player.foldTo,auto:player.auto,thrAuto:player.thrAuto};}
@@ -7477,7 +7486,7 @@ const STEPS=[
  {ph:'battle',when:()=>state==='plan',sel:'#power',t:'POWER',x:()=>`Slide power between <b>engines</b>, <b>weapons</b> and <b>shields</b>. Weapons-heavy hits harder; shields-heavy lasts longer.`},
  {ph:'battle',when:()=>state==='plan',sel:'#engBtn',t:'ENGAGE',x:()=>`When every ship has its orders, <b>tap ENGAGE</b>.`,done:()=>state==='exec',wait:'TAP ENGAGE'},
  {ph:'battle',when:()=>state==='exec',nodim:1,small:1,t:'BOTH SIDES MOVE',x:()=>`Everyone acts at once. Your guns fire on their own whenever something is in arc and in range.`,done:()=>state==='plan'&&turnN>=2,wait:'WATCH'},
- {ph:'battle',when:()=>state==='plan'&&turnN>=2,delay:500,sel:'#enemyCard',t:'YOUR TARGET',x:()=>`Top right is your target. <b>F S A P</b> are its shields: fore, starboard, aft and port. Turn to hit a face that's down. <b>FOCUS</b> picks which system your guns aim for; the arrows change target.`},
+ {ph:'battle',when:()=>state==='plan'&&turnN>=2,delay:500,sel:'#enemyCard',t:'YOUR TARGET',x:()=>`Top right is your target. <b>F S A P</b> are its shields: fore, starboard, aft and port. Turn to hit a face that's down. The arrows change target. <b>SPLIT FIRE</b> lets guns that can't reach this target shoot at others; tap it for <b>FOCUS ONLY</b>.`},
  {ph:'battle',when:()=>state==='plan',sel:'#fleet',alt:'#pCard',t:'AUTO CAPTAINS',x:()=>`Each ship has a tab. Switch it to <b>AUTO</b> and its captain fights it for you, so you can command just your flagship.`},
  {ph:'battle',when:()=>state==='plan',t:'OVER TO YOU',x:()=>`That's everything you need. Finish the job. If it goes badly, <b>RETREAT</b> at the top pulls you out with your ships intact.`},
  {ph:'result',sel:'#scrBox',delay:900,t:'AFTER EVERY CONTRACT',x:()=>`Your pay, salvage and repairs, and how each empire feels about you now. Work for an empire and it likes you more; its enemies like you less.`},

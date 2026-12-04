@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.18.0
+Version 0.18.1
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -128,6 +128,10 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Winning:** Conquest (an empire allied with you, at +50, holds 45% of the galaxy) or Balance of Power (after 10 contracts, two or more allied empires each hold at least 20%, together 55%).
 
 Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
+
+## Split fire
+
+Each ship has a primary target. With SPLIT FIRE (the default), every mount that can bear on the primary fires on it, and mounts that can't (out of range, out of arc, blocked) fire at the nearest other enemy they can hit. A mount whose primary is in range and less than about 40° outside its arc holds, because the ship is about to swing onto it. FOCUS ONLY, toggled on the target card, keeps every gun on the primary. The setting is saved per ship (`focus` on the fleet record). Per-weapon-type targets set by arming a weapon and tapping an enemy still take priority.
 
 ## The guided first contract
 
