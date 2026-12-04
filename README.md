@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.16.5
+Version 0.17.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -140,6 +140,8 @@ Winning plays a short victory sequence (fireworks in your allies' colours, your 
 - `index.html`: the whole game in one file (HTML, CSS and JavaScript, no build step).
 
 - `music/`: the two recorded music tracks (AAC).
+
+- `icons/`: the app icon at 1024 (App Store), 512, 192, 180 (iPhone home screen) and 32 pixels. `manifest.webmanifest` points at them.
 
 - `privacy.html`: the privacy policy and support page, at jdc001.github.io/Starships/privacy.html (use this URL for the App Store listing). The game's Privacy Policy screen carries the same policy.
 
