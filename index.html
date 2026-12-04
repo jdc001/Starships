@@ -230,7 +230,7 @@ ul{padding-left:18px;margin:10px 0 0;font-size:13px;line-height:1.55;opacity:.85
  --cy:#5fe3ff;--cy-rgb:95,227,255;--am:#ffb347;--am-rgb:255,179,71;--gold:#ffe066;--gold-rgb:255,224,102;
  --ok:#7dffb0;--warn:#ff9a6b;--bad:#ff5a4a;--neb:#c9a8ff;
  --f-ui:"B612",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
- --f-num:"B612 Mono",ui-monospace,Menlo,"SF Mono",Consolas,monospace;
+ --f-num:"B612",ui-monospace,Menlo,"SF Mono",Consolas,monospace;
  --f-display:"Michroma","B612",ui-sans-serif,sans-serif;
  --r:3px;--r-lg:5px;
  --ease:cubic-bezier(.2,.8,.2,1);--t-fast:120ms;--t:200ms;--t-slow:420ms;
@@ -767,7 +767,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #gbot .ct .thr{font-family:var(--f-ui);font-weight:700;font-size:9.5px;letter-spacing:.16em;padding:2px 6px 1px;border-radius:2px;background:rgba(0,0,0,.25)}
 #gbot .ct .stars{font-size:11px;letter-spacing:.12em;color:var(--gold)}
 #gbot .ct .gal-rd{font-size:11.5px;font-variant-numeric:tabular-nums}
-.gal-cm{margin:0 -.28em 0 -.2em}
+.gal-cm{margin:0}
 #gbot .ct .gal-flag{font-weight:700;font-size:10px;letter-spacing:.12em;color:var(--gold)}
 #gbot .ct .gal-flag.bad{color:var(--bad)}
 #gbot .ct .gal-go{position:absolute;right:11px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--cc);border-top:1.5px solid var(--cc);transform:translateY(-50%) rotate(45deg);opacity:.9}
@@ -1615,8 +1615,8 @@ const PAT={
  orbit:{code:'BETA',lab:'ORBIT',name:'Broadside Orbit'},
  lance:{code:'GAMMA',lab:'LANCE',name:'Lance'},
  evade:{code:'OMEGA',lab:'EVADE',name:'Evasive Pattern'},
- about:{code:'HELM',lab:'ABOUT',name:'Coming About'},
- hold:{code:'HELM',lab:'STOP',name:'Full Stop'}
+ about:{code:'HARD',lab:'ABOUT',name:'Coming About'},
+ hold:{code:'FULL',lab:'STOP',name:'Full Stop'}
 };
 const PORDER=['strafe','orbit','lance','evade','about','hold'];
 const ACT={
@@ -2487,7 +2487,7 @@ function setPat(s,k,say){
  else s.ps={k,ph:'',tm:0,side:old.side};
  if(k!=='manual'&&k!=='about'&&!s.ai)s.lastPat=k;
  if(s===player)updOrders();
- if(say&&PAT[k]){if(s===player)msg(uname(s)+' · '+(PAT[k].code!=='HELM'?'PATTERN '+PAT[k].code+' · ':'')+PAT[k].name.toUpperCase(),'#ffe066');
+ if(say&&PAT[k]){if(s===player)msg(uname(s)+' · '+((k!=='about'&&k!=='hold')?'PATTERN '+PAT[k].code+' · ':'')+PAT[k].name.toUpperCase(),'#ffe066');
   else if(s.team==='e'&&s.vis.p&&s.tgt===player)msg(uname(s)+' · '+PAT[k].name.toUpperCase(),ECOL);}
 }
 // one helm step of a tactical pattern: returns where to steer and how hard
@@ -2784,7 +2784,7 @@ function endTurn(){
  if(player&&!player.alive)selectNext();
  buildActs();
  const dl=Math.round(teamDealt('p')-tStart.d),tk=Math.round(teamDealt('e')-tStart.t);
- msg(`DEALT ${dl} · TOOK ${tk}`,dl>=tk?'#7dffb0':'#ff9a6b');
+ if(dl||tk)msg(`DEALT ${dl} · TOOK ${tk}`,dl>=tk?'#7dffb0':'#ff9a6b');
  if(player&&player.ps.k==='about')updOrders();
  updFleetBar(true);updCrs();
 }
@@ -2959,7 +2959,7 @@ function endBattle(r){
  <div class="stats">${row('Battle time',`${t/60|0}:${String(t%60).padStart(2,'0')}`)}${row('Damage dealt',Math.round(teamDealt('p')))}${row('Damage taken',Math.round(teamDealt('e')))}
  ${m.type==='convoy'?row('Freighters destroyed',(m.kills||0)+' of 3'):''}${m.type==='escort'?row('Freighters lost',(m.lostF||0)+' of 3'):''}
  ${row(win?'Contract pay':'Partial pay','<span class="cr">+'+(earned-pat).toLocaleString()+' cr</span>')}${upk?row('Upkeep','<span class="cr" style="color:#ff9a6b">−'+upk.toLocaleString()+' cr</span>'):''}${hp?row('Holdings pay','<span class="cr">+'+hp.toLocaleString()+' cr</span> · '+hn+' system'+(hn>1?'s':'')):''}${sk.length?row('Salvage pay','<span class="cr">+'+salv+' cr</span> · '+sk.length+' ship'+(sk.length>1?'s':'')+(win?'':' (half, you lost the field)')):''}${pat?row('Patronage','<span class="cr">+'+pat+' cr</span>'):''}${row('Balance','<span class="cr" id="rbal">'+save.credits.toLocaleString()+' cr</span>')}
- ${ch.map(([e,d])=>row(`<span style="color:${EMP[e].col}">${EMP[e].name}</span>`,`${d>0?'+':''}${d} → ${repOf(e)}`)).join('')}</div>
+ ${ch.map(([e,d])=>{const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);return row(`<span style="color:${EMP[e].col}">${EMP[e].name}</span>`,`<b class="num" style="color:${d>=0?'#7dffb0':'#ff8a6b'}">${sg(d)}</b> <span style="opacity:.55">· now</span> <span class="num">${sg(repOf(e))}</span>`);}).join('')}</div>
  <div id="rlines" style="margin-bottom:12px">${resLines()}</div>
  <div style="font-size:13px;line-height:1.6;opacity:.85">${news.join('<br>')}</div>
  ${won?`<div class="row cur" style="margin-top:10px"><b style="color:#ffe066">${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`You broke the grand alliance and stormed their capital. The ${EMP[won.e[0]].name} and you stand unchallenged.`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`} You can keep playing or start a new campaign from Standings.</p></div>`:''}
@@ -3362,12 +3362,13 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.17.0';
+var SCR_boot=1;const VERSION='0.17.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
 function slotSummary(d){if(!d||!d.g)return'Empty';const top=EORD.slice().sort((a,b)=>(d.g.rep[b]||0)-(d.g.rep[a]||0))[0];
- const fl=d.fleet||(d.lo?[{lo:d.lo}]:[]);return`${fl.length} ship${fl.length===1?'':'s'}${fl[0]?' ('+fl.map(f=>HULLS[f.lo.hull]?HULLS[f.lo.hull].tn:'?').slice(0,3).join(', ')+')':''} · ${d.g.n} contracts · closest to the ${EMP[top].short}`;}
+ const fl=d.fleet||(d.lo?[{lo:d.lo}]:[]);const nm=fl.map(f=>HULLS[f.lo.hull]?HULLS[f.lo.hull].name:'?'),more=nm.length>3?' +'+(nm.length-3):'';
+ return`${fl.length} ship${fl.length===1?'':'s'}${nm.length?' · '+nm.slice(0,3).join(', ')+more:''} · ${d.g.n} contract${d.g.n===1?'':'s'} · closest to the ${EMP[top].short}`;}
 function fmtDate(t){try{return new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return'';}}
 function sanitize(s){if(!s||!s.g||!s.g.own||s.g.own.length!==SECT.length)return null;s=migrate(s);if(!s)return null;s.g.offers={};return s;}
 let titleBack='title',lineup=null;
@@ -3426,7 +3427,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>A Loveseyland studio ident when the game starts (once per session, tap to skip)</li><li>A proper app icon for the home screen, and a web app manifest</li><li>Standings and the campaign report now have the same header and GALAXY back button as every other screen</li><li>If every officer who could command is lost and you can't afford a recruit, the guild assigns you a captain, so a campaign can't get stuck</li><li>Credit amounts on the results screen now have thousands separators</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Sharper title screen: the squadron is drawn at full screen resolution with clean edges and a fine rim light</li><li>While a turn plays, the order deck steps aside and the camera uses the whole screen</li><li>Every kill gets a short slow-motion beat, a firmer camera punch and a flash; the victory and defeat banners now have the screen to themselves</li><li>Stretches of a turn with nobody in contact and nothing in flight play at fast forward</li><li>Small ships are drawn larger when the camera is pulled out; firing arcs are fainter while planning and outline-only while a turn plays</li><li>Fewer, clearer pop-ups: no empty DEALT 0 · TOOK 0, and a contact that blinks in and out says nothing</li><li>Numbers read properly everywhere (1,500 cr, 1:16), reputation changes show what they are now, and a round of wording fixes</li></ul>
+ <p><b>0.17.0</b></p><ul style="margin-top:0"><li>A Loveseyland studio ident when the game starts (once per session, tap to skip)</li><li>A proper app icon for the home screen, and a web app manifest</li><li>Standings and the campaign report now have the same header and GALAXY back button as every other screen</li><li>If every officer who could command is lost and you can't afford a recruit, the guild assigns you a captain, so a campaign can't get stuck</li><li>Credit amounts on the results screen now have thousands separators</li></ul>
  <p><b>0.16.5</b></p><ul style="margin-top:0"><li>The opening film, on first launch and any time from WATCH INTRO on the title screen</li></ul>
  <p><b>0.16.4</b></p><ul style="margin-top:0"><li>Campaign ranks now follow the officers' ranks, from Captain through Colonel to General, with two legacy titles above that: Hero of the Spiral and Legend of the Six Empires</li><li>The campaign report shows the full rank ladder with the points each rank needs, and a bar of where your points came from</li></ul>
  <p><b>0.16.3</b></p><ul style="margin-top:0"><li><b>Victory:</b> winning the campaign now plays a victory sequence, with fireworks in your allies' colours and your squadron passing in review, then opens a full campaign report</li><li><b>Campaign report:</b> your rank and score, the campaign in numbers, highlights (best contract, biggest battle, flagship, most decorated officer), your record by contract type, the galaxy at the end, and how this campaign compares with your average and best. Every won campaign is kept on the device so the next one can be measured against it. Open it again any time from Standings</li><li>The game now keeps detailed statistics for each campaign</li></ul>
@@ -4841,7 +4843,8 @@ function drawShip(s){
  if(s.fixed){drawStruct(s);return;}
  const js=jumpScale(s);if(js<=.01)return;
  const al=shipAlpha(s),D=DES[s.style][s.hk],sp=hullSprite(s.style,s.hk,s.S.rgb),t=s.tgt,st=VFX_st(s),cl=isOn(s,'cloak'),shown=s.team==='p'||s.vis.p,tn=VFX_T.now,A=al*Math.min(1,js*1.4);
- ctx.save();ctx.globalAlpha=A;ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.scale(s.scale*(s.jump?js*(.6+.4*js):1),s.scale*(s.jump?js:1));
+ const mg=typeof SS_mag==='function'?SS_mag(s):1;
+ ctx.save();ctx.globalAlpha=A;ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.scale(mg*s.scale*(s.jump?js*(.6+.4*js):1),mg*s.scale*(s.jump?js:1));
  // at fleet scale a hull is 12-25 px: a soft pool of its own colour under it and a hairline rim keep it readable
  const sm=clamp((30-48*s.scale*VFX_z)/18,0,1);
  if(s.alive&&!cl&&!isOn(s,'phase')){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=A*(.1+.34*sm);const gw=62+26*sm,gh=44+22*sm;ctx.drawImage(VFX_glow(s.S.rgb),-gw/2,-gh/2,gw,gh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A;}
@@ -5036,7 +5039,7 @@ function VFX_frame(){
   const A=P.H.arcs,rg=WTYPES.filter(k=>P.armed[k]&&P.mounts.some(m=>m.t===k)).map(k=>({k,r:Math.max(...P.mounts.filter(m=>m.t===k).map(mRange)),arc:(A[k]||180)*Math.PI/180})).sort((a,b)=>b.r-a.r);
   const shortest=rg.length?rg[rg.length-1].k:null;
   for(const w of rg){const main=w.k===shortest,sel=w.k===P.selW,col=w.k==='torp'?tvOf(P.mounts.find(m=>m.t==='torp')).col:WCOL[w.k],full=w.arc>=Math.PI*.99,a0=P.a-w.arc,a1=P.a+w.arc;
-   ctx.globalAlpha=sel?.11:main?.06:.025;ctx.fillStyle=col;ctx.beginPath();if(full)ctx.arc(P.x,P.y,w.r,0,TAU);else{ctx.moveTo(P.x,P.y);ctx.arc(P.x,P.y,w.r,a0,a1);ctx.closePath();}ctx.fill();
+   ctx.globalAlpha=state==='exec'?0:sel?.06:main?.028:0;ctx.fillStyle=col;ctx.beginPath();if(full)ctx.arc(P.x,P.y,w.r,0,TAU);else{ctx.moveTo(P.x,P.y);ctx.arc(P.x,P.y,w.r,a0,a1);ctx.closePath();}ctx.fill();
    ctx.strokeStyle=col;
    if(!full){ctx.globalAlpha=sel?.5:main?.34:.16;ctx.lineWidth=h1;ctx.beginPath();ctx.moveTo(P.x+Math.cos(a0)*w.r,P.y+Math.sin(a0)*w.r);ctx.lineTo(P.x,P.y);ctx.lineTo(P.x+Math.cos(a1)*w.r,P.y+Math.sin(a1)*w.r);ctx.stroke();}
    ctx.globalAlpha=sel?.95:main?.75:.36;ctx.lineWidth=(sel?2:main?1.5:1)*h1;ctx.setLineDash(main||sel?[]:[8*h1,8*h1]);ctx.beginPath();if(full)ctx.arc(P.x,P.y,w.r,0,TAU);else ctx.arc(P.x,P.y,w.r,a0,a1);ctx.stroke();ctx.setLineDash([]);
@@ -5143,7 +5146,7 @@ function VFX_frame(){
  for(const n of nebulae){ctx.globalAlpha=.9;ctx.drawImage(n.img,n.x-n.img.width/2,n.y-n.img.height/2);}ctx.globalAlpha=1;
  // markers that stay readable when zoomed far out
  const tiny=(s,col)=>{if(s.rad*z>=2.7||s.fixed)return;const q=5.5*h1,c=Math.cos(s.a),n=Math.sin(s.a);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(s.x+c*q*1.5,s.y+n*q*1.5);ctx.lineTo(s.x-c*q-n*q*.9,s.y-n*q+c*q*.9);ctx.lineTo(s.x-c*q*.4,s.y-n*q*.4);ctx.lineTo(s.x-c*q+n*q*.9,s.y-n*q-c*q*.9);ctx.closePath();ctx.fill();};
- fleet.forEach((s,i)=>{if(!s.alive)return;const sel=s===P,r=Math.max(s.rad+8,14*h1),col=sel?'255,224,102':'95,227,255';
+ fleet.forEach((s,i)=>{if(!s.alive)return;const sel=s===P,r=Math.max(s.rad*(typeof SS_mag==='function'?SS_mag(s):1)+8,14*h1),col=sel?'255,224,102':'95,227,255';
   const near=s.rad*z>20;ctx.strokeStyle=`rgba(${col},${sel?(near?.6:.95):near?.16:.42})`;ctx.lineWidth=(sel&&!near?1.6:1)*h1;ctx.beginPath();ctx.arc(s.x,s.y,r,0,TAU);ctx.stroke();
   ctx.lineWidth=(sel?1.6:1)*h1;ctx.strokeStyle=`rgba(${col},${sel?.95:.7})`;ctx.beginPath();for(let k=0;k<4;k++){const a=k*Math.PI/2,c=Math.cos(a),n=Math.sin(a);ctx.moveTo(s.x+c*(r-4*h1),s.y+n*(r-4*h1));ctx.lineTo(s.x+c*(r+4*h1),s.y+n*(r+4*h1));}ctx.stroke();
   tiny(s,`rgb(${col})`);VFX_obst(s.x,s.y,r*z+3);
@@ -5152,7 +5155,7 @@ function VFX_frame(){
   if(!e.vis.p&&e.ctm.p&&!e.fixed){const age=ctAge('p',e);if(age>TURN*5)continue;const c=e.ctm.p,R=ctRad('p',e);ctx.strokeStyle=`rgba(${ERGB},${isT?.7:.4})`;ctx.lineWidth=(isT?1.4:1)*h1;ctx.setLineDash([6*h1,6*h1]);ctx.beginPath();ctx.arc(c.x,c.y,R,0,TAU);ctx.stroke();ctx.setLineDash([]);
    VFX_lab(e,c.x,c.y-R,0,-11,(isT?'TARGET · ':'')+'LAST CONTACT '+Math.round(age)+'s',`rgb(${ERGB})`,'n',isT?8:6,.85,1);
    ctx.lineWidth=h1;ctx.strokeStyle=`rgba(${ERGB},.8)`;ctx.beginPath();ctx.moveTo(c.x-6*h1,c.y);ctx.lineTo(c.x+6*h1,c.y);ctx.moveTo(c.x,c.y-6*h1);ctx.lineTo(c.x,c.y+6*h1);ctx.stroke();}
-  else if(e.vis.p&&!isOn(e,'cloak')&&!e.jump){const r=Math.max(e.rad+22,16*h1);ctx.strokeStyle=`rgba(${ERGB},${isT?.95:.55})`;ctx.lineWidth=(isT?1.8:1)*h1;
+  else if(e.vis.p&&!isOn(e,'cloak')&&!e.jump){const r=Math.max(e.rad*(typeof SS_mag==='function'?SS_mag(e):1)+14,16*h1);ctx.strokeStyle=`rgba(${ERGB},${isT?.95:.55})`;ctx.lineWidth=(isT?1.8:1)*h1;
    ctx.beginPath();for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;ctx.moveTo(e.x+Math.cos(a-.26)*r,e.y+Math.sin(a-.26)*r);ctx.arc(e.x,e.y,r,a-.26,a+.26);}
    if(isT)for(let i=0;i<4;i++){const a=i*Math.PI/2,c=Math.cos(a),n=Math.sin(a);ctx.moveTo(e.x+c*(r-5*h1),e.y+n*(r-5*h1));ctx.lineTo(e.x+c*(r+2*h1),e.y+n*(r+2*h1));}ctx.stroke();
    tiny(e,ECOL);VFX_obst(e.x,e.y,r*z+2);
@@ -5226,10 +5229,10 @@ function updHUD(){
  if(state==='galaxy')return;if(!player||++hf%3)return;
  const T=player.tgt&&player.tgt.alive?player.tgt:null;enemy=T;
  const pc=player.hull/player.maxHull;
- HUD_put($('#pName'),'html','<b>'+HUD_esc((player.nm||'').toUpperCase())+'</b><em> · '+HUD_esc(player.H.tn.toUpperCase())+'</em>');
+ HUD_put($('#pName'),'html','<b>'+HUD_esc((player.nm||'').toUpperCase())+'</b><em> · '+HUD_esc((player.H.name||player.H.tn).toUpperCase())+'</em>');
  HUD_put($('#pBar'),'width',Math.max(0,pc*100)+'%');HUD_put($('#pBar'),'background',pc<.3?'#ff5a4a':'var(--cy)');HUD_put($('#pHp'),'text',Math.max(0,Math.round(pc*100))+'%');
  HUD_put($('#pCard'),'.HUD_low',pc<.3);
- if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;HUD_put($('#eName'),'text',uname(T));HUD_put($('#eBar'),'width',Math.max(0,ec*100)+'%');HUD_put($('#eHp'),'text',sv?Math.max(0,Math.round(ec*100))+'%':'??');}
+ if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;HUD_put($('#eName'),'text',T.ace||T.team==='p'?uname(T):((T.emp?EMP[T.emp].short.toUpperCase()+' ':'')+String(T.H.name||T.H.cls||'').toUpperCase()));HUD_put($('#eBar'),'width',Math.max(0,ec*100)+'%');HUD_put($('#eHp'),'text',sv?Math.max(0,Math.round(ec*100))+'%':'??');}
  else{HUD_put($('#eName'),'text','NO TARGET');HUD_put($('#eBar'),'width','0%');HUD_put($('#eHp'),'text','');}
  HUD_put($('#enemyCard'),'.HUD_none',!T);HUD_put($('#enemyCard'),'--HUD-c',ERGB);
  const seen=ships.filter(s=>s.alive&&s.team==='e'&&s.vis.p&&!s.known).length,nb=inNeb(player);
@@ -5782,7 +5785,7 @@ function newGame(){SCR_next='newgame';
  ${hasGame()?'<p class="scr-warn"><b>Starting a new campaign replaces your current one. Save it to a slot first if you want to keep it.</b></p>':''}
  <div class="scr-facs">${EORD.map((e,i)=>{const E=EMP[e];return`<button class="scr-fac" data-act="startgame" data-arg="${e}" style="--ec:${E.col};--er:${E.rgb};--i:${i}">
   <span class="scr-fac-sig">${SCR_sigil(e,40)}</span>
-  <span class="scr-fac-main"><b class="scr-fac-n">${E.name.toUpperCase()}</b><span class="scr-fac-cap">CAPITAL <b>${CAPS[e].toUpperCase()}</b>${e==='terran'?' · home of Sol':''}</span>
+  <span class="scr-fac-main"><b class="scr-fac-n">${E.name.toUpperCase()}</b><span class="scr-fac-cap">CAPITAL <b>${CAPS[e].toUpperCase()}</b></span>
   <span class="scr-fac-bio">${E.bio}</span>
   <span class="scr-fac-un"><em>Unlocks</em> ${SCR_unlocks(e).map(([nm,r])=>`<span>${nm} <i class="num">(${r})</i></span>`).join('')}</span></span>
   <span class="scr-fac-go">HOME PORT ›</span></button>`;}).join('')}</div>
@@ -5824,7 +5827,7 @@ function SCR_hero(f,i){const lo=f.lo,H=HULLS[lo.hull],pct=f.wreck?0:Math.round(1
  <div class="scr-cond"><span>HULL</span><div class="scr-condbar"><i style="width:${pct}%;background:${cc}"></i></div><b class="num" style="color:${cc}">${pct}%</b></div>
  <p class="scr-desc">${H.desc}</p>
  ${statBars(H)}
- <div class="scr-kv"><span>Hull <b class="num">${pct}%</b></span><span>Value <b class="num">${loValue(lo).toLocaleString()}</b></span><span>Sensors <b class="num">${Math.round((H.sens||1)*100)}%</b></span></div>
+ <div class="scr-kv"><span>Value <b class="num">${loValue(lo).toLocaleString()}</b></span><span>Command <b class="num">${CP[H.role]}/${CPMAX}</b></span><span>Modules <b class="num">${lo.mods.length} of ${H.mods}</b></span></div>
  <div class="scr-acts"><button class="btn alt sm" data-act="rename" data-arg="${i}">RENAME</button>${f.wreck?`<button class="btn gold sm" data-act="salvage" data-arg="${i}" ${salvageCost(f)>save.credits?'disabled':''}>SALVAGE AND REBUILD · ${salvageCost(f).toLocaleString()} cr</button>`:f.dmg>.005?`<button class="btn gold sm" data-act="repair" data-arg="${i}" ${repairCost(f)>save.credits?'disabled':''}>REPAIR · ${repairCost(f).toLocaleString()} cr</button>`:'<span class="scr-okline">Fully repaired</span>'}
  <button class="btn alt sm" data-act="sellship" ${save.fleet.length<2?'disabled':''}>${f.wreck?'SCRAP':'SELL'} · +${sellVal(f).toLocaleString()} cr</button></div></section>`;}
 // wide fit-out: the ship as a schematic, each fitted mount called out from its own hardpoint (Jeff's HP table)
@@ -6048,17 +6051,19 @@ function* SCR_bakeG(W,H,D){
  const loc=(dx,dy)=>{const l=Math.hypot(dx,dy)||1,c=Math.cos(-ang),s=Math.sin(-ang);return[(dx*c-dy*s)/l,(dx*s+dy*c)/l];};
  for(let i=0;i<defs.length;i++){const[hk,fx,fy,sc]=defs[i];let sp=null;try{sp=hullSprite('line',hk,'95,227,255');}catch(e){}if(!sp||!sp.c){yield;continue;}
   yield;
-  const px=u*sc*2,w=Math.ceil(px*D),m=SCR_cv(w,w),mx=m.getContext('2d');mx.drawImage(sp.c,0,0,w,w);
-  try{const id=mx.getImageData(0,0,w,w),d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>150?255:0;mx.putImageData(id,0,0);}catch(e){}
+  const px=u*sc*2,w=Math.ceil(px*D);
+  // bake the hull at (or above) its on-screen size so it stays sharp, and keep its soft edge
+  try{const K=Math.max(6,Math.ceil(w*1.25/64));if(K>6){const hi=ART_bake(ART_hullOpts('line',hk,'95,227,255',K,64,64));if(hi&&hi.c)sp={c:hi.c};}}catch(e){}
+  const m=SCR_cv(w,w),mx=m.getContext('2d');mx.imageSmoothingQuality='high';mx.drawImage(sp.c,0,0,w,w);
   const c=SCR_cv(w,w),s=c.getContext('2d'),L=loc(T.sx-W*fx,T.sy-H*fy),F=loc(-.55,1),tmp=SCR_cv(w,w),tx=tmp.getContext('2d');
   // the plated hull, in shadow
-  s.drawImage(m,0,0);s.globalCompositeOperation='source-in';s.drawImage(sp.c,0,0,w,w);s.globalCompositeOperation='source-atop';s.fillStyle='rgba(3,6,14,.74)';s.fillRect(0,0,w,w);
+  s.imageSmoothingQuality='high';s.drawImage(sp.c,0,0,w,w);s.globalCompositeOperation='source-atop';s.fillStyle='rgba(3,6,14,.74)';s.fillRect(0,0,w,w);
   // broad light across the plating
   let gg=s.createLinearGradient(w/2-L[0]*w*.3,w/2-L[1]*w*.3,w/2+L[0]*w*.42,w/2+L[1]*w*.42);gg.addColorStop(0,'rgba(255,214,160,0)');gg.addColorStop(1,'rgba(255,214,160,.3)');s.fillStyle=gg;s.fillRect(0,0,w,w);
   gg=s.createLinearGradient(w/2-F[0]*w*.2,w/2-F[1]*w*.2,w/2+F[0]*w*.4,w/2+F[1]*w*.4);gg.addColorStop(0,'rgba(70,130,255,0)');gg.addColorStop(1,'rgba(70,130,255,.2)');s.fillStyle=gg;s.fillRect(0,0,w,w);
   // edge light: the part of the silhouette that a copy nudged away from the light does not cover
   const rim=(V,wd,col,al)=>{tx.globalCompositeOperation='source-over';tx.clearRect(0,0,w,w);tx.drawImage(m,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(m,-V[0]*wd,-V[1]*wd);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,w,w);s.globalCompositeOperation='lighter';s.globalAlpha=al;s.drawImage(tmp,0,0);s.globalAlpha=1;};
-  rim(F,w/30,'rgb(70,140,255)',.5);rim(L,w/24,'rgb(255,190,120)',.42);rim(L,Math.max(1.2*D,w/90),'rgb(255,240,214)',.95);
+  rim(F,Math.max(D,w/110),'rgb(70,140,255)',.45);rim(L,Math.max(D,w/95),'rgb(255,190,120)',.35);rim(L,Math.max(.8*D,w/220),'rgb(255,240,214)',.8);
   let eng=[[-16,0]];try{eng=DES.line[hk].eng||eng;}catch(e){}
   T.ships.push({c,px,x:W*fx,y:H*fy,ph:i*2.1,eng:eng.map(([ex,ey])=>[ex*px/64,ey*px/64]),k:sc,r:T.now});}
 }
@@ -6766,7 +6771,8 @@ function onKill(s){
   punches.push({x:s.x,y:s.y,t0:now,dur:2100,att:.38,amp:.13,pull:.42,cap:110,w:3.2});
  }else{
   slug(`<b>${mine?'LOST':'KILL'}</b><span><strong style="color:${ncol}">${nm}</strong>${W<430?'':'<i>DESTROYED</i>'}</span>`,2300,col);
-  punches.push({x:s.x,y:s.y,t0:now,dur:620,att:.16,amp:.05,pull:.2,cap:46,w:10});
+  punches.push({x:s.x,y:s.y,t0:now,dur:780,att:.16,amp:.09,pull:.3,cap:64,w:9});
+  try{const [fx,fy]=w2s(s.x,s.y),f=mk('CIN_flash','',under);f.style.setProperty('--fx',fx.toFixed(0)+'px');f.style.setProperty('--fy',fy.toFixed(0)+'px');f.style.filter='opacity(.38)';at(920,()=>f.remove(),'kill');}catch(e){}
  }
 }
 SS_on('kill',d=>{if(d&&d.ship)onKill(d.ship);});
@@ -7210,6 +7216,65 @@ INTRO_el.addEventListener('click',e=>e.stopPropagation());
 addEventListener('keydown',e=>{if(!INTRO.on)return;if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(INTRO_el.classList.contains('gate')&&e.key!=='Escape')INTRO_play();else INTRO_close();}},true);
 document.getElementById('scrBox').addEventListener('click',e=>{const b=e.target.closest('[data-act="intro"]');if(!b)return;e.stopPropagation();INTRO_open(false);},true);
 try{if(!localStorage.getItem(INTRO.key))INTRO_open(true);}catch(e){}
+</script>
+
+<style>
+/* ---------- 85-polish ---------- */
+/* while a turn plays, the order deck steps aside so the battle has the screen; it returns for planning */
+#hud #pats,#hud #acts,#hud #thr,#hud #power,#hud #shw{transition:opacity .26s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+#hud.exec #pats,#hud.exec #acts,#hud.exec #thr,#hud.exec #power,#hud.exec #shw{opacity:0!important;transform:translateY(16px);pointer-events:none}
+#hud.exec #HUD_coach{opacity:0;pointer-events:none}
+#SS_ff{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:30;font:700 9.5px var(--f-ui,ui-monospace);letter-spacing:.24em;color:#7dffb0;
+ padding:3px 9px;border:1px solid rgba(125,255,176,.35);border-radius:3px;background:rgba(6,14,12,.72);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#SS_ff.on{opacity:1}
+/* phone sizes: the player card keeps the ship's name and drops the class */
+@media (max-height:520px),(max-width:520px){#hud #pName em{display:none}}
+/* the battle is decided: clear the deck and the log so the banner stands alone */
+#hud.SS_end #pats,#hud.SS_end #acts,#hud.SS_end #thr,#hud.SS_end #power,#hud.SS_end #engRow,#hud.SS_end #wcol{opacity:0!important;pointer-events:none;transition:opacity .4s}
+#hud.SS_end{opacity:0!important;transition:opacity .45s ease .2s;pointer-events:none}
+#hud.SS_end~#msg,#hud.SS_end #msg{opacity:0;transition:opacity .3s}
+body.SS_endb #CIN_lane .CIN_slug{opacity:0!important;transition:opacity .25s}
+</style>
+<script data-mod="85-polish">
+// ===== 85-polish: presentation only. Nothing here changes what the simulation decides.
+// small hulls are drawn up to 1.6x larger when the camera is pulled out, so a ship never reads as a speck
+function SS_mag(s){try{if(!s||s.fixed)return 1;const px=s.rad*(typeof VFX_z==='number'?VFX_z:1);return px>=17?1:Math.min(1.6,17/Math.max(px,1));}catch(e){return 1;}}
+// pop-ups: a contact that flickers in and out in the same moment says nothing at all
+(function(){const m0=msg;
+ msg=function(t,c){try{const m=/^CONTACT( LOST)? · (.+?)( JUMPED| CLOAKED)?$/.exec(t);
+  if(m&&msgEl){const nm=m[2],opp=m[1]?'CONTACT · '+nm:'CONTACT LOST · '+nm;let hit=false;
+   for(const d of [...msgEl.children]){const x=d.textContent;if(x===opp||x.indexOf(opp+' ')===0){d.remove();hit=true;}}
+   if(hit&&!m[3])return;}}catch(e){}
+  return m0(t,c);};})();
+// time: a short slow-motion beat on every kill, and empty stretches of a turn (nobody in contact, nothing in flight) run fast
+const SS_T={slow:0,dur:0,depth:1,ff:false};
+function SS_beat(d,depth){SS_T.slow=SS_T.dur=d;SS_T.depth=depth;}
+try{SS_on('blast',e=>{if(state==='exec')SS_beat(.55,.3);});SS_on('bigkill',e=>{if(state==='exec')SS_beat(.9,.22);});}catch(e){}
+function SS_quiet(){if(state!=='exec'||freeze>0||projs.length||beams.length||(typeof alertQ!=='undefined'&&alertQ))return false;
+ for(const d of deaths)if(d.n<7)return false;
+ for(const s of ships){if(!s.alive)continue;if(s.queue&&s.queue.length)return false;if(s.team==='e'&&s.vis&&s.vis.p)return false;if(s.jump)return false;}
+ return true;}
+(function(){const a0=advance;const el=document.createElement('span');el.id='SS_ff';el.textContent='NO CONTACT · FAST FORWARD';
+ try{document.getElementById('hud').appendChild(el);}catch(e){}
+ const place=()=>{try{const b=document.getElementById('engBtn').getBoundingClientRect();if(b.width){el.style.top=Math.max(4,b.top-26)+'px';el.style.left=(b.left+b.width/2)+'px';}}catch(e){}};
+ advance=function(dt){
+  if(typeof autoRes!=='undefined'&&autoRes)return a0(dt);
+  if(SS_T.slow>0&&state==='exec'){const k=1-SS_T.slow/SS_T.dur,f=SS_T.depth+(1-SS_T.depth)*k*k;SS_T.slow-=dt;if(SS_T.ff){SS_T.ff=false;el.classList.remove('on');}return a0(dt*f);}
+  const q=SS_quiet();if(q!==SS_T.ff){SS_T.ff=q;if(q)place();el.classList.toggle('on',q);}
+  if(!q)return a0(dt);
+  const n=ffwd>1?2:3;for(let i=0;i<n;i++){a0(dt);if(!SS_quiet())break;}};})();
+// while a turn plays the deck is out of the way, so the camera frames the battle in the space it leaves
+(function(){const m0=measure;measure=function(){const r=m0.apply(this,arguments);
+ try{const h=document.getElementById('hud');if(h.classList.contains('exec')&&!h.classList.contains('SS_end')&&state!=='galaxy'){const e=document.getElementById('engBtn').getBoundingClientRect();
+  if(e.height){const nb=H-e.top+8;if(nb<hudBot){hudBot=nb;hudBotL=nb;if(typeof HUD_free==='object'&&HUD_free)HUD_free.b=Math.max(HUD_free.b,e.top-8);}}}}catch(e){}return r;};
+ try{new MutationObserver(()=>{try{if(typeof HUD_mk!=='undefined')HUD_mk='';measure();}catch(e){}}).observe(document.getElementById('hud'),{attributes:true,attributeFilter:['class']});}catch(e){}})();
+// end of battle: the banner gets the screen to itself
+(function(){const f0=finish;finish=function(r){const had=!mission||!!mission.result;const rv=f0(r);
+ if(!had&&mission&&mission.result){const h=document.getElementById('hud');h.classList.add('SS_end');document.body.classList.add('SS_endb');try{SS_T.ff=false;document.getElementById('SS_ff').classList.remove('on');}catch(e){}
+  setTimeout(()=>{try{while(msgEl.firstChild)msgEl.firstChild.remove();}catch(e){}},700);}
+ return rv;};
+ const m1=msg;msg=function(t,c){if(state==='end'&&document.getElementById('hud').classList.contains('SS_end'))return;return m1(t,c);};
+ const s0=start;start=function(){document.getElementById('hud').classList.remove('SS_end');document.body.classList.remove('SS_endb');return s0.apply(this,arguments);};})();
 </script>
 </body>
 </html>
