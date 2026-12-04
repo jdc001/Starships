@@ -1,12 +1,14 @@
 # Starships (working title)
 
-Version 0.16.4
+Version 0.16.5
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
 **Play:** https://jdc001.github.io/Starships/
 
 On iPhone, open the link in Safari and choose Share > Add to Home Screen to play it full screen.
+
+The opening film plays the first time you launch the game (tap to begin, SKIP to jump past it). Watch it again any time from WATCH INTRO on the title screen.
 
 ## How it plays
 

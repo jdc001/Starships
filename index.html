@@ -3358,7 +3358,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.16.4';
+var SCR_boot=1;const VERSION='0.16.5';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -5732,7 +5732,7 @@ function title(){state='title';player=null;enemy=null;ships=[];msgEl.innerHTML='
  ${item('saves','SAVE AND LOAD')}
  ${item('options','OPTIONS')}
  </nav>
- <div class="scr-tlinks" style="--i:${n}">${newer?'':'<button data-act="checkupd">CHECK FOR UPDATE</button>'}<button data-act="about">ABOUT</button><button data-act="privacy">PRIVACY POLICY</button><span>v${VERSION}</span><span style="flex-basis:100%;text-align:center;font-size:9px;opacity:.5;letter-spacing:.08em">${COPYRIGHT}</span></div></div>`);SCR_fitWord();try{document.fonts&&document.fonts.ready.then(SCR_fitWord);}catch(e){}}
+ <div class="scr-tlinks" style="--i:${n}">${newer?'':'<button data-act="checkupd">CHECK FOR UPDATE</button>'}<button data-act="intro">WATCH INTRO</button><button data-act="about">ABOUT</button><button data-act="privacy">PRIVACY POLICY</button><span>v${VERSION}</span><span style="flex-basis:100%;text-align:center;font-size:9px;opacity:.5;letter-spacing:.08em">${COPYRIGHT}</span></div></div>`);SCR_fitWord();try{document.fonts&&document.fonts.ready.then(SCR_fitWord);}catch(e){}}
 function SCR_fitWord(){const w=document.querySelector('#scrBox .scr-word');if(!w)return;w.style.fontSize='';const av=w.parentElement.clientWidth-4,sw=w.scrollWidth;if(sw>av&&sw>0)w.style.fontSize=Math.floor(parseFloat(getComputedStyle(w).fontSize)*av/sw*10)/10+'px';}
 addEventListener('resize',()=>{if(SCR_lastKind==='title')SCR_fitWord();});
 
@@ -6426,7 +6426,7 @@ try{
    While a track plays, the generative score is faded out; victory/defeat stingers stay generative. ---------- */
 const MUS={buf:{},ld:{},cur:'',src:null,g:null,bus:null,genT:-1,
  url:{title:'music/title_theme.m4a',battle:'music/battle_mix.m4a'}};
-function MUS_want(sc){if(OPT.music===false)return'';return sc==='title'||sc==='galaxy'?'title':sc==='plan'||sc==='exec'?'battle':'';}
+function MUS_want(sc){if(OPT.music===false||window.INTRO_on)return'';return sc==='title'||sc==='galaxy'?'title':sc==='plan'||sc==='exec'?'battle':'';}
 function MUS_load(k){if(MUS.buf[k]||MUS.ld[k]||!AC)return;MUS.ld[k]=1;
  fetch(MUS.url[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((res,rej)=>{const p=AC.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej);}))
   .then(buf=>{MUS.buf[k]=buf;}).catch(()=>{MUS.ld[k]=0;MUS.fail=(MUS.fail||0)+1;});}
@@ -6440,7 +6440,7 @@ function MUS_tick(){try{const E=AUD_S.E;if(!E||!AC||AC.state!=='running')return;
   MUS.cur=k;
   if(k){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=MUS.buf[k];s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.2);s.connect(g);g.connect(MUS.bus);s.start(t);MUS.src=s;MUS.g=g;}}
  // fade the generative score under a recorded track
- const gt=MUS.cur||OPT.music===false?0:.6;if(gt!==MUS.genT){MUS.genT=gt;E.mus.gain.cancelScheduledValues(t);E.mus.gain.setTargetAtTime(gt,t,.35);}
+ const gt=MUS.cur||OPT.music===false||window.INTRO_on?0:.6;if(gt!==MUS.genT){MUS.genT=gt;E.mus.gain.cancelScheduledValues(t);E.mus.gain.setTargetAtTime(gt,t,.35);}
 }catch(e){}}
 setInterval(MUS_tick,150);
 </script>
@@ -7124,5 +7124,53 @@ act=function(a,arg){
  return TR_act0(a,arg);};
 </script>
 
+
+<style>
+/* ---------- 80-intro: the opening film ---------- */
+#INTRO{position:fixed;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center;touch-action:none}
+#INTRO.on{display:flex}
+#INTRO video{width:100%;height:100%;object-fit:contain;background:#000}
+#INTRO .in-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));font:600 11px var(--f-ui,ui-monospace);letter-spacing:.24em;color:#cfe9f2;background:rgba(8,14,24,.65);border:1px solid rgba(95,227,255,.4);border-radius:3px;padding:12px 16px;opacity:0;transition:opacity .35s;pointer-events:none}
+#INTRO.ui .in-skip{opacity:1;pointer-events:auto}
+#INTRO .in-gate{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#000 url(video/intro_poster.jpg) center/cover no-repeat}
+#INTRO .in-gate::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.25),rgba(0,0,0,.75))}
+#INTRO.gate .in-gate{display:flex}
+#INTRO.gate .in-skip{display:none}
+#INTRO .in-gate>*{position:relative}
+#INTRO .in-word{font:400 clamp(26px,7vw,58px) var(--f-display,var(--f-ui,ui-monospace));letter-spacing:.16em;padding-left:.16em;background:linear-gradient(180deg,#ffffff 20%,#b9d6e6 62%,#6f93a8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#INTRO .in-go{font:700 12px var(--f-ui,ui-monospace);letter-spacing:.3em;color:#04060c;background:#5fe3ff;border:0;border-radius:3px;padding:15px 26px;box-shadow:0 0 22px rgba(95,227,255,.45)}
+#INTRO .in-no{font:400 10px var(--f-ui,ui-monospace);letter-spacing:.2em;color:rgba(207,233,242,.7);background:none;border:0;padding:12px}
+</style>
+<div id="INTRO" aria-hidden="true">
+ <video playsinline webkit-playsinline preload="none" poster="video/intro_poster.jpg"></video>
+ <button class="in-skip" type="button">SKIP ›</button>
+ <div class="in-gate"><div class="in-word">STARSHIPS</div><button class="in-go" type="button">TAP TO BEGIN</button><button class="in-no" type="button">SKIP INTRO</button></div>
+</div>
+<script data-mod="80-intro">
+// ===== 80-intro: the opening film. Plays once on first launch (behind a tap, so it can start with sound on iPhone),
+// and again from WATCH INTRO on the title screen. Recorded and generative music stay silent while it runs.
+const INTRO={key:'starships_intro_seen',src:'video/intro.mp4',on:false,t:0};
+window.INTRO_on=false;
+const INTRO_el=document.getElementById('INTRO'),INTRO_v=INTRO_el.querySelector('video');
+function INTRO_load(){if(!INTRO_v.getAttribute('src')){INTRO_v.preload='auto';INTRO_v.src=INTRO.src;}}
+function INTRO_open(gate){INTRO_load();INTRO.on=window.INTRO_on=true;INTRO_el.classList.add('on');INTRO_el.classList.toggle('gate',!!gate);INTRO_el.setAttribute('aria-hidden','false');if(!gate)INTRO_play();}
+function INTRO_play(){INTRO_el.classList.remove('gate');try{initAudio();}catch(e){}
+ INTRO_v.muted=OPT.sound===false;INTRO_v.volume=Math.max(0,Math.min(1,OPT.vol==null?.7:OPT.vol));
+ try{INTRO_v.currentTime=0;}catch(e){}
+ const p=INTRO_v.play();if(p&&p.catch)p.catch(()=>{INTRO_v.muted=true;const q=INTRO_v.play();if(q&&q.catch)q.catch(()=>INTRO_close());});
+ try{localStorage.setItem(INTRO.key,'1');}catch(e){}INTRO_ui();}
+function INTRO_ui(){INTRO_el.classList.add('ui');clearTimeout(INTRO.t);INTRO.t=setTimeout(()=>INTRO_el.classList.remove('ui'),2600);}
+function INTRO_close(){try{INTRO_v.pause();}catch(e){}clearTimeout(INTRO.t);INTRO_el.classList.remove('on','ui','gate');INTRO_el.setAttribute('aria-hidden','true');
+ INTRO.on=window.INTRO_on=false;try{localStorage.setItem(INTRO.key,'1');}catch(e){}if(state==='title'&&typeof SCR_fitWord==='function')SCR_fitWord();}
+INTRO_v.addEventListener('ended',INTRO_close);
+INTRO_el.querySelector('.in-skip').addEventListener('click',e=>{e.stopPropagation();INTRO_close();});
+INTRO_el.querySelector('.in-go').addEventListener('click',e=>{e.stopPropagation();INTRO_play();});
+INTRO_el.querySelector('.in-no').addEventListener('click',e=>{e.stopPropagation();INTRO_close();});
+INTRO_el.addEventListener('pointerdown',e=>{e.stopPropagation();if(!INTRO_el.classList.contains('gate')&&!e.target.closest('button'))INTRO_ui();});
+INTRO_el.addEventListener('click',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(!INTRO.on)return;if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(INTRO_el.classList.contains('gate')&&e.key!=='Escape')INTRO_play();else INTRO_close();}},true);
+document.getElementById('scrBox').addEventListener('click',e=>{const b=e.target.closest('[data-act="intro"]');if(!b)return;e.stopPropagation();INTRO_open(false);},true);
+try{if(!localStorage.getItem(INTRO.key))INTRO_open(true);}catch(e){}
+</script>
 </body>
 </html>
