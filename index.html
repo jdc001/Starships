@@ -3362,7 +3362,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.17.1';
+var SCR_boot=1;const VERSION='0.18.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3427,7 +3427,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Sharper title screen: the squadron is drawn at full screen resolution with clean edges and a fine rim light</li><li>While a turn plays, the order deck steps aside and the camera uses the whole screen</li><li>Every kill gets a short slow-motion beat, a firmer camera punch and a flash; the victory and defeat banners now have the screen to themselves</li><li>Stretches of a turn with nobody in contact and nothing in flight play at fast forward</li><li>Small ships are drawn larger when the camera is pulled out; firing arcs are fainter while planning and outline-only while a turn plays</li><li>Fewer, clearer pop-ups: no empty DEALT 0 · TOOK 0, and a contact that blinks in and out says nothing</li><li>Numbers read properly everywhere (1,500 cr, 1:16), reputation changes show what they are now, and a round of wording fixes</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Guided first contract:</b> a new campaign walks you through your first job one step at a time, from picking a contract to course, actions, power and ENGAGE, reading your target, AUTO captains and the results. Skip it any time; run it again from Options</li><li><b>Officer portraits:</b> every officer has a face, drawn from their record, with rank insignia on the collar, grey hair on some senior officers and scars on decorated veterans</li><li><b>Comms:</b> your officers speak up in battle: first orders, kills, a ship in trouble, a ship lost, and the outcome</li><li><b>Haptics:</b> feedback on buttons, ENGAGE, kills, hits and the result (Options › Haptics). On iPhone it needs iOS 18 or later</li><li><b>ENGAGE</b> now has a commit beat: the camera draws a breath out and settles back as the turn begins</li></ul>
+ <p><b>0.17.1</b></p><ul style="margin-top:0"><li>Sharper title screen: the squadron is drawn at full screen resolution with clean edges and a fine rim light</li><li>While a turn plays, the order deck steps aside and the camera uses the whole screen</li><li>Every kill gets a short slow-motion beat, a firmer camera punch and a flash; the victory and defeat banners now have the screen to themselves</li><li>Stretches of a turn with nobody in contact and nothing in flight play at fast forward</li><li>Small ships are drawn larger when the camera is pulled out; firing arcs are fainter while planning and outline-only while a turn plays</li><li>Fewer, clearer pop-ups: no empty DEALT 0 · TOOK 0, and a contact that blinks in and out says nothing</li><li>Numbers read properly everywhere (1,500 cr, 1:16), reputation changes show what they are now, and a round of wording fixes</li></ul>
  <p><b>0.17.0</b></p><ul style="margin-top:0"><li>A Loveseyland studio ident when the game starts (once per session, tap to skip)</li><li>A proper app icon for the home screen, and a web app manifest</li><li>Standings and the campaign report now have the same header and GALAXY back button as every other screen</li><li>If every officer who could command is lost and you can't afford a recruit, the guild assigns you a captain, so a campaign can't get stuck</li><li>Credit amounts on the results screen now have thousands separators</li></ul>
  <p><b>0.16.5</b></p><ul style="margin-top:0"><li>The opening film, on first launch and any time from WATCH INTRO on the title screen</li></ul>
  <p><b>0.16.4</b></p><ul style="margin-top:0"><li>Campaign ranks now follow the officers' ranks, from Captain through Colonel to General, with two legacy titles above that: Hero of the Spiral and Legend of the Six Empires</li><li>The campaign report shows the full rank ladder with the points each rank needs, and a bar of where your points came from</li></ul>
@@ -5815,6 +5816,8 @@ function optionsScreen(){const o=OPT,v=Math.round(o.vol*10);SCR_next='options';
  ${row('TURN LENGTH','How many seconds each turn plays out. Shorter turns give finer control.',seg([4,6,8].map(t=>[o.turn===t,'opt:turn'+t,t+' SEC'])))}
  ${row('WATCH SPEED','Default speed when a turn plays out. You can still tap the bar to change it.',seg([[!o.fast,'opt:fast0','1X'],[o.fast,'opt:fast1','2X']]))}
  ${row('BATTLE TIPS','Short reminders at the start of a battle.',sw(o.hints,'opt:hints'))}
+ ${row('HAPTICS','A tap of feedback on buttons, ENGAGE, kills and hits. On iPhone this needs iOS 18 or later.',sw(o.haptics!==false,'opt:haptics'))}
+ ${row('GUIDED FIRST CONTRACT','Walks you through your first contract step by step. Runs once per new campaign until you finish or skip it.',`<button class="btn alt sm" data-act="tutreset">RUN IT AGAIN</button>`)}
  ${row('NEW-CONTACT PAUSE','Pause a turn when a new enemy appears in range, so you can retarget.',sw(o.alerts!==false,'opt:alerts'))}
  <div class="scr-opt scr-optdanger"><div class="scr-opt-t"><b>DELETE ALL DATA</b><p>Erases your campaign, save slots and options from this device.</p></div><div class="scr-opt-c"><button class="btn alt sm scr-danger" data-act="wipe">DELETE EVERYTHING</button></div></div>
  <div class="scr-acts scr-center"><button class="scr-link" data-act="privacy">PRIVACY POLICY</button></div></div>`);}
@@ -5885,7 +5888,7 @@ function yard(){
   if(lo.extra<3)h+=`<div class="scr-mount scr-addm">${mountMap(Object.assign({},lo,{mounts:lo.mounts.concat([{t:null}])}),lo.mounts.length)}<div class="scr-mount-h"><span class="scr-gun scr-plus"><i></i></span><div><em>${lo.extra}/3 added</em><b>ADD ${XNAME[lo.extra]}</b></div></div><p>${['A pylon bolted to the port side of the hull, carrying one more weapon. You will see it on the ship.','A matching pylon on the starboard side for one more weapon.','A raised weapons pod on the spine of the ship: the last mount this hull can take.'][lo.extra]}</p><div class="scr-acts"><button class="btn sm" data-act="mount" ${MC[lo.extra]>save.credits?'disabled':''}>BUILD IT · ${MC[lo.extra].toLocaleString()} cr</button></div></div>`;
  }
  if(yardTab==='crew'){h+=`<div class="scr-lbl">OFFICERS ABOARD ${f.n.toUpperCase()}</div><p class="scr-note" style="margin:2px 0 8px">The commander must be a ${RANKS[needRank(f)]} or higher to take this ${ROLE[H.role].toLowerCase()} into battle. First officers learn on the job (half experience); engineers boost engines and shields, tactical officers boost weapons, all scaled to rank.</p><div class="scr-syss">`;
-  for(const k in POSTS){const o=offById(f[k]),bad=k==='co'&&!coOK(f);h+=`<div class="scr-sys" ${bad?'style="border-color:rgba(255,154,107,.6)"':''}><div class="scr-card-h"><b>${POSTS[k].toUpperCase()}</b><span class="scr-lvl num">${o?RSH[o.r]:'VACANT'}</span></div>
+  for(const k in POSTS){const o=offById(f[k]),bad=k==='co'&&!coOK(f);h+=`<div class="scr-sys" ${bad?'style="border-color:rgba(255,154,107,.6)"':''}><div class="scr-card-h"><b>${o?'<span class="o-mini">'+oPortrait(o,30)+'</span>':''}${POSTS[k].toUpperCase()}</b><span class="scr-lvl num">${o?RSH[o.r]:'VACANT'}</span></div>
    <p>${o?`<b style="color:#ffe066">${oName(o)}</b> · ${OTR[o.tr].n} · ${o.med.length?o.med.length+' medal'+(o.med.length>1?'s':''):'no medals yet'}${o.inj>save.g.n?' · <span style="color:#ffd166">injured</span>':''}${k==='co'&&o&&o.r<needRank(f)?` · <span style="color:#ff9a6b">needs ${RANKS[needRank(f)]}</span>`:''}`:k==='co'?'<span style="color:#ff9a6b">No commander: this ship can’t deploy.</span>':'Vacant.'}</p>
    <div class="scr-acts"><button class="btn sm ${o?'alt':''}" data-act="opick" data-arg="${save.sel}:${k}">${o?'CHANGE':'ASSIGN'}</button>${o?`<button class="btn alt sm" data-act="ounpost" data-arg="${save.sel}:${k}">STAND DOWN</button>`:''}</div></div>`;}
   h+=`</div><div class="scr-acts" style="margin:8px 0 14px"><button class="btn sm gold" data-act="roster">OFFICER ROSTER & RECRUITING</button></div>`;}
@@ -6658,7 +6661,7 @@ function camTick(dt){
  if(!punches.length&&bT===0&&F.b===0&&Math.abs(C.z-1)<.002&&Math.abs(C.x)+Math.abs(C.y)<.2){C.z=1;C.x=C.y=C.vz=C.vx=C.vy=0;}
  SS_cam.zoom=Math.min(3,Math.max(.3,z*C.z));SS_cam.ox=ox+C.x;SS_cam.oy=oy+C.y;
 }
-const w2s=(x,y)=>{const z=cam.z*SS_cam.zoom;return[W/2+(x-cam.x-SS_cam.ox)*z,cam.cy+(y-cam.y-SS_cam.oy)*z];};
+const w2s=(x,y)=>{const z=cam.z*SS_cam.zoom;return[W/2+(x-cam.x-SS_cam.ox)*z,cam.cy+(y-cam.y-SS_cam.oy)*z];};window.SS_w2s=w2s;
 
 // Stand-in for a battle renderer that does not announce that it reads SS_cam (window.VFX_readsCam, checked on every
 // call). The presentation camera is lent to Jeff's `cam` for one render call AND SS_cam is set to identity for that
@@ -6730,6 +6733,8 @@ engage=function(){
   let k=0,l=0;for(const s of ships){if(s.alive){if(s.team==='e')k++;else if(fleet.includes(s))l++;}}
   turn0={n:turnN,e:k,f:l};
   phase('engage',{turn:turnN});
+  // the commit beat: the camera draws a breath out and settles back as the turn begins
+  if(CIN_on&&player&&!fast())punches.push({x:player.x,y:player.y,t0:now,dur:1150,att:.28,amp:-.075,pull:0,cap:0,w:5.5});
   if(CIN_on){cancel('eng');under.querySelectorAll('.CIN_commit').forEach(e=>e.remove());
    under.classList.add('CIN_exec');
    const c=mk('CIN_commit',`<u></u><i></i><b>TURN<em>${turnN}</em>ENGAGE</b>`+(fast()?'':'<s>ALL SHIPS EXECUTE</s>'),under);
@@ -7276,5 +7281,248 @@ function SS_quiet(){if(state!=='exec'||freeze>0||projs.length||beams.length||(ty
  const m1=msg;msg=function(t,c){if(state==='end'&&document.getElementById('hud').classList.contains('SS_end'))return;return m1(t,c);};
  const s0=start;start=function(){document.getElementById('hud').classList.remove('SS_end');document.body.classList.remove('SS_endb');return s0.apply(this,arguments);};})();
 </script>
+<style>
+/* ---------- 85-crew: officer portraits, comms barks, haptics, the guided first contract ---------- */
+.o-pt{display:block;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 4px 14px rgba(0,0,0,.45)}
+.o-pt svg{display:block;width:100%;height:100%}
+.o-pt.inj svg{filter:saturate(.35) brightness(.8)}
+.o-has{display:grid!important;grid-template-columns:64px 1fr;gap:12px;align-items:start}
+.o-has>.o-body{min-width:0}
+.o-mini{display:inline-flex;vertical-align:middle;margin-right:8px}
+.o-mini .o-pt{width:30px;height:30px;border-radius:4px}
+/* comms */
+#BARK{position:fixed;z-index:60;left:50%;top:120px;transform:translate(-50%,-8px);display:flex;gap:10px;align-items:center;max-width:min(340px,86vw);
+ padding:8px 14px 8px 8px;border-radius:6px;background:linear-gradient(90deg,rgba(6,14,24,.94),rgba(6,14,24,.82));border:1px solid rgba(95,227,255,.35);
+ box-shadow:0 8px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.03);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,1.2,.4,1)}
+#BARK.on{opacity:1;transform:translate(-50%,0)}
+#BARK.bad{border-color:rgba(255,107,90,.55)}#BARK.good{border-color:rgba(125,255,176,.45)}
+#BARK .o-pt{width:44px;height:44px;border-radius:4px;position:relative}
+#BARK .o-pt::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(95,227,255,.07) 0 1px,transparent 1px 3px);animation:barkScan 2.4s linear infinite}
+@keyframes barkScan{to{background-position:0 30px}}
+#BARK small{display:block;font:600 9px var(--f-ui);letter-spacing:.18em;color:var(--cy)}
+#BARK.bad small{color:#ff9a6b}
+#BARK p{margin:3px 0 0;font:400 13px/1.3 var(--f-ui);color:#e8f4fa}
+/* the guided first contract */
+#TUTS{position:fixed;z-index:70;pointer-events:none;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,4,10,.62),0 0 0 2px rgba(255,224,102,.9),0 0 26px 4px rgba(255,224,102,.35);
+ opacity:0;transition:opacity .3s ease,left .35s cubic-bezier(.3,1,.4,1),top .35s cubic-bezier(.3,1,.4,1),width .35s cubic-bezier(.3,1,.4,1),height .35s cubic-bezier(.3,1,.4,1)}
+#TUTS.on{opacity:1}#TUTS.nodim{box-shadow:0 0 0 2px rgba(255,224,102,.9),0 0 26px 4px rgba(255,224,102,.35)}
+#TUTS.ring{border-radius:50%}#TUTS.none{box-shadow:0 0 0 9999px rgba(0,4,10,.5)}#TUTS.none.nodim{box-shadow:none}
+#TUTS.on::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:1px solid rgba(255,224,102,.6);animation:tutPing 1.6s ease-out infinite}
+#TUTS.none::after{display:none}
+@keyframes tutPing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+#TUTB{position:fixed;z-index:71;width:min(330px,calc(100vw - 24px));padding:14px 16px 12px;border-radius:8px;background:linear-gradient(180deg,rgba(14,22,36,.98),rgba(7,12,22,.98));
+ border:1px solid rgba(255,224,102,.55);box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .3s;pointer-events:none}
+#TUTB.on{opacity:1;transform:none;pointer-events:auto}
+#TUTB .tk{display:flex;justify-content:space-between;align-items:center;font:600 9px var(--f-ui);letter-spacing:.2em;color:rgba(255,224,102,.75)}
+#TUTB .tk i{font-style:normal;color:var(--ink-faint)}
+#TUTB h4{margin:6px 0 4px;font:400 15px var(--f-display);letter-spacing:.14em;color:#ffe066}
+#TUTB p{margin:0;font:400 13.5px/1.45 var(--f-ui);color:#dbe8ef}
+#TUTB p b{color:#fff;font-weight:600}
+#TUTB .ta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+#TUTB .ta button{font:700 11px var(--f-ui);letter-spacing:.2em;border-radius:3px;cursor:pointer}
+#TUTB .tn{background:#ffe066;color:#141005;border:0;padding:10px 18px}
+#TUTB .ts{background:none;border:0;color:var(--ink-faint);padding:10px 4px;font-weight:400!important}
+body.TUT_on #HUD_coach,body.TUT_on #hud.HUD_hint #pats::before,body.TUT_on #hud.HUD_hint #acts::before,body.TUT_on #hud.HUD_hint #engRow::before{display:none!important}
+#TUTB .tw{font:400 10.5px var(--f-ui);letter-spacing:.16em;color:var(--cy);animation:tutBlink 1.4s ease-in-out infinite}
+@keyframes tutBlink{50%{opacity:.45}}
+</style>
+<label id="HAPL" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<div id="BARK" aria-live="polite"></div><div id="TUTS"></div><div id="TUTB" role="dialog" aria-live="polite"></div>
+<script data-mod="85-crew">
+// ===== 85-crew =====
+// 1. Officer portraits: drawn from each officer's id, so the same face every time.
+// 2. Comms: officers speak up in battle (first orders, kills, a ship in trouble, a ship lost, victory).
+// 3. Haptics: navigator.vibrate where there is one; on iPhone (iOS 18+) the system switch tick, which fires on taps.
+// 4. The guided first contract: a coach that walks a new campaign through its first job, step by step.
+
+/* ---------- 1 · portraits ---------- */
+const OFEM=new Set(['Ada','Cass','Gia','Ines','Lena','Mara','Oona','Rhea','Una','Wren','Yara','Nadia','Iris','Quinn','Jun']);
+const OSKIN=[['#f3d6c1','#d9b29a'],['#e9bc98','#cc9a76'],['#d49c71','#b27c55'],['#b97d4f','#97603a'],['#8e5b37','#6e4329'],['#61402a','#4a2f1e']];
+const OHAIR=['#16110e','#2e1e14','#5a3a20','#8f5d2f','#c9a15e','#7a2e19','#2a2a33','#a7a7ab'];
+const OEYE=['#3b2a1c','#5a4630','#2f5d7a','#3f6b4a','#6a6a72'];
+function oRng(o){let h=2166136261;const s=o.id+':'+o.n;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000;};}
+let OPT_uid=0;
+function oPortrait(o,size){if(!o)return'';const R=oRng(o),pk=a=>a[R()*a.length|0],u='op'+(++OPT_uid),f=OFEM.has(o.n.split(' ')[0]);
+ const sk=pk(OSKIN),old=o.r>=2&&R()<.45,hc=old?(R()<.5?'#a7a7ab':'#cfcfd2'):pk(OHAIR),ey=pk(OEYE),gold=o.r>=3;
+ const jaw=f?'M35 44 C35 61 42 69 50 69 C58 69 65 61 65 44 C65 30 59 25 50 25 C41 25 35 30 35 44Z':'M33.5 44 C33.5 62 41 70.5 50 70.5 C59 70.5 66.5 62 66.5 44 C66.5 30 60 24 50 24 C40 24 33.5 30 33.5 44Z';
+ const hs=f?pk(['bob','long','bun','pony','pixie','curl']):pk(['crop','side','buzz','bald','curl','swept','crop']);
+ let back='',front='';
+ if(hs==='bob')back=`<path d="M31 46 C30 28 39 20 50 20 C61 20 70 28 69 46 L70 66 C64 70 60 62 61 52 L39 52 C40 62 36 70 30 66Z" fill="${hc}"/>`;
+ if(hs==='long')back=`<path d="M30 44 C29 26 39 19 50 19 C61 19 71 26 70 44 L74 86 C64 90 58 80 58 70 L42 70 C42 80 36 90 26 86Z" fill="${hc}"/>`;
+ if(hs==='curl')back=f?`<g fill="${hc}">${[[34,30,9],[44,22,10],[56,22,10],[66,30,9],[30,44,8],[70,44,8],[31,56,7],[69,56,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`:'';
+ if(hs==='pony')back=`<path d="M62 30 C76 32 78 52 72 66 C70 56 68 44 60 38Z" fill="${hc}"/>`;
+ const cap={bob:'M34 42 C33 27 41 21 50 21 C59 21 67 27 66 42 C62 33 56 30 50 31 C44 33 38 36 34 42Z',long:'M34 42 C33 27 41 21 50 21 C59 21 67 27 66 42 C61 32 52 29 46 31 C41 33 37 37 34 42Z',
+  bun:'M34.5 41 C34 27 41 22 50 22 C59 22 66 27 65.5 41 C60 32 40 32 34.5 41Z',pony:'M34.5 41 C34 27 41 22 50 22 C59 22 66 27 65.5 41 C61 33 42 31 34.5 41Z',pixie:'M34 42 C33 26 41 21 51 21 C60 21 67 27 66 40 C60 31 50 28 42 34 C39 36 36 38 34 42Z',
+  curl:'M33 42 C31 26 41 20 50 20 C59 20 69 26 67 42 C62 31 38 31 33 42Z',crop:'M33.5 40 C33 26 41 21 50 21 C59 21 67 26 66.5 40 C64 33 58 29 50 29 C42 29 36 33 33.5 40Z',
+  side:'M33.5 41 C32 25 42 20 51 20 C61 20 68 26 66.5 39 C62 31 52 27 40 33 C37 35 35 37 33.5 41Z',buzz:'M34 39 C34 27 41 23 50 23 C59 23 66 27 66 39 C62 31 38 31 34 39Z',
+  swept:'M33.5 40 C32 24 42 18 52 19 C62 20 68 27 66.5 39 C60 28 44 26 33.5 40Z',bald:''}[hs];
+ if(cap)front=`<path d="${cap}" fill="${hc}" ${hs==='buzz'?'opacity=".75"':''}/>`;
+ if(hs==='bun')front+=`<circle cx="50" cy="19" r="7" fill="${hc}"/>`;
+ if(hs==='curl'&&!f)front=`<g fill="${hc}">${[[38,28,6],[46,24,6.5],[54,24,6.5],[62,28,6],[35,35,5],[65,35,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+ const bw=f?1.3:2,bt=R()*2-1;
+ const facial=!f&&R()<.38?pk(['beard','stubble','tache','goatee']):'';
+ let fh='';
+ if(facial==='beard')fh=`<path d="M34.5 50 C35 64 42 72 50 72 C58 72 65 64 65.5 50 C62 58 58 60 50 60 C42 60 38 58 34.5 50Z" fill="${hc}" opacity=".92"/>`;
+ if(facial==='stubble')fh=`<path d="M35 52 C36 64 43 70.5 50 70.5 C57 70.5 64 64 65 52 C61 60 39 60 35 52Z" fill="${hc}" opacity=".28"/>`;
+ if(facial==='tache')fh=`<path d="M44 59.5 C47 57.5 53 57.5 56 59.5 C53 59 47 59 44 59.5Z" fill="${hc}" stroke="${hc}" stroke-width="1.6"/>`;
+ if(facial==='goatee')fh=`<path d="M45.6 64.2 C46.6 70 53.4 70 54.4 64.2 C52 65.6 48 65.6 45.6 64.2Z" fill="${hc}" opacity=".9"/>`;
+ const smile=R()<.5?2:R()<.5?.6:-.4,mw=f?4.2:4.8;
+ const scar=o.med.length>=2&&R()<.5?`<path d="M58 40 L61.5 52" stroke="#f1d1c0" stroke-width="1.1" opacity=".65"/>`:'';
+ const cyb=R()<.06,ear=R()<.5;
+ // uniform, collar and rank: bars for Captain to Lieutenant Colonel, a gold star for Colonel
+ const trim=gold?'#ffd45e':'#8fd6ea',pips=gold?`<path d="M71 85 l1.4 2.9 3.2.4-2.3 2.2.6 3.2-2.9-1.5-2.9 1.5.6-3.2-2.3-2.2 3.2-.4z" fill="#ffd45e"/>`:Array.from({length:o.r+1},(_,i)=>`<rect x="${67+i*3.6}" y="84" width="2.2" height="7" rx=".6" fill="${trim}"/>`).join('');
+ const bg=EMP[save.home]?EMP[save.home].rgb:'95,227,255';
+ return`<span class="o-pt${o.inj>(save.g?save.g.n:0)?' inj':''}" style="width:${size||64}px;height:${size||64}px"><svg viewBox="0 0 100 100" aria-hidden="true">
+ <defs><radialGradient id="${u}b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="rgb(${bg})" stop-opacity=".32"/><stop offset=".6" stop-color="#0a1626"/><stop offset="1" stop-color="#03070d"/></radialGradient>
+ <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+ <linearGradient id="${u}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243247"/><stop offset="1" stop-color="#0c131e"/></linearGradient>
+ <clipPath id="${u}c"><path d="${jaw}"/></clipPath></defs>
+ <rect width="100" height="100" fill="url(#${u}b)"/>
+ <g opacity=".5">${Array.from({length:9},()=>`<circle cx="${(R()*100).toFixed(1)}" cy="${(R()*60).toFixed(1)}" r="${(R()*.6+.2).toFixed(2)}" fill="#cfe9f2"/>`).join('')}</g>
+ ${back}
+ <path d="M8 100 C11 84 27 76.5 50 76.5 C73 76.5 89 84 92 100Z" fill="url(#${u}u)"/>
+ <path d="M42 62 L42 78 C46 81 54 81 58 78 L58 62Z" fill="${sk[1]}"/>
+ <path d="M37 77.5 L50 92 L63 77.5" fill="none" stroke="${trim}" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M8 100 C11 84 27 76.5 50 76.5" fill="none" stroke="rgba(${bg},.55)" stroke-width="1"/>${pips}
+ <ellipse cx="${f?35.5:34}" cy="48" rx="3" ry="4.6" fill="${sk[1]}"/><ellipse cx="${f?64.5:66}" cy="48" rx="3" ry="4.6" fill="${sk[1]}"/>
+ ${ear?`<circle cx="${f?66:67.5}" cy="50" r="1.6" fill="#5fe3ff"/><circle cx="${f?66:67.5}" cy="50" r="3" fill="#5fe3ff" opacity=".25"/>`:''}
+ <path d="${jaw}" fill="${sk[0]}"/>
+ <g clip-path="url(#${u}c)"><rect x="30" y="20" width="40" height="55" fill="url(#${u}s)"/><path d="M34 58 C38 68 44 72 50 72 C56 72 62 68 66 58 L66 75 L34 75Z" fill="#000" opacity=".08"/></g>
+ ${fh}
+ <path d="M${42-mw*.1} ${42.2-bt*.6} L46.5 ${41.6+bt*.5}" stroke="${hc}" stroke-width="${bw}" stroke-linecap="round"/><path d="M53.5 ${41.6+bt*.5} L${58+mw*.1} ${42.2-bt*.6}" stroke="${hc}" stroke-width="${bw}" stroke-linecap="round"/>
+ <ellipse cx="44" cy="47" rx="2.3" ry="${f?1.9:1.6}" fill="${ey}"/><circle cx="44.7" cy="46.4" r=".55" fill="#fff" opacity=".85"/>
+ ${cyb?`<circle cx="56" cy="47" r="2.4" fill="#5fe3ff"/><circle cx="56" cy="47" r="4.5" fill="#5fe3ff" opacity=".22"/><path d="M53 44 L60 44 L61 50" fill="none" stroke="#9aa9b5" stroke-width=".8"/>`:`<ellipse cx="56" cy="47" rx="2.3" ry="${f?1.9:1.6}" fill="${ey}"/><circle cx="56.7" cy="46.4" r=".55" fill="#fff" opacity=".85"/>`}
+ ${f?`<path d="M41.6 45.6 L40.6 44.6 M58.4 45.6 L59.4 44.6" stroke="${hc}" stroke-width=".8"/>`:''}
+ <path d="M50 48.5 C49 52 47.6 54.6 48.2 55.8 C49.2 56.6 51 56.6 52 55.9" fill="none" stroke="${sk[1]}" stroke-width="1.2" stroke-linecap="round"/>
+ <path d="M${50-mw} 61 Q50 ${61+smile} ${50+mw} 61" fill="none" stroke="${f?'#a45a55':'#7a4a3a'}" stroke-width="${f?1.6:1.3}" stroke-linecap="round"/>
+ ${scar}${front}
+ ${o.inj>(save.g?save.g.n:0)?`<path d="M33 37 C42 33 58 33 67 37 L67 42 C58 38 42 38 33 42Z" fill="#e9e4da"/><circle cx="59" cy="38.5" r="1.6" fill="#c0392b"/>`:''}
+ <path d="M65 30 C69 38 69 52 64 63" fill="none" stroke="#5fe3ff" stroke-width=".9" opacity=".35"/>
+ </svg></span>`;}
+// officer cards: portrait at the left
+const OPT_oCard0=oCard;
+oCard=function(o,acts){const h=OPT_oCard0(o,acts);return h.replace('<div class="scr-sys">',`<div class="scr-sys o-has">${oPortrait(o,64)}<div class="o-body">`).replace(/<\/div>$/,'</div></div>');};
+
+/* ---------- 3 · haptics ---------- */
+const HAPL=document.getElementById('HAPL');let HAP_t=0;
+const HAP_P={tap:[8],engage:[14,50,22],kill:[12,40,12],hit:[20],lost:[30,60,30,60,60],win:[16,60,16,60,40],step:[10]};
+function haptic(k){if(OPT.haptics===false)return;const p=HAP_P[k]||[10],t=performance.now();if(k==='tap'&&t-HAP_t<60)return;HAP_t=t;
+ try{if(navigator.vibrate){navigator.vibrate(p);return;}}catch(e){}
+ // iPhone: the system switch tick. Several ticks a pattern, spaced out.
+ try{let d=0;for(let i=0;i<p.length;i+=2){setTimeout(()=>{try{HAPL.click();}catch(e){}},d);d+=(p[i]||0)+(p[i+1]||60);}}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,[data-act],.sw');if(b&&!b.disabled)haptic('tap');},true);
+
+/* ---------- 2 · comms ---------- */
+const BARK=document.getElementById('BARK');let BARK_q=[],BARK_t=0,BARK_busy=0,BARK_k=new WeakMap(),BARK_first=null,BARK_crit=new WeakSet();
+const BL={
+ open:['All ships, weapons free on my mark.','Squadron, form on me.','Stay sharp. They know we’re coming.','Eyes open. Nobody gets heroic today.','Shields up. Let’s earn our pay.','Sensors to full. Find them before they find us.'],
+ kill:['Target destroyed!','Splash one.','That’s a kill.','Scratch one hostile.','Good hits, good hits!','She’s breaking up!','Enemy ship down.'],
+ big:['Their capital ship is down!','That’s the big one. She’s gone!'],
+ base:['The starbase is finished!'],
+ crit:['We can’t take much more of this!','Hull breaches on three decks!','Losing containment, we need cover!','Shields gone, we’re taking it in the hull!'],
+ lost:['We’ve lost {s}!','{s} is gone. Keep fighting!','No, {s} is breaking up!'],
+ win:['Area secure. Good work, everyone.','That’s the job done. Take us home.','Contract complete. Drinks are on me.'],
+ loss:['Pull back! All ships, pull back!','We’re done here. Get us out.']};
+const oEsc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pickL=k=>BL[k][Math.random()*BL[k].length|0];
+function shipOff(s){if(!s||s.fi==null)return null;const f=save.fleet[s.fi];return f?offById(f.co):null;}
+function flagOff(){const L=(typeof fleet!=='undefined'?fleet:[]).filter(s=>s.alive);let best=null,bo=null;for(const s of L){const o=shipOff(s);if(o&&(!bo||o.r>bo.r)){bo=o;best=s;}}return bo?{o:bo,s:best}:null;}
+function bark(o,s,line,tone){if(!o||!CIN_ok())return;BARK_q.push({o,s,line,tone});if(BARK_q.length>2)BARK_q.splice(0,BARK_q.length-2);barkNext();}
+function CIN_ok(){return !!(mission&&(state==='plan'||state==='exec'||state==='end'||state==='pause'));}
+function barkNext(){if(BARK_busy||!BARK_q.length)return;const b=BARK_q.shift();BARK_busy=1;
+ // sit just above the order deck (or, while a turn plays, above the turn bar and the kill slugs), clear of the cards and messages at the top
+ const rt=sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.height&&r.top>innerHeight*.35&&r.top<innerHeight?r.top:null;};
+ const anchor=state==='plan'?(rt('#orders')||rt('#engRow')):(rt('#engRow')||rt('#bot'));const bh=62;
+ BARK.style.top=Math.round(Math.max(innerHeight*.3,(anchor||innerHeight-120)-bh-(state==='plan'?14:64)))+'px';
+ BARK.className=b.tone||'';BARK.innerHTML=`${oPortrait(b.o,44)}<div><small>${oEsc(oName(b.o).toUpperCase())}${b.s?' · '+oEsc(uname(b.s)):''}</small><p>${oEsc(b.line)}</p></div>`;
+ requestAnimationFrame(()=>BARK.classList.add('on'));
+ setTimeout(()=>{BARK.classList.remove('on');setTimeout(()=>{BARK_busy=0;barkNext();},350);},2600);}
+SS_on('phase',d=>{if(!d)return;
+ if(d.name==='plan'&&turnN===1&&mission&&BARK_first!==mission){BARK_first=mission;BARK_q=[];setTimeout(()=>{const F=flagOff();if(F&&state==='plan')bark(F.o,F.s,pickL('open'));},700);}
+ if(d.name==='engage')haptic('engage');
+ if(d.name==='defeat'){haptic('lost');}});
+// who got the kill: the ship whose tally went up
+SS_on('kill',d=>{const s=d&&d.ship;if(!s)return;
+ if(s.team==='p'){haptic('lost');const F=flagOff();if(F)bark(F.o,F.s,pickL('lost').replace('{s}',uname(s)),'bad');return;}
+ haptic('kill');let who=null;for(const q of fleet){const k=q.kills||0,was=BARK_k.get(q)||0;if(k>was){BARK_k.set(q,k);who=q;}}
+ const o=who?shipOff(who):null,F=o?{o,s:who}:flagOff();if(!F)return;
+ if(Math.random()<(s.role==='cap'||s.role==='base'?1:.55))bark(F.o,F.s,pickL(s.role==='base'?'base':s.role==='cap'?'big':'kill'),'good');});
+SS_on('hit',d=>{const s=d&&d.ship;if(!s||s.team!=='p'||!s.alive)return;if(s===player&&d.dmg>=12)haptic('hit');
+ if(s.critWarn&&!BARK_crit.has(s)){BARK_crit.add(s);const o=shipOff(s);if(o)bark(o,s,pickL('crit'),'bad');}});
+{const f0=finish;finish=function(r){const had=!mission||!!mission.result;const rv=f0.apply(this,arguments);
+ try{if(!had&&mission&&mission.result){const R=mission.result;haptic(R.win?'win':'lost');const F=flagOff();if(F)setTimeout(()=>bark(F.o,F.s,pickL(R.win?'win':'loss'),R.win?'good':'bad'),500);}}catch(e){}return rv;};}
+
+/* ---------- 4 · the guided first contract ---------- */
+const TUT_KEY='starships_tut';
+const tutDone=()=>{try{return localStorage.getItem(TUT_KEY)==='done';}catch(e){return true;}};
+const TS=document.getElementById('TUTS'),TB=document.getElementById('TUTB');
+const TUT={i:-1,shown:-1,base:null,t0:0,scrolled:-1};
+const briefOpen=()=>$('#scr').classList.contains('on')&&!!document.querySelector('#scrBox [data-act="launch"]');
+const TUT_ORD=['gal','brief','battle','result','gal2'];
+function tutCtx(){if(document.getElementById('ident')||document.getElementById('tri'))return null;const I=document.getElementById('INTRO');if(I&&I.classList.contains('on'))return null;
+ if(state==='galaxy'&&!$('#scr').classList.contains('on'))return save.g&&save.g.n>=1?'gal2':'gal';
+ if(briefOpen())return'brief';if(state==='plan'||state==='exec')return'battle';if(state==='pause'||state==='end')return'hold';
+ if(state==='menu'&&document.getElementById('rbal'))return'result';return null;}
+const tutEl=s=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.height?r:null;};
+const shipRect=()=>{if(!player||!window.SS_w2s)return null;const[x,y]=SS_w2s(player.x,player.y),rr=Math.max(38,Math.min(70,innerWidth*.08));return{left:x-rr,top:y-rr,width:rr*2,height:rr*2,right:x+rr,bottom:y+rr,ring:1};};
+const tutNm=()=>player?uname(player):'your ship';
+const STEPS=[
+ {ph:'gal',t:'THE GALAXY',x:()=>`Six empires share this galaxy, and all of them hire ships like yours. A system with a contract marker is offering work. <b>Tap one near you, then pick a contract.</b>`,done:()=>briefOpen(),wait:'TAP A SYSTEM'},
+ {ph:'brief',sel:'#scrBox [data-act="launch"]',t:'THE BRIEFING',x:()=>`What the job is, what it pays, and which empires it pleases or angers. Your ships are already picked. <b>Tap LAUNCH when you're ready.</b>`,done:()=>tutCtx()==='battle',wait:'TAP LAUNCH'},
+ {ph:'battle',when:()=>state==='plan'&&turnN===1,delay:1300,sel:shipRect,t:'YOUR SHIP',x:()=>`This is <b>${oEsc(tutNm())}</b>. The enemy is out there somewhere; the red markers at the edge of the screen point to where they were last seen.<br><br>Each turn you give orders, then both sides move at the same time for ${OPT.turn||6} seconds.`},
+ {ph:'battle',when:()=>state==='plan',sel:shipRect,nodim:1,t:'SET A COURSE',x:()=>`<b>Tap anywhere on the map</b> to steer toward that point. Drag to adjust it.`,
+  start:()=>{TUT.base=player?{x:player.wp.x,y:player.wp.y,k:player.ps&&player.ps.k}:null;},done:()=>player&&TUT.base&&(Math.hypot(player.wp.x-TUT.base.x,player.wp.y-TUT.base.y)>25||(player.ps&&player.ps.k)!==TUT.base.k),wait:'TAP THE MAP',next:1},
+ {ph:'battle',when:()=>state==='plan',sel:'#pats',alt:'#orders',t:'MANOEUVRES',x:()=>`Or pick a manoeuvre from the <b>HELM</b> row. <b>GAMMA LANCE</b> drives straight at your target, <b>EVADE</b> jinks to spoil their aim, <b>HARD ABOUT</b> swings you round.`},
+ {ph:'battle',when:()=>state==='plan',sel:'#acts',alt:'#orders',t:'ONE ACTION',x:()=>`Each ship gets one action a turn. <b>FIRE</b> lets your guns shoot at anything in their arcs, and is usually right. <b>HOLD</b> saves charge for a heavier volley. <b>SCAN</b> finds ships hiding in the dark.`},
+ {ph:'battle',when:()=>state==='plan',sel:'#power',t:'POWER',x:()=>`Slide power between <b>engines</b>, <b>weapons</b> and <b>shields</b>. Weapons-heavy hits harder; shields-heavy lasts longer.`},
+ {ph:'battle',when:()=>state==='plan',sel:'#engBtn',t:'ENGAGE',x:()=>`When every ship has its orders, <b>tap ENGAGE</b>.`,done:()=>state==='exec',wait:'TAP ENGAGE'},
+ {ph:'battle',when:()=>state==='exec',nodim:1,small:1,t:'BOTH SIDES MOVE',x:()=>`Everyone acts at once. Your guns fire on their own whenever something is in arc and in range.`,done:()=>state==='plan'&&turnN>=2,wait:'WATCH'},
+ {ph:'battle',when:()=>state==='plan'&&turnN>=2,delay:500,sel:'#enemyCard',t:'YOUR TARGET',x:()=>`Top right is your target. <b>F S A P</b> are its shields: fore, starboard, aft and port. Turn to hit a face that's down. <b>FOCUS</b> picks which system your guns aim for; the arrows change target.`},
+ {ph:'battle',when:()=>state==='plan',sel:'#fleet',alt:'#pCard',t:'AUTO CAPTAINS',x:()=>`Each ship has a tab. Switch it to <b>AUTO</b> and its captain fights it for you, so you can command just your flagship.`},
+ {ph:'battle',when:()=>state==='plan',t:'OVER TO YOU',x:()=>`That's everything you need. Finish the job. If it goes badly, <b>RETREAT</b> at the top pulls you out with your ships intact.`},
+ {ph:'result',sel:'#scrBox',delay:900,t:'AFTER EVERY CONTRACT',x:()=>`Your pay, salvage and repairs, and how each empire feels about you now. Work for an empire and it likes you more; its enemies like you less.`},
+ {ph:'gal2',sel:'#gbot',alt:'#gside',delay:600,t:'WHAT NEXT',x:()=>`Spend your pay at the <b>SHIPYARD</b> on repairs, weapons and new hulls. <b>STANDINGS</b> shows how the campaign is won. Then pick your next contract.`,last:1}];
+function tutHide(){TS.classList.remove('on');TB.classList.remove('on');TUT.shown=-1;}
+function tutFinish(){try{localStorage.setItem(TUT_KEY,'done');}catch(e){}TUT.i=STEPS.length;tutHide();}
+function tutAdvance(){haptic('step');TUT.i++;TUT.shown=-1;TUT.t0=performance.now();if(TUT.i>=STEPS.length)tutFinish();else tutHide();}
+TB.addEventListener('pointerdown',e=>e.stopPropagation());
+TB.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='skip')tutFinish();else if(b.dataset.t==='next'){if(STEPS[TUT.i]&&STEPS[TUT.i].last)tutFinish();else tutAdvance();}});
+function tutPlace(st,r){const pad=8;
+ if(r){const ring=r.ring;TS.className='on'+(st.nodim?' nodim':'')+(ring?' ring':'');TS.style.left=(r.left-pad)+'px';TS.style.top=(r.top-pad)+'px';TS.style.width=(r.width+pad*2)+'px';TS.style.height=(r.height+pad*2)+'px';}
+ else{TS.className='on none'+(st.nodim?' nodim':'');TS.style.left='50%';TS.style.top='50%';TS.style.width='0px';TS.style.height='0px';}
+ const bw=TB.offsetWidth||320,bh=TB.offsetHeight||150,W=innerWidth,H=innerHeight;let x,y;
+ if(r){const below=H-r.bottom-pad,above=r.top-pad;
+  if(below>=bh+16){y=r.bottom+pad+10;}else if(above>=bh+16){y=r.top-pad-10-bh;}
+  else{y=Math.max(10,Math.min(H-bh-10,r.top+r.height/2-bh/2));x=r.right+pad+12+bw<W?r.right+pad+12:r.left-pad-12-bw;}
+  if(x==null)x=r.left+r.width/2-bw/2;}
+ else{x=W/2-bw/2;y=st.small?Math.max(70,H*.16):H*.3-bh/2;}
+ TB.style.left=Math.round(Math.max(12,Math.min(W-bw-12,x)))+'px';TB.style.top=Math.round(Math.max(10,Math.min(H-bh-10,y)))+'px';}
+function tutTick(){
+ if(TUT.i<0){ // start: a new campaign, nothing played yet, coach not finished
+  if(tutDone()||!save||!save.g||save.g.n>0||(save.wins||0)+(save.losses||0)>0)return;TUT.i=0;TUT.t0=performance.now();}
+ if(TUT.i>=STEPS.length)return;
+ const c=tutCtx();if(!c||c==='hold'){if(TUT.shown>=0)tutHide();return;}
+ // the player has moved on past this step's part of the game: skip ahead
+ const ci=TUT_ORD.indexOf(c);while(TUT.i<STEPS.length&&TUT_ORD.indexOf(STEPS[TUT.i].ph)<ci){TUT.i++;TUT.shown=-1;TUT.t0=performance.now();}
+ if(TUT.i>=STEPS.length){tutFinish();return;}
+ const st=STEPS[TUT.i];if(st.done&&TUT.shown===TUT.i&&st.done()){tutAdvance();return;}
+ if(st.ph!==c||(st.when&&!st.when())){if(TUT.shown>=0){TB.classList.remove('on');TS.classList.remove('on');}return;}
+ if(performance.now()-TUT.t0<(st.delay||250))return;
+ if(TUT.shown!==TUT.i){TUT.shown=TUT.i;if(st.start)st.start();
+  const n=STEPS.length;TB.innerHTML=`<div class="tk">GUIDED FIRST CONTRACT<i>${TUT.i+1} / ${n}</i></div><h4>${st.t}</h4><p>${st.x()}</p><div class="ta"><button class="ts" data-t="skip">SKIP GUIDE</button>${st.done&&!st.next?`<span class="tw">${st.wait||''}</span>`:`<button class="tn" data-t="next">${st.last?'DONE':st.done?'NEXT ›':'GOT IT ›'}</button>`}</div>`;
+  TB.className='';requestAnimationFrame(()=>TB.classList.add('on'));
+  if(typeof st.sel==='string'){const e=document.querySelector(st.sel)||(st.alt&&document.querySelector(st.alt));if(e&&e.scrollIntoView&&TUT.scrolled!==TUT.i){TUT.scrolled=TUT.i;try{e.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(x){}}}}
+ else if(!TB.classList.contains('on'))TB.classList.add('on');
+ let r=null;if(st.sel){r=typeof st.sel==='function'?st.sel():(tutEl(st.sel)||(st.alt&&tutEl(st.alt)));if(r&&st.sel==='#scrBox')r={left:r.left+6,top:r.top+6,width:r.width-12,height:Math.min(r.height-12,innerHeight*.42),right:r.right-6,bottom:r.top+Math.min(r.height-12,innerHeight*.42)};}
+ tutPlace(st,r);}
+setInterval(()=>{try{tutTick();document.body.classList.toggle('TUT_on',TUT.i>=0&&TUT.i<STEPS.length&&!tutDone());}catch(e){}},120);
+
+// options: haptics and running the guide again
+{const a0=act;act=function(a,arg){
+ if(a==='opt:haptics'){OPT.haptics=OPT.haptics===false;try{applyOpt();}catch(e){}haptic('tap');optionsScreen();return;}
+ if(a==='tutreset'){try{localStorage.removeItem(TUT_KEY);}catch(e){}TUT.i=-1;msg&&msg('THE GUIDE RUNS ON YOUR NEXT NEW CAMPAIGN','#ffe066');optionsScreen();return;}
+ return a0(a,arg);};}
+</script>
+
 </body>
 </html>

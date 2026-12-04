@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.17.1
+Version 0.18.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -128,6 +128,14 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Winning:** Conquest (an empire allied with you, at +50, holds 45% of the galaxy) or Balance of Power (after 10 contracts, two or more allied empires each hold at least 20%, together 55%).
 
 Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
+
+## The guided first contract
+
+A new campaign walks the player through the first job one step at a time: picking a contract, the briefing, course, manoeuvres, actions, power, ENGAGE, reading the target, AUTO captains, the results screen and what to do next. Steps advance when the player does the thing they describe. SKIP GUIDE ends it; Options › Guided first contract › RUN IT AGAIN brings it back for the next new campaign. Finished or skipped is remembered under the `starships_tut` key.
+
+## Officers' faces, comms and haptics
+
+Every officer has a portrait drawn from their record (rank insignia on the collar, grey hair on some senior officers, a scar on some decorated veterans, a bandage while injured). Officers speak up in battle with their portrait: first orders, kills, a ship in trouble, a ship lost and the outcome. Haptics tap on buttons, ENGAGE, kills, hits and the result; Options › Haptics turns them off. Android uses the vibration API; iPhone (iOS 18 and later) uses the system switch tick, which iOS only allows on a tap, so in-battle events may be silent there.
 
 ## Victory and the campaign report
 
