@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.19.1
+Version 0.19.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -145,6 +145,23 @@ It is 2700. The galaxy belongs to six human powers descended from the nations an
 System names come from per-power lists (`WNAMES`), assigned to each power's starting wedge nearest the capital first, so a captured world keeps its founder's name. `EMP[e].tag` is a short label for tight spaces. Populations come from `popOf()`. Earth's holder bonuses live in `earthHolder()` / `earthFriend()`. From contract 8 the final war can also start when any power takes Sol from the Authority: if the new holder is your ally (+50), a grand alliance comes for you both (`finale.sol`); otherwise the power you stand best with (+25) leads a coalition to take Earth back and the third battle, Liberate Earth, is fought at Sol (`finale.earth`, stages in `FSTAGE_E`).
 
 The opening film (`video/intro.mp4`) still carries the old faction names in a couple of captions and needs re-rendering.
+
+## Who sells what
+
+Every special weapon, warhead and module (`UNLOCK.wpn`, `UNLOCK.tv`, `UNLOCK.mod`) is sold by two powers, at the reputation shown. Each power sells three or four, so a favourite weapon never ties you to one patron, but most of the arsenal still takes two or three friends. Prototype modules (`MODS[k].proto`) stay with one power each at +50.
+
+| Special | First source | Second source |
+| --- | --- | --- |
+| Railguns | Authority 25 | Commonwealth 25 |
+| Swarm launchers | Confederacy 5 | Cooperative 10 |
+| Siege bombs | United Stars 15 | Confederacy 20 |
+| Antimatter warheads | United Stars 25 | Authority 30 |
+| Singularity warheads | Hanse 20 | Cooperative 30 |
+| Cloak | Commonwealth 30 | Confederacy 35 |
+| Drone swarm | Cooperative 25 | Hanse 25 |
+| Phase shifter | Hanse 35 | Commonwealth 40 |
+| Tractor beam | Confederacy 15 | United Stars 20 |
+| Repair nanites | Cooperative 10 | Authority 15 |
 
 ## Split fire
 

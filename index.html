@@ -1736,9 +1736,11 @@ function uname(s){if(!s)return'';if(s.ace)return s.ace.toUpperCase();if(s.team==
 // rep needed with ANY one of the listed empires to buy an item
 const UNLOCK={
  hull:{wasp:[['thane',10],['kesh',10]],lander:[['terran',10],['orrun',10]],warhound:[['thane',15],['terran',15]],halberd:[['terran',30],['kesh',30]],longbow:[['terran',25],['vael',20]],leviathan:[['orrun',45],['terran',55]]},
- mod:{cloak:[['kesh',30]],drones:[['vael',25]],phase:[['sylari',35]],tractor:[['thane',15],['orrun',20]],nanites:[['vael',10],['terran',15]]},
- tv:{anti:[['orrun',25]],grav:[['sylari',20]]},
- wpn:{bomb:[['orrun',15]],barr:[['thane',5],['vael',10]],rail:[['terran',25],['vael',25]]}
+// every special weapon, warhead and module comes from two powers, so no one style ties you to one patron; each power
+// offers three or four, so getting most of them still means staying friendly with two or three
+ mod:{cloak:[['kesh',30],['thane',35]],drones:[['vael',25],['sylari',25]],phase:[['sylari',35],['kesh',40]],tractor:[['thane',15],['orrun',20]],nanites:[['vael',10],['terran',15]]},
+ tv:{anti:[['orrun',25],['terran',30]],grav:[['sylari',20],['vael',30]]},
+ wpn:{bomb:[['orrun',15],['thane',20]],barr:[['thane',5],['vael',10]],rail:[['terran',25],['kesh',25]]}
 };
 const HTIER={esc:0,sk:10,trans:10,gun:20,line:25,art:30,cap:45};
 UNLOCK.hull={};for(const r of ['terran','kesh','orrun','vael','thane','sylari'])for(const k of HORDER){const v=vkey(k,r);if(v!=='kestrel')UNLOCK.hull[v]=[[r,HTIER[HULLS[k].role]]];}
@@ -3406,7 +3408,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.19.1';
+var SCR_boot=1;const VERSION='0.19.2';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3471,7 +3473,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>The final war can turn on Earth.</b> From contract 8, if any power takes Sol from the Authority, the galaxy reacts. If the new holder is your ally (+50), a grand alliance declares war on them and on you, and you must hold on. If not, the power you stand best with (+25) raises a coalition to take Earth back, and the last battle of the war is Liberate Earth, at Sol</li><li>Standings shows who holds Earth under the final war card</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Two sources for every special:</b> each special weapon, warhead and module can now be bought through either of two powers, so a favourite style doesn't tie you to one patron. Railguns: Authority or Commonwealth. Swarm launchers: Confederacy or Cooperative. Siege bombs: United Stars or Confederacy. Antimatter: United Stars or Authority. Singularity: Hanse or Cooperative. Cloak: Commonwealth or Confederacy. Drones: Cooperative or Hanse. Phase shifter: Hanse or Commonwealth. Tractor beam: Confederacy or United Stars. Nanites: Cooperative or Authority. Each power offers three or four, so most of the arsenal still needs two or three friends. Prototype modules stay with one power each</li></ul>
+ <p><b>0.19.1</b></p><ul style="margin-top:0"><li><b>The final war can turn on Earth.</b> From contract 8, if any power takes Sol from the Authority, the galaxy reacts. If the new holder is your ally (+50), a grand alliance declares war on them and on you, and you must hold on. If not, the power you stand best with (+25) raises a coalition to take Earth back, and the last battle of the war is Liberate Earth, at Sol</li><li>Standings shows who holds Earth under the final war card</li></ul>
  <p><b>0.19.0</b></p><ul style="margin-top:0"><li><b>A new setting:</b> it's 2700 and the galaxy belongs to six human powers descended from the nations and alliances of our era: the Terran Authority (Earth), the United Stars, the Commonwealth of Worlds, the Hanseatic Union, the Pacific Cooperative and the Confederated Worlds. Each keeps the fighting style of the faction it replaces, so your fleet and campaign carry over</li><li>Every system is renamed after its founders' homes (the Authority holds Sol and the real stars nearest it), with capitals at Sol, Columbia, New Toronto, New Berlin, Shenjing and Freeport</li><li>Populations now follow a sensible ladder: Sol about 14 billion, other capitals 6 to 12 billion, core worlds in billions, colonies in millions, mining worlds and outposts smaller</li><li><b>Earth matters:</b> on good terms (+25) with whoever holds Sol, repairs cost 20% less and recruits come with more experience, and reputation with Earth's holder moves a quarter faster</li><li>Each power's ships carry its own class names (a Commonwealth Sentinel, a United Stars Titan, a Hanse Cog)</li></ul>
  <p><b>0.18.2</b></p><ul style="margin-top:0"><li>Guided first contract: explains the EASY, EVEN, HARD and DEADLY ratings and suggests an easy first job, warns you in the briefing if the contract you picked is HARD or DEADLY, and now makes sense if you lose or retreat: the results and next-step cards change to match what happened</li></ul>
  <p><b>0.18.1</b></p><ul style="margin-top:0"><li><b>Split fire</b> is now the default: guns that can bear on your target fire on it, and guns that can't reach it (a swarm launcher when the target is at railgun range, say) take the nearest other enemy they can hit. Guns only just out of arc wait for the ship to swing round. A message tells you when a weapon type switches to a secondary target</li><li>Tap <b>SPLIT FIRE</b> on the target card to set a ship to <b>FOCUS ONLY</b>; each ship remembers its setting between battles</li></ul>
