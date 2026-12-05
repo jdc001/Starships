@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.19.0
+Version 0.19.1
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -142,7 +142,7 @@ It is 2700. The galaxy belongs to six human powers descended from the nations an
 | `thane` | Confederated Worlds | Freeport | Fast, cheap, missile swarms |
 | `sylari` | Hanseatic Union | New Berlin | Shields, phase devices, singularity torpedoes |
 
-System names come from per-power lists (`WNAMES`), assigned to each power's starting wedge nearest the capital first, so a captured world keeps its founder's name. `EMP[e].tag` is a short label for tight spaces. Populations come from `popOf()`. Earth's holder bonuses live in `earthHolder()` / `earthFriend()`.
+System names come from per-power lists (`WNAMES`), assigned to each power's starting wedge nearest the capital first, so a captured world keeps its founder's name. `EMP[e].tag` is a short label for tight spaces. Populations come from `popOf()`. Earth's holder bonuses live in `earthHolder()` / `earthFriend()`. From contract 8 the final war can also start when any power takes Sol from the Authority: if the new holder is your ally (+50), a grand alliance comes for you both (`finale.sol`); otherwise the power you stand best with (+25) leads a coalition to take Earth back and the third battle, Liberate Earth, is fought at Sol (`finale.earth`, stages in `FSTAGE_E`).
 
 The opening film (`video/intro.mp4`) still carries the old faction names in a couple of captions and needs re-rendering.
 
