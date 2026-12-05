@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.18.2
+Version 0.19.0
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -128,6 +128,23 @@ Six empires share a spiral galaxy: the Terran Concord (capital Sol), the Kesh Do
 - **Winning:** Conquest (an empire allied with you, at +50, holds 45% of the galaxy) or Balance of Power (after 10 contracts, two or more allied empires each hold at least 20%, together 55%).
 
 Progress saves in the browser after every mission. The title screen adds three save slots, a save code you can copy to another device, options (sound, music, screen shake, turn length, watch speed, tips) and the privacy policy.
+
+## Setting
+
+It is 2700. The galaxy belongs to six human powers descended from the nations and alliances of our era; there are no alien empires. The full setting bible (factions, capitals, naming rules, Earth, the Guild, the population ladder) is a separate document. In code the six keep their original keys so saves carry over:
+
+| Key | Power | Capital | Fighting style |
+| --- | --- | --- | --- |
+| `terran` | Terran Authority | Sol | Line ships, beam batteries |
+| `kesh` | Commonwealth of Worlds | New Toronto | Cloaks and ambush |
+| `orrun` | United Stars | Columbia | Heavy, antimatter torpedoes, siege bombs |
+| `vael` | Pacific Cooperative | Shenjing | Drone swarms, self-repair |
+| `thane` | Confederated Worlds | Freeport | Fast, cheap, missile swarms |
+| `sylari` | Hanseatic Union | New Berlin | Shields, phase devices, singularity torpedoes |
+
+System names come from per-power lists (`WNAMES`), assigned to each power's starting wedge nearest the capital first, so a captured world keeps its founder's name. `EMP[e].tag` is a short label for tight spaces. Populations come from `popOf()`. Earth's holder bonuses live in `earthHolder()` / `earthFriend()`.
+
+The opening film (`video/intro.mp4`) still carries the old faction names in a couple of captions and needs re-rendering.
 
 ## Split fire
 

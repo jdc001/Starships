@@ -1465,7 +1465,7 @@ body:has(#scr.on) #msg div{background:rgba(4,7,13,.9);padding:6px 12px;border-ra
  <div id="top">
   <div class="cards">
    <div class="card panel" id="pCard"><div class="nm"><span id="pName">HALBERD</span><i id="pHp">100%</i></div><div class="hb"><b id="pBar" style="background:var(--cy)"></b></div><div class="pills" id="pPills"></div></div>
-   <div class="card panel" id="enemyCard"><div class="nm"><span id="eName" style="color:var(--am)">KESH</span><i id="eHp">100%</i></div><div class="hb"><b id="eBar" style="background:var(--am)"></b></div><div class="pills" id="ePills"></div><div class="tctl"><button id="tPrev">◀</button><button id="focusBtn" class="on">FOCUS</button><button id="tNext">▶</button></div></div>
+   <div class="card panel" id="enemyCard"><div class="nm"><span id="eName" style="color:var(--am)">ENEMY</span><i id="eHp">100%</i></div><div class="hb"><b id="eBar" style="background:var(--am)"></b></div><div class="pills" id="ePills"></div><div class="tctl"><button id="tPrev">◀</button><button id="focusBtn" class="on">FOCUS</button><button id="tNext">▶</button></div></div>
   </div>
   <div id="trow">
    <button class="ib" id="pauseBtn">II</button>
@@ -1549,14 +1549,14 @@ const HULLS={
   arcs:{beam:180,torp:180,barr:180,bomb:180,rail:180},stock:[],role:'frt',sens:.8}
 };
 const HORDER=['kestrel','wasp','lander','warhound','halberd','longbow','leviathan'];
-// every empire builds its own version of each class: the Concord line above, and five more generated from each race's way of war
+// every power builds its own version of each class: the Authority line above, and five more drawn from each power's design doctrine
 const MODS_P={cloak:4500,nanites:1800},WH_P={anti:900,grav:1400};
 const RACEV={
- kesh:{n:['Skiff','Needle','Shadowdrop','Fang','Raider','Whisper','Dreadnought'],hull:.92,sh:.95,speed:1.1,accel:1.12,turn:1.1,price:1,free:'cloak',trait:'Kesh build: lighter and quicker, with a cloak fitted free.'},
- orrun:{n:['Brute','Gorer','Siege Barge','Maul','Ironclad','Mortar','Hegemon'],hull:1.12,sh:.9,speed:.86,accel:.85,turn:.85,price:1.15,wh:'anti',swap:['barr','bomb'],trait:'Orrun build: very heavy armour and antimatter warheads, slow to turn; swarms become siege bombs.'},
- vael:{n:['Mote','Spore','Seedship','Thorn','Bloomguard','Lancewood','Hive'],hull:1,sh:1.05,speed:.95,accel:.95,turn:1,sens:1.25,price:1.1,free:'nanites',swap:['torp','rail'],trait:'Vael build: self-repairing (nanites fitted free), sharp sensors, railguns in place of torpedoes.'},
- thane:{n:['Cutter','Corsair','Boarder','Buccaneer','Privateer','Longshot','Freeholder'],hull:.96,sh:.9,speed:1.15,accel:1.2,turn:1.15,price:.88,swap:['torp','barr'],trait:'Thane build: fast, cheap and missile-heavy, with thin armour; swarms in place of torpedoes.'},
- sylari:{n:['Chime','Glimmer','Pilgrim','Cantor','Choir','Psalm','Cathedral'],hull:.82,sh:1.12,speed:1,accel:1,turn:1.05,sens:1.3,price:1.12,wh:'grav',torpArc:1.6,swap:['barr','torp'],trait:'Sylari build: strong shields, long sensors, wide torpedo arcs and singularity warheads; light hulls.'}
+ kesh:{n:['Pinnace','Arrow','Landing Ship','Hunter','Valiant','Sentinel','Sovereign'],hull:.92,sh:.95,speed:1.1,accel:1.12,turn:1.1,price:1,free:'cloak',trait:'Commonwealth build: lighter and quicker, with a cloak fitted free.'},
+ orrun:{n:['Scout','Hornet','Assault Lander','Mustang','Ironside','Long Tom','Titan'],hull:1.12,sh:.9,speed:.86,accel:.85,turn:.85,price:1.15,wh:'anti',swap:['barr','bomb'],trait:'United Stars build: very heavy armour and antimatter warheads, slow to turn; swarms become siege bombs.'},
+ vael:{n:['Sparrow','Dragonfly','Ferry','Tiger','Crane','Archer','Kunlun'],hull:1,sh:1.05,speed:.95,accel:.95,turn:1,sens:1.25,price:1.1,free:'nanites',swap:['torp','rail'],trait:'Cooperative build: self-repairing (nanites fitted free), sharp sensors, railguns in place of torpedoes.'},
+ thane:{n:['Cutter','Corsair','Boarder','Buccaneer','Privateer','Longshot','Freeholder'],hull:.96,sh:.9,speed:1.15,accel:1.2,turn:1.15,price:.88,swap:['torp','barr'],trait:'Confederate build: fast, cheap and missile-heavy, with thin armour; swarms in place of torpedoes.'},
+ sylari:{n:['Pilot','Falcon','Cog','Lynx','Guildmaster','Longreach','Hanseat'],hull:.82,sh:1.12,speed:1,accel:1,turn:1.05,sens:1.3,price:1.12,wh:'grav',torpArc:1.6,swap:['barr','torp'],trait:'Hanse build: strong shields, long sensors, wide torpedo arcs and singularity warheads; light hulls.'}
 };
 const vkey=(b,r)=>!r||r==='terran'?b:b+'_'+r;
 for(const k of HORDER){const B=HULLS[k];B.race='terran';B.base=k;}
@@ -1604,12 +1604,12 @@ const MODS={
  drones:{name:'Drone Swarm',lab:'DRONES',price:2500,active:0,d:'Passive and automatic: four point-defence drones orbit the ship all battle and shoot down torpedoes, missiles and bombs. Nothing to order, and your guns keep firing. They pull in while you are cloaked.'},
  nanites:{name:'Repair Nanites',price:1800,active:0,d:'Slowly repairs hull during battle.'},
  phase:{name:'Phase Shifter',lab:'PHASE',price:3600,active:1,dur:1.6,cd:14,d:'Automatically slips out of phase when a hit is about to land, so shots and planets pass through you. Recharges in 14 seconds.'},
- aegis:{name:'Aegis Shields',price:9000,active:0,proto:'terran',d:'Concord prototype. Shields 30% stronger and recharge 25% faster.'},
- shroud:{name:'Ghost Shroud',price:9500,active:0,proto:'kesh',d:'Kesh prototype. Enemy sensors pick you up at only two thirds of their normal range.'},
- armour:{name:'Reactive Armour',price:9000,active:0,proto:'orrun',d:'Orrun prototype. Hull damage you take is cut by 18%.'},
- regen:{name:'Living Hull',price:9500,active:0,proto:'vael',d:'Vael prototype. The hull regrows quickly in battle, much faster than nanites.'},
- overdrive:{name:'Overdrive',price:8500,active:0,proto:'thane',d:'Thane prototype. 22% more speed, acceleration and turn.'},
- choir:{name:'Choir Targeting',price:10000,active:0,proto:'sylari',d:'Sylari prototype. Every weapon hits 15% harder and railgun spread is halved.'},
+ aegis:{name:'Aegis Shields',price:9000,active:0,proto:'terran',d:'Authority prototype. Shields 30% stronger and recharge 25% faster.'},
+ shroud:{name:'Ghost Shroud',price:9500,active:0,proto:'kesh',d:'Commonwealth prototype. Enemy sensors pick you up at only two thirds of their normal range.'},
+ armour:{name:'Reactive Armour',price:9000,active:0,proto:'orrun',d:'United Stars prototype. Hull damage you take is cut by 18%.'},
+ regen:{name:'Regrowth Hull',price:9500,active:0,proto:'vael',d:'Cooperative prototype. Nanite-laced armour regrows quickly in battle, much faster than nanites.'},
+ overdrive:{name:'Overdrive',price:8500,active:0,proto:'thane',d:'Confederate prototype. 22% more speed, acceleration and turn.'},
+ choir:{name:'Hanse Fire Control',price:10000,active:0,proto:'sylari',d:'Hanse prototype. Every weapon hits 15% harder and railgun spread is halved.'},
  cloak:{name:'Cloak',lab:'CLOAK',price:4500,active:1,dur:1e9,cd:12,d:'Adds the Cloak, Fire + Cloak and Ambush orders. Stay hidden as long as you like, but shields do not recharge and you cannot fire. Firing first from cloak earns the ambush bonus.'}
 };
 const PAT={
@@ -1718,16 +1718,16 @@ const PTYPES=[
 ];
 const PLACES=['Veyra Reach',"Orrin's Well",'Calder Drift','the Saffron Shoals','Teshu Gate','Marrow Deep','Ilsen Verge','the Ashfall Belt','Corvan Station','Hollow Crown','Pell Narrows','the Quiet Reef'];
 const OPS=['Patrol','Escort duty','Intercept','Bounty','Hold the line','Raid response','Recon in force','Duel'];
-const MDESC=['A lone Kesh scout is probing the border.','A Kesh warship is harassing a supply convoy.','A veteran Kesh captain is hunting Concord patrols.','A Kesh ace in a heavy refit. Expect a brutal fight.'];
+const MDESC=['A lone scout is probing the border.','A warship is harassing a supply convoy.','A veteran captain is hunting patrols.','An ace in a heavy refit. Expect a brutal fight.'];
 
 /* ================= EMPIRES ================= */
 const EMP={
- terran:{hulls:['halberd','longbow','leviathan','kestrel'],name:'Terran Concord',short:'Concord',col:'#4f8cff',rgb:'79,140,255',spr:'blue',style:'line',pers:'warden',wpn:['beam','beam','torp'],mods:['tractor','nanites'],tv:'fusion',bio:'Humanity, spread out from Sol. Disciplined crews and heavy beam batteries.'},
- kesh:{hulls:['wasp','warhound','halberd'],name:'Kesh Dominion',short:'Kesh',col:'#ffb347',rgb:'255,179,71',spr:'amber',style:'raptor',pers:'lancer',wpn:['beam','torp','barr'],mods:['cloak','phase'],tv:'fusion',bio:'Raiders and ambushers who perfected the cloak.'},
- orrun:{hulls:['warhound','leviathan','kestrel'],name:'Orrun Hegemony',short:'Orrun',col:'#ff5a46',rgb:'255,90,70',spr:'red',style:'block',pers:'raider',wpn:['torp','bomb','beam'],mods:['tractor','nanites'],tv:'anti',bio:'Brutal and heavily armed. Antimatter torpedoes and bombs, and they come straight at you.'},
- vael:{hulls:['longbow','halberd','leviathan'],name:'Vael Collective',short:'Vael',col:'#7dffb0',rgb:'125,255,176',spr:'green',style:'organic',pers:'warden',wpn:['beam','barr','torp'],mods:['drones','nanites'],tv:'fusion',bio:'A patient hive mind. Drone swarms and ships that repair themselves.'},
- thane:{hulls:['wasp','warhound','kestrel'],name:'Thane Free Worlds',short:'Thane',col:'#ff8fd0',rgb:'255,143,208',spr:'pink',style:'raptor',pers:'raider',wpn:['barr','beam','torp'],mods:['tractor','drones'],tv:'fusion',bio:'Mercenary freeholds. Missile swarms, mines and grappling beams.'},
- sylari:{hulls:['longbow','wasp','halberd'],name:'Sylari Choir',short:'Sylari',col:'#c9a8ff',rgb:'201,168,255',spr:'violet',style:'organic',pers:'lancer',wpn:['torp','beam','barr'],mods:['phase','drones'],tv:'grav',bio:'Mystics who bend gravity and slip between folds of space.'}
+ terran:{hulls:['halberd','longbow','leviathan','kestrel'],name:'Terran Authority',short:'Authority',tag:'EARTH',col:'#4f8cff',rgb:'79,140,255',spr:'blue',style:'line',pers:'warden',wpn:['beam','beam','torp'],mods:['tractor','nanites'],tv:'fusion',bio:'Earth and the stars nearest it, governed from Geneva. Disciplined crews and heavy beam batteries.'},
+ kesh:{hulls:['wasp','warhound','halberd'],name:'Commonwealth of Worlds',short:'Commonwealth',tag:'CMWLTH',col:'#ffb347',rgb:'255,179,71',spr:'amber',style:'raptor',pers:'lancer',wpn:['beam','torp','barr'],mods:['cloak','phase'],tv:'fusion',bio:'The old Commonwealth nations, still allied after six centuries. A silent service: cloaked ships that wait, then strike.'},
+ orrun:{hulls:['warhound','leviathan','kestrel'],name:'United Stars',short:'United Stars',tag:'STARS',col:'#ff5a46',rgb:'255,90,70',spr:'red',style:'block',pers:'raider',wpn:['torp','bomb','beam'],mods:['tractor','nanites'],tv:'anti',bio:'Heirs of the American space programme. Big ships, antimatter torpedoes and siege bombs, and they come straight at you.'},
+ vael:{hulls:['longbow','halberd','leviathan'],name:'Pacific Cooperative',short:'Cooperative',tag:'PACIFIC',col:'#7dffb0',rgb:'125,255,176',spr:'green',style:'organic',pers:'warden',wpn:['beam','barr','torp'],mods:['drones','nanites'],tv:'fusion',bio:'China, Japan and Korea, who went out together. Drone swarms and ships that repair themselves.'},
+ thane:{hulls:['wasp','warhound','kestrel'],name:'Confederated Worlds',short:'Confederacy',tag:'CONFED',col:'#ff8fd0',rgb:'255,143,208',spr:'pink',style:'raptor',pers:'raider',wpn:['barr','beam','torp'],mods:['tractor','drones'],tv:'fusion',bio:'Colonies that threw out their founders. Fast, cheap ships, missile swarms, mines and grappling beams.'},
+ sylari:{hulls:['longbow','wasp','halberd'],name:'Hanseatic Union',short:'Hanse',tag:'HANSE',col:'#c9a8ff',rgb:'201,168,255',spr:'violet',style:'organic',pers:'lancer',wpn:['torp','beam','barr'],mods:['phase','drones'],tv:'grav',bio:'Europe\'s heirs, a federation of trading worlds and the best engineers: strong shields, phase devices and singularity torpedoes.'}
 };
 const EORD=['terran','kesh','orrun','vael','thane','sylari'];
 const ename=()=>mission&&mission.foe?EMP[mission.foe].short.toUpperCase():'ENEMY';
@@ -1767,14 +1767,28 @@ const STYPE={
  mine:{n:'Mining Colony',d:'Deep shafts and ore haulers working a bright asteroid belt.',w:[0,1,2,3]},
  refinery:{n:'Gas Giant Refinery',d:'Skimmers dive into the storms for starship fuel.',w:[1,1,2,2]},
  ice:{n:'Ice Moon',d:'A frozen moon with an ocean under the crust and a hardy colony on top.',w:[0,1,2,2]},
- ruins:{n:'Ancient Ruins',d:'Something built here long before any of the six empires. Nobody agrees what.',w:[1,1,1,1]},
+ ruins:{n:'Ancient Ruins',d:'Something was built here before humanity ever arrived. Nobody agrees what, or who.',w:[1,1,1,1]},
  shrine:{n:'Pilgrim Shrine',d:'Pilgrims from every empire make the crossing to see it.',w:[1,1,1,1]},
  haven:{n:'Nebula Haven',d:'Hidden in glowing gas and popular with smugglers.',w:[0,1,2,3]},
  wormhole:{n:'Wormhole',d:'A stable wormhole to the far side of the galaxy. Whoever holds it can strike across the map.',perk:'Its empire gets +1 tech level; as your holding it pays double',w:[0,0,0,0]},
  outpost:{n:'Frontier Outpost',d:'A few hundred settlers, a beacon and a lot of empty sky.',w:[0,0,2,4]}
 };
 const PLT={refinery:0,ice:1,ocean:1,mine:2,fortress:2,ruins:2,outpost:2,forge:3,shipyard:2};
-const CAPS={terran:'Sol',kesh:'Khessaru',orrun:'Grul Anvil',vael:'The Bloom',thane:'Freeport',sylari:'Choirhold'};
+const CAPS={terran:'Sol',kesh:'New Toronto',orrun:'Columbia',vael:'Shenjing',thane:'Freeport',sylari:'New Berlin'};
+// worlds are named for the founders' homes; a world keeps its founder's name when it changes hands
+const WNAMES={
+ terran:['Alpha Centauri',"Barnard's Star",'Sirius','Procyon','Tau Ceti','Epsilon Eridani','Lalande','Ross 128',"Luyten's Star","Kapteyn's Star",'Altair','Vega','Fomalhaut','61 Cygni','Lacaille','Kruger 60','Groombridge','Van Maanen','Teegarden','Eta Cassiopeiae','Gliese 832','Delta Pavonis'],
+ kesh:['Halifax','New Bengaluru','Port Adelaide','Christchurch','Kingston','Avalon','Calgary','New Chennai','Darwin','Hobart','Wellington','Pune','Accra','Saskatoon','Brisbane','Cardiff','Edinburgh','Kolkata','Aberdeen','Fort Simcoe','Nairobi','Lagos'],
+ orrun:['New Houston','Shenandoah','New Denver','Galveston','Cheyenne','Fort Armstrong','Santa Fe','Savannah','Tacoma','Sacramento','Dakota','Monterey','Laramie','Chesapeake','Tallahassee','Yellowstone','Appalachia','Mesa Verde','Providence','New Phoenix','Fort Glenn','Allegheny'],
+ vael:['Shin-Kyoto','New Busan','Penglai','Hoshi','Xinhai','Jeju','Shin-Sapporo','Kunlun','Daegu','Hangzhou','Sendai','Incheon','Guilin','Suzhou','Shin-Nara','Lijiang','Hokuto','Gyeongju','Tianshan','Kagoshima','Ulsan','Xiamen'],
+ thane:['Accord','Meridian','Equinox','Threshold','Haven','Libertad','Covenant','Solace','New Dawn','Tessera','Harmony','Landfall','Fairhaven','Resolve','Kinship','Daybreak','Waypoint','Sanctuary','Unity','Charter','Common Ground','Second Chance'],
+ sylari:['Lubeck','Rotterdam','Nouvelle Lyon','Bergen','Danzig','Novara','Ghent','Lisboa','Hamburg','Turku','Riga','Tallinn','Utrecht','Salzburg','Bremen','Antwerp','Valencia','Krakow','Bordeaux','Trieste','Uppsala','Visby']};
+// the population ladder: Sol, capitals, core worlds in billions; colonies in millions; outposts in thousands
+function popOf(type,r,qq,cap,sol){if(sol)return'14.2 billion';if(cap)return(6+qq()*6).toFixed(1)+' billion';
+ if(type==='ruins')return qq()<.5?'none':Math.round(1+qq()*6)+' thousand';
+ if(['outpost','haven','research','wormhole'].includes(type))return Math.round(20+qq()*480)+' thousand';
+ if(type==='mine'||type==='ice'||type==='refinery')return Math.round(1+qq()*24)+' million';
+ return r<=1?(1+qq()*5).toFixed(1)+' billion':Math.round(50+qq()*850)+' million';}
 // one fixed, hand-shaped-feeling galaxy: stars strung along the spiral arms, a dense core, six capitals
 const SECT=[];let SOL=0;
 (()=>{const q=mulb(90210),pts=[],used=new Set();
@@ -1790,7 +1804,7 @@ const SECT=[];let SOL=0;
   if(!p.cap){const tw=Object.entries(STYPE).filter(([k])=>k!=='capital').map(([k,v])=>[k,v.w[r]]),tot=tw.reduce((a,x)=>a+x[1],0);let u=qq()*tot;type=tw.find(x=>(u-=x[1])<0)[0];
    for(let k=0;k<20;k++){name=pick2(SY1,qq)+pick2(SY2,qq);if(!used.has(name))break;}}
   used.add(name);
-  const pop=p.cap?(4+qq()*8).toFixed(1)+' billion':['outpost','haven','research','ruins'].includes(type)?Math.round(2+qq()*90)+' thousand':type==='mine'||type==='ice'?Math.round(20+qq()*800)+' thousand':(0.2+qq()*(4-r)*1.4).toFixed(1)+' billion';
+  const pop=popOf(type,r,qq,p.cap,p.cap==='terran');
   SECT.push({id,x:p.x,y:p.y,r,val:p.cap?3:RVAL[r],name,type,cap:p.cap||null,pop,pt:PLT[type]!=null?PLT[type]:Math.floor(qq()*4)});
   if(p.cap==='terran')SOL=id;});
  // hyperlanes: each system links to its nearest neighbours, and the map is kept in one piece
@@ -1807,16 +1821,17 @@ const nbrs=id=>SECT[id].nb;
 // two wormholes join the far edges of the galaxy: north to south and east to west
 (()=>{const rim=SECT.filter(S=>!S.cap&&S.r>=2),by=f=>rim.reduce((a,b)=>f(b)<f(a)?b:a);
  const pairs=[[by(S=>S.y),by(S=>-S.y)],[by(S=>S.x),by(S=>-S.x)]];
- for(const[a,b]of pairs){for(const S of[a,b]){S.type='wormhole';S.val=3;S.pt=3;S.pop=Math.round(5+mulb(S.id*7+1)()*60)+' thousand';}a.worm=b.id;b.worm=a.id;a.nb.push(b.id);b.nb.push(a.id);}})();
+ for(const[a,b]of pairs){for(const S of[a,b]){S.type='wormhole';S.val=3;S.pt=3;S.pop=popOf('wormhole',S.r,mulb(S.id*7+1));}a.worm=b.id;b.worm=a.id;a.nb.push(b.id);b.nb.push(a.id);}})();
 const TOTV=SECT.reduce((a,x)=>a+x.val,0);
 // every empire starts with exactly one shipyard, one trade hub and one forge world inside its own borders
 (()=>{const own=growOwn((()=>{const t={};EORD.forEach(e=>t[e]=16);return t;})()),PK=['shipyard','trade','forge'],D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const retype=(S,type)=>{const qq=mulb(S.id*977+29);S.type=type;S.pt=PLT[type]!=null?PLT[type]:Math.floor(qq()*4);
-  S.pop=['outpost','haven','research','ruins'].includes(type)?Math.round(2+qq()*90)+' thousand':type==='mine'||type==='ice'?Math.round(20+qq()*800)+' thousand':(0.2+qq()*(4-S.r)*1.4).toFixed(1)+' billion';};
+  S.pop=popOf(type,S.r,qq);};
  const plain=S=>{const qq=mulb(S.id*131+7),tw=Object.entries(STYPE).filter(([k,v])=>k!=='capital'&&!v.perk&&v.w[S.r]>0),tot=tw.reduce((a,x)=>a+x[1].w[S.r],0);let u=qq()*tot;return tw.find(x=>(u-=x[1].w[S.r])<0)[0];};
  for(const e of EORD){const cap=SECT.find(S=>S.cap===e),mine=SECT.filter(S=>own[S.id]===e&&!S.cap&&S.worm==null).sort((a,b)=>D(a,cap)-D(b,cap));
   for(const k of PK){const have=mine.filter(S=>S.type===k);have.slice(1).forEach(S=>retype(S,plain(S)));
    if(!have.length){const S=mine.find(S=>!STYPE[S.type].perk&&S.type!=='fortress'&&mine.indexOf(S)>=1)||mine.find(S=>!STYPE[S.type].perk);if(S)retype(S,k);}}}
+ for(const e of EORD){const cap=SECT.find(S=>S.cap===e),L=WNAMES[e];SECT.filter(S=>own[S.id]===e&&!S.cap).sort((a,b)=>D(a,cap)-D(b,cap)).forEach((S,i)=>{if(L[i])S.name=L[i];});}
 })();
 // empires grow outward from their capitals along the lanes, so borders follow the map instead of slicing it
 function growOwn(target,seed){const q=mulb(seed||777),own=SECT.map(()=>null),cnt={},cap={};EORD.forEach(e=>cnt[e]=0);
@@ -1875,8 +1890,8 @@ const alive=e=>save.g.own.includes(e);
 
 /* ================= SHIP ART ================= */
 // Four design languages, each with a hull for every role.
-// line: Concord and the player, clean naval lines. raptor: Kesh and Thane, forward claws.
-// block: Orrun, brutal armour slabs. organic: Vael and Sylari, grown crescents.
+// line: the Authority and the player, clean naval lines. raptor: Commonwealth and Confederacy, forward claws.
+// block: the United Stars, heavy armour slabs. organic: the Cooperative and the Hanse, sweeping crescents.
 const DES={
  line:{
   kestrel:{p:'M22 0 L8 -4 L-4 -5 L-12 -12 L-16 -12 L-12 -4 L-16 -3 L-16 3 L-12 4 L-16 12 L-12 12 L-4 5 L8 4 Z',eng:[[-16,0]],br:[12,0]},
@@ -2014,7 +2029,12 @@ const cpSum=idx=>idx.reduce((a,i)=>a+(save.fleet[i]?cpOf(save.fleet[i]):0),0);
 function bestPick(ok,must){const p=[];let c=0;const add=i=>{if(i==null||p.includes(i)||p.length>=MAXDEPLOY||c+cpOf(save.fleet[i])>CPMAX)return;p.push(i);c+=cpOf(save.fleet[i]);};add(must);ok.forEach(add);return p;}
 const sellVal=f=>Math.round(loValue(f.lo)*(f.wreck?.08:.6*(1-f.dmg*.5))/10)*10;
 const forgeK=()=>1-Math.min(.4,.1*perkCount('forge'));
-const repairCost=f=>Math.round(f.dmg*loValue(f.lo)*.3*forgeK()/10)*10;
+// Earth: whoever holds Sol is worth knowing. On good terms (+25) with them, repairs cost 20% less and recruits come with more
+// experience; reputation with Earth's holder moves a quarter faster either way
+const earthHolder=()=>save.g&&save.g.own?save.g.own[SOL]:null;
+const earthFriend=()=>{const e=earthHolder();return !!e&&repOf(e)>=25;};
+const EARTH_TXT='Old Earth. While you are on good terms (+25) with whoever holds it, repairs cost 20% less and new recruits come with more experience. Reputation with Earth\u2019s holder moves a quarter faster, up or down.';
+const repairCost=f=>Math.round(f.dmg*loValue(f.lo)*.3*forgeK()*(earthFriend()?.8:1)/10)*10;
 const salvageCost=f=>Math.round(loValue(f.lo)*.45*forgeK()/10)*10;
 const opOK=f=>!f.wreck;
 // ===== officers: recruited, promoted on merit, decorated, and posted to ships =====
@@ -2037,7 +2057,7 @@ function unpost(id){for(const f of save.fleet)for(const k in POSTS)if(f[k]===id)
 function autoPost(f){if(offById(f.co))return;const o=offs().filter(o=>offOK(o)&&!offPost(o)&&o.r>=needRank(f)).sort((a,b)=>a.r-b.r)[0];if(o)f.co=o.id;}
 function ensureOfficers(){offs();for(const f of save.fleet){if(!offById(f.co)){const o=newOfficer(needRank(f));offs().push(o);f.co=o.id;}}}
 const recruitCost=r=>Math.round([600,2400,6000,14000][r]*(1+.04*(save.g?save.g.n:0))/50)*50;
-function recruitPool(){const g=save.g;if(g.rpN!==g.n||!g.rpool){g.rpN=g.n;const p=[newOfficer(0),newOfficer(0)];const q=Math.random();p.push(newOfficer(q<.45?0:q<.8?1:q<.95?2:3));g.rpool=p;save.oid-=0;}return g.rpool;}
+function recruitPool(){const g=save.g;if(g.rpN!==g.n||!g.rpool){g.rpN=g.n;const p=[newOfficer(0),newOfficer(0)];const q=Math.random();p.push(newOfficer(q<.45?0:q<.8?1:q<.95?2:3));if(earthFriend())p.forEach(o=>o.xp+=10);g.rpool=p;save.oid-=0;}return g.rpool;}
 // what an officer adds, in ranks of weapons (5%), engines (4%) and damage control (4% armour, 6% shields)
 function offBonus(f){const b={g:0,e:0,d:0};const add=(o,k)=>{if(!offOK(o))return;const r=o.r,t=o.tr;
   if(k==='co'){b.g+=.5*r;b.e+=.5*r;b.d+=.5*r;}else if(k==='xo'){b.g+=.35*(r+1);b.d+=.35*(r+1);}else if(k==='eng'){b.e+=r+1;b.d+=.5*(r+1);}else if(k==='tac')b.g+=r+1;
@@ -2147,7 +2167,7 @@ function contract(sid,client,type,foe){
 function dipCost(e){const r=repOf(e);return Math.round((400+40*Math.max(0,-r))*(1+.05*save.g.n)/10)*10;}
 function dipOK(e){const g=save.g;return alive(e)&&repOf(e)<0&&(g.dip||{})[e]!==g.n;}
 function repGain(e,v){const g=3+2*v;return repOf(e)>=50?Math.ceil(g/2):g;}
-function repAdd(e,d,ch){const g=save.g,b=g.rep[e]||0;g.rep[e]=clamp(Math.round(b+d),-100,100);if(ch&&g.rep[e]!==b)ch.push([e,g.rep[e]-b]);}
+function repAdd(e,d,ch){const g=save.g,b=g.rep[e]||0;if(e&&e===earthHolder())d*=1.25;g.rep[e]=clamp(Math.round(b+d),-100,100);if(ch&&g.rep[e]!==b)ch.push([e,g.rep[e]-b]);}
 function patronage(){let t=0;for(const e of EORD){const r=repOf(e);if(r>=25&&alive(e))t+=shareOf(e)*r*12;}return Math.round(t*(1+.1*perkCount('trade'))/10)*10;}
 function discount(){let b=0;for(const e of EORD)if(repOf(e)>=40)b=Math.max(b,shareOf(e)*40);return Math.min(30,Math.round(Math.min(25,b)+3*perkCount('shipyard')));}
 const price=p=>Math.round(p*(1-discount()/100)/10)*10;
@@ -2874,7 +2894,7 @@ function start(c,idx){
   s.nm=f.n;s.fi=fi;{const b=offBonus(f);s.cg=(s.cg||0)+b.g;s.ce=(s.ce||0)+b.e;s.cdc=(s.cdc||0)+b.d;const co=offById(f.co);s.cmd=co?oName(co):'';}s.hull=Math.max(1,Math.round(s.maxHull*(1-f.dmg)));s.lastPat=defPat(s);s.ps={k:s.lastPat,ph:'',tm:0,side:k===2?-1:1};
   s.shAuto=true;s.thrAuto=true;s.act='fire';s.focus=!!f.focus;s.wps=[];s.ai=mkAI(s,'warden',.72);ships.push(s);fleet.push(s);});
  // the opposition, in their empire's colours
- const E=EMP[c.foe],HO=c.foe==='terran';// Concord blue is too close to your own cyan, so their ships fight in hostile red
+ const E=EMP[c.foe],HO=c.foe==='terran';// Authority blue is too close to your own cyan, so their ships fight in hostile red
  const ec=HO?'#ff6b5a':E.col,er=HO?'255,107,90':E.rgb,eg=HO?'red':E.spr;ECOL=ec;ERGB=er;const eS={col:ec,rgb:er,g:eg,torp:'red',miss:eg,bomb:'red',beam:eg,bc:er};
  const mk=(lo,x,y,a,pers)=>{const e=buildShip('enemy',lo,x,y,a);e.loV=loValue(lo);e.emp=c.foe;e.style=E.style;e.S=eS;e.ps={k:'manual',ph:'',tm:0,side:-1};e.thrAuto=true;e.patT=0;
   e.ai=mkAI(e,pers,.3+c.st*.16);e.dmgMul=.7+.12*c.st;const hm=.75+.1*c.st;e.maxHull=e.hull=Math.round(e.maxHull*hm);e.act='hold';ships.push(e);return e;};
@@ -3370,7 +3390,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.18.2';
+var SCR_boot=1;const VERSION='0.19.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3435,7 +3455,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li>Guided first contract: explains the EASY, EVEN, HARD and DEADLY ratings and suggests an easy first job, warns you in the briefing if the contract you picked is HARD or DEADLY, and now makes sense if you lose or retreat: the results and next-step cards change to match what happened</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>A new setting:</b> it's 2700 and the galaxy belongs to six human powers descended from the nations and alliances of our era: the Terran Authority (Earth), the United Stars, the Commonwealth of Worlds, the Hanseatic Union, the Pacific Cooperative and the Confederated Worlds. Each keeps the fighting style of the faction it replaces, so your fleet and campaign carry over</li><li>Every system is renamed after its founders' homes (the Authority holds Sol and the real stars nearest it), with capitals at Sol, Columbia, New Toronto, New Berlin, Shenjing and Freeport</li><li>Populations now follow a sensible ladder: Sol about 14 billion, other capitals 6 to 12 billion, core worlds in billions, colonies in millions, mining worlds and outposts smaller</li><li><b>Earth matters:</b> on good terms (+25) with whoever holds Sol, repairs cost 20% less and recruits come with more experience, and reputation with Earth's holder moves a quarter faster</li><li>Each power's ships carry its own class names (a Commonwealth Sentinel, a United Stars Titan, a Hanse Cog)</li></ul>
+ <p><b>0.18.2</b></p><ul style="margin-top:0"><li>Guided first contract: explains the EASY, EVEN, HARD and DEADLY ratings and suggests an easy first job, warns you in the briefing if the contract you picked is HARD or DEADLY, and now makes sense if you lose or retreat: the results and next-step cards change to match what happened</li></ul>
  <p><b>0.18.1</b></p><ul style="margin-top:0"><li><b>Split fire</b> is now the default: guns that can bear on your target fire on it, and guns that can't reach it (a swarm launcher when the target is at railgun range, say) take the nearest other enemy they can hit. Guns only just out of arc wait for the ship to swing round. A message tells you when a weapon type switches to a secondary target</li><li>Tap <b>SPLIT FIRE</b> on the target card to set a ship to <b>FOCUS ONLY</b>; each ship remembers its setting between battles</li></ul>
  <p><b>0.18.0</b></p><ul style="margin-top:0"><li><b>Guided first contract:</b> a new campaign walks you through your first job one step at a time, from picking a contract to course, actions, power and ENGAGE, reading your target, AUTO captains and the results. Skip it any time; run it again from Options</li><li><b>Officer portraits:</b> every officer has a face, drawn from their record, with rank insignia on the collar, grey hair on some senior officers and scars on decorated veterans</li><li><b>Comms:</b> your officers speak up in battle: first orders, kills, a ship in trouble, a ship lost, and the outcome</li><li><b>Haptics:</b> feedback on buttons, ENGAGE, kills, hits and the result (Options › Haptics). On iPhone it needs iOS 18 or later</li><li><b>ENGAGE</b> now has a commit beat: the camera draws a breath out and settles back as the turn begins</li></ul>
  <p><b>0.17.1</b></p><ul style="margin-top:0"><li>Sharper title screen: the squadron is drawn at full screen resolution with clean edges and a fine rim light</li><li>While a turn plays, the order deck steps aside and the camera uses the whole screen</li><li>Every kill gets a short slow-motion beat, a firmer camera punch and a flash; the victory and defeat banners now have the screen to themselves</li><li>Stretches of a turn with nobody in contact and nothing in flight play at fast forward</li><li>Small ships are drawn larger when the camera is pulled out; firing arcs are fainter while planning and outline-only while a turn plays</li><li>Fewer, clearer pop-ups: no empty DEALT 0 · TOOK 0, and a contact that blinks in and out says nothing</li><li>Numbers read properly everywhere (1,500 cr, 1:16), reputation changes show what they are now, and a round of wording fixes</li></ul>
@@ -3511,7 +3532,7 @@ let gal={sel:-1,img:null,R:0,cx:0,cy:0,k:'',z:1,ox:0,oy:0};
 function evList(){const g=save.g,al=EORD.filter(alive),rnd=a=>a[Math.random()*a.length|0],top=al.slice().sort((a,b)=>repOf(b)-repOf(a))[0],any=rnd(al),en=al.filter(e=>repOf(e)<0);
  const E=[
  {t:'A defector',d:`A ${EMP[any].short} major wants to change sides and serve under you.`,o:[['Take them on',()=>{const o=newOfficer(1);offs().push(o);repAdd(any,-5);return oName(o)+' joins you. The '+EMP[any].short+' are not pleased (−5).';}],['Send them back',()=>{repAdd(any,3);return 'The '+EMP[any].short+' appreciate it (+3).';}]]},
- {t:'Stolen plans',d:`A Thane trader offers you the ${EMP[en.length?en[0]:any].short} fleet dispositions for 1,500 cr.`,o:[['Buy them (1,500 cr)',()=>{if(save.credits<1500)return 'You cannot afford them.';save.credits-=1500;const e=en.length?en[0]:any;g.weak=g.weak||{};g.weak[e]=Math.max(g.weak[e]||0,g.n+2);return 'The '+EMP[e].short+' fight weaker for your next two contracts.';}],['Pass',()=>'The trader shrugs and leaves.']]},
+ {t:'Stolen plans',d:`A Confederate trader offers you the ${EMP[en.length?en[0]:any].short} fleet dispositions for 1,500 cr.`,o:[['Buy them (1,500 cr)',()=>{if(save.credits<1500)return 'You cannot afford them.';save.credits-=1500;const e=en.length?en[0]:any;g.weak=g.weak||{};g.weak[e]=Math.max(g.weak[e]||0,g.n+2);return 'The '+EMP[e].short+' fight weaker for your next two contracts.';}],['Pass',()=>'The trader shrugs and leaves.']]},
  {t:'Refugees',d:`Civilian ships fleeing the fighting ask your squadron for an escort to ${EMP[top].short} space.`,o:[['Escort them (800 cr in fuel)',()=>{save.credits=Math.max(0,save.credits-800);repAdd(top,6);return 'The '+EMP[top].short+' are grateful (+6).';}],['Keep your distance',()=>'They make their own way.']]},
  {t:'An old battlefield',d:'Your sensors pick up an old battlefield full of wrecks. Searching it costs 500 cr in time and fuel.',o:[['Search it',()=>{if(save.credits<500)return 'You cannot afford the search.';save.credits-=500;if(Math.random()<.6){save.credits+=2500;return 'You find a working reactor core and sell it: +2,500 cr.';}return 'Nothing worth salvaging.';}],['Move on',()=>'You move on.']]},
  {t:'A port brawl',d:`Your crews started a brawl in a ${EMP[any].short} port. They want 1,000 cr in compensation.`,o:[['Pay up',()=>{save.credits=Math.max(0,save.credits-1000);return 'Paid, and forgotten.';}],['Refuse',()=>{repAdd(any,-8);return 'The '+EMP[any].short+' will remember this (−8).';}]]},
@@ -3544,14 +3565,14 @@ function endGalAnim(){gal.anim=null;gal.dispOwn=null;gal.bursts=[];galPanels();}
 function galBurst(sid,rgb){(gal.bursts=gal.bursts||[]).push({sid,rgb,t:0});}
 function galPanels(){const g=save.g;
  $('#gcr').innerHTML=cr(save.credits);
- $('#greps').innerHTML=EORD.map(e=>{const r=repOf(e),a=alive(e);return`<span style="color:${EMP[e].col};opacity:${a?1:.35}"><b>${EMP[e].short}</b><i>${Math.round(shareOf(e)*100)}% · ${r>0?'+':''}${r}</i></span>`;}).join('');
+ $('#greps').innerHTML=EORD.map(e=>{const r=repOf(e),a=alive(e);return`<span style="color:${EMP[e].col};opacity:${a?1:.35}"><b>${EMP[e].tag||EMP[e].short}</b><i>${Math.round(shareOf(e)*100)}% · ${r>0?'+':''}${r}</i></span>`;}).join('');
  let h='';
  if(gal.sel<0){const ok=save.fleet.filter(opOK).length,hurt=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).length,wr=save.fleet.length-ok;
   h=`<h3>FLEET OF ${save.fleet.length} · RATING ${Math.round(fleetValue()).toLocaleString()}</h3><p>${save.fleet.map(f=>`${f.n} <span style="opacity:.6">${HULLS[f.lo.hull].tn}${f.wreck?' · wrecked':f.dmg>.005?' · '+Math.round(100-f.dmg*100)+'%':''}</span>`).join(' · ')}</p>${hurt||wr?`<p style="color:#ffd166">${hurt?hurt+' damaged':''}${hurt&&wr?', ':''}${wr?wr+' wrecked':''}. The shipyard can fix that.</p>`:''}<p>Tap a star near a border to see the work on offer there. Gold-ringed stars are shipyards, trade hubs and forge worlds that help you while a friendly empire holds them. Core systems pay more and fight harder.</p>
   ${g.log.length?`<div class="news"><div class="nh">GALAXY NEWS${gal.anim?' · REPLAYING':''}</div>${g.log.slice(0,8).map(l=>`<div class="ni">${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:''}`;}
  else{const S=SECT[gal.sel],o=g.own[gal.sel],cs=contractsFor(gal.sel);
   const T=STYPE[S.type];h=`<h3 style="color:${EMP[o].col}">${S.name.toUpperCase()}</h3><p><b>${T.n}</b> · ${RNAME[S.r].toLowerCase()} system · worth ${'★'.repeat(S.val)} · population ${S.pop} · held by the <span style="color:${EMP[o].col}">${EMP[o].name}</span></p>
-   <p style="opacity:.75">${T.d.replace('{E}',EMP[o].short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p style="color:#ffe066">${T.perk}${repOf(o)>=25?' · active now':''}</p>`:''}`;
+   <p style="opacity:.75">${T.d.replace('{E}',EMP[o].short)}${S.id===SOL?' Home of humanity.':''}</p>${S.id===SOL?`<p style="color:#ffe066">${EARTH_TXT}${earthFriend()?' · active now':''}</p>`:''}${T.perk?`<p style="color:#ffe066">${T.perk}${repOf(o)>=25?' · active now':''}</p>`:''}`;
   if(!cs.length)h+=`<p>Deep inside ${EMP[o].short} space. No other empire can reach it yet.</p>`;
   for(const c of cs){const E=EMP[c.client],F=EMP[c.foe];
    if(c.refuses){h+=`<button class="ct" disabled><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)}) · send an envoy from Standings</button>`;continue;}
@@ -5243,7 +5264,7 @@ function updHUD(){
  HUD_put($('#pName'),'html','<b>'+HUD_esc((player.nm||'').toUpperCase())+'</b><em> · '+HUD_esc((player.H.name||player.H.tn).toUpperCase())+'</em>');
  HUD_put($('#pBar'),'width',Math.max(0,pc*100)+'%');HUD_put($('#pBar'),'background',pc<.3?'#ff5a4a':'var(--cy)');HUD_put($('#pHp'),'text',Math.max(0,Math.round(pc*100))+'%');
  HUD_put($('#pCard'),'.HUD_low',pc<.3);
- if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;HUD_put($('#eName'),'text',T.ace||T.team==='p'?uname(T):((T.emp?EMP[T.emp].short.toUpperCase()+' ':'')+String(T.H.name||T.H.cls||'').toUpperCase()));HUD_put($('#eBar'),'width',Math.max(0,ec*100)+'%');HUD_put($('#eHp'),'text',sv?Math.max(0,Math.round(ec*100))+'%':'??');}
+ if(T){const ec=T.hull/T.maxHull,sv=T.vis.p;HUD_put($('#eName'),'text',T.ace||T.team==='p'?uname(T):((T.emp?(EMP[T.emp].tag||EMP[T.emp].short).toUpperCase()+' ':'')+String(T.H.name||T.H.cls||'').toUpperCase()));HUD_put($('#eBar'),'width',Math.max(0,ec*100)+'%');HUD_put($('#eHp'),'text',sv?Math.max(0,Math.round(ec*100))+'%':'??');}
  else{HUD_put($('#eName'),'text','NO TARGET');HUD_put($('#eBar'),'width','0%');HUD_put($('#eHp'),'text','');}
  HUD_put($('#enemyCard'),'.HUD_none',!T);HUD_put($('#enemyCard'),'--HUD-c',ERGB);
  const seen=ships.filter(s=>s.alive&&s.team==='e'&&s.vis.p&&!s.known).length,nb=inNeb(player);
@@ -5618,7 +5639,7 @@ function GAL_repCol(r){return r>=50?'var(--ok)':r>=25?'var(--cy)':r<=-60?'var(--
 function galPanels(){const g=save.g;
  $('#gcr').innerHTML=GAL_cr(save.credits);
  $('#greps').innerHTML=EORD.map(e=>{const r=repOf(e),a=alive(e),sh=shareOf(e);
-  return`<span class="gal-e${a?'':' dead'}" style="--c:${EMP[e].col};opacity:${a?1:.35}"><b>${EMP[e].short}</b><em class="gal-sb"><u style="width:${Math.min(100,sh/(2/3)*100).toFixed(1)}%"></u></em><i class="num">${Math.round(sh*100)}%</i>${GAL_pips(r)}<i class="num gal-rv" style="color:${GAL_repCol(r)}">${r>0?'+':''}${r}</i></span>`;}).join('');
+  return`<span class="gal-e${a?'':' dead'}" style="--c:${EMP[e].col};opacity:${a?1:.35}"><b>${EMP[e].tag||EMP[e].short}</b><em class="gal-sb"><u style="width:${Math.min(100,sh/(2/3)*100).toFixed(1)}%"></u></em><i class="num">${Math.round(sh*100)}%</i>${GAL_pips(r)}<i class="num gal-rv" style="color:${GAL_repCol(r)}">${r>0?'+':''}${r}</i></span>`;}).join('');
  let h='';
  const news=g.log.length?`<div class="news"><div class="nh"><span>GALAXY NEWS${gal.anim?' · REPLAYING':''}</span><span class="gal-nhr">WIRE</span></div>${g.log.slice(0,8).map(l=>`<div class="ni">${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:'';
  if(gal.sel<0){const ok=save.fleet.filter(opOK).length,hurt=save.fleet.filter(f=>!f.wreck&&f.dmg>.005).length,wr=save.fleet.length-ok;
@@ -5632,7 +5653,7 @@ function galPanels(){const g=save.g;
  else{const S=SECT[gal.sel],o=g.own[gal.sel],cs=contractsFor(gal.sel),T=STYPE[S.type],O=EMP[o];
   h=`<div class="gal-dos" style="--ec:${O.col};--ergb:${O.rgb}"><div class="gal-a"><div class="gal-dh"><div><div class="gal-eye"><span class="gal-badge${T.perk?' gold':''}">${T.n}</span><span>${RNAME[S.r].toLowerCase()} system</span></div><h3 style="color:${O.col}">${S.name.toUpperCase()}</h3></div><button class="gal-x" data-gact="desel">CLOSE</button></div>
    <div class="gal-facts"><span><small>WORTH</small><b class="stars">${'★'.repeat(S.val)}</b></span><span><small>POPULATION</small><b>${S.pop}</b></span><span><small>HELD BY THE</small><b style="color:${O.col}">${O.name}</b></span></div>
-   <p class="gal-desc">${T.d.replace('{E}',O.short)}${S.id===SOL?' Home of humanity.':''}</p>${T.perk?`<p class="gal-perk">${T.perk}${repOf(o)>=25||holdOK(S.id)?' · <b>active now</b>':''}</p>`:''}${holdOK(S.id)?`<p class="gal-perk"><b>YOUR HOLDING</b> · pays ${holdVal(S.id)} cr after every contract</p>`:g.hold&&g.hold[S.id]?`<p class="gal-perk" style="color:#ff9a6b"><b>YOUR HOLDING</b> · not paying while the ${EMP[g.hold[S.id]].short} dislike you</p>`:''}</div><div class="gal-b">`;
+   <p class="gal-desc">${T.d.replace('{E}',O.short)}${S.id===SOL?' Home of humanity.':''}</p>${S.id===SOL?`<p class="gal-perk">${EARTH_TXT}${earthFriend()?' · <b>active now</b>':''}</p>`:''}${T.perk?`<p class="gal-perk">${T.perk}${repOf(o)>=25||holdOK(S.id)?' · <b>active now</b>':''}</p>`:''}${holdOK(S.id)?`<p class="gal-perk"><b>YOUR HOLDING</b> · pays ${holdVal(S.id)} cr after every contract</p>`:g.hold&&g.hold[S.id]?`<p class="gal-perk" style="color:#ff9a6b"><b>YOUR HOLDING</b> · not paying while the ${EMP[g.hold[S.id]].short} dislike you</p>`:''}</div><div class="gal-b">`;
   if(!cs.length)h+=`<p class="gal-deep">Deep inside ${O.short} space. No other empire can reach it yet.</p>`;
   for(const c of cs){const E=EMP[c.client],F=EMP[c.foe];
    if(c.refuses){h+=`<button class="ct gal-ref" disabled style="--cc:${E.col}"><b style="color:${E.col}">${E.short.toUpperCase()}</b> refuses to hire you (rep ${repOf(c.client)}) · send an envoy from Standings</button>`;continue;}
@@ -5928,7 +5949,7 @@ function briefScreen(){const c=brief.c,M=MT[c.type],S=SECT[c.sid],E=EMP[c.client
  const fv=fleetValue(brief.pick),[tl,tc]=threat(c.ev,c.st,fv),needL=M.lander&&!brief.pick.some(i=>HULLS[save.fleet[i].lo.hull].role==='trans');
  const rg=M.terr||M.def?repGain(c.client,S.val):Math.ceil(repGain(c.client,S.val)*.6),rl=M.def?4+2*S.val:M.terr?6+3*S.val:8+3*S.val,T=STYPE[S.type];
  const epic=f=>{let u='';try{u=shipPic(F.style,f.lo.hull,F.rgb,f.lo.mounts.filter(m=>m.t));}catch(e){try{u=shipPic('line',f.lo.hull,F.rgb,f.lo.mounts.filter(m=>m.t));}catch(e2){}}return u?`<img alt="" src="${u}">`:'';};
- const side=(e,l)=>`<div class="scr-side" style="--ec:${EMP[e].col};--er:${EMP[e].rgb}">${SCR_sigil(e,30)}<div><em>${l}</em><b>${EMP[e].short.toUpperCase()}</b></div></div>`;
+ const side=(e,l)=>`<div class="scr-side" style="--ec:${EMP[e].col};--er:${EMP[e].rgb}">${SCR_sigil(e,30)}<div><em>${l}</em><b style="${EMP[e].short.length>10?'font-size:.78em;letter-spacing:.06em':''}">${EMP[e].short.toUpperCase()}</b></div></div>`;
  let h=`<div class="scr-brief">${SCR_hd(M.name.toUpperCase(),{back:'hub',label:'GALAXY',right:cr(save.credits),tag:`${S.name.toUpperCase()} · FOR THE <span style="color:${E.col}">${E.short.toUpperCase()}</span> · AGAINST THE <span style="color:${F.col}">${F.short.toUpperCase()}</span>`})}
  <div class="scr-bcols"><section class="scr-order">
  <div class="scr-vs">${side(c.client,'CLIENT')}<span class="scr-vs-x">VS</span>${side(c.foe,'OPPOSITION')}</div>
