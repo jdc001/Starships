@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.18.1
+Version 0.18.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -135,7 +135,7 @@ Each ship has a primary target. With SPLIT FIRE (the default), every mount that 
 
 ## The guided first contract
 
-A new campaign walks the player through the first job one step at a time: picking a contract, the briefing, course, manoeuvres, actions, power, ENGAGE, reading the target, AUTO captains, the results screen and what to do next. Steps advance when the player does the thing they describe. SKIP GUIDE ends it; Options › Guided first contract › RUN IT AGAIN brings it back for the next new campaign. Finished or skipped is remembered under the `starships_tut` key.
+A new campaign walks the player through the first job one step at a time: picking a contract, the briefing, course, manoeuvres, actions, power, ENGAGE, reading the target, AUTO captains, the results screen and what to do next. It explains the EASY, EVEN, HARD and DEADLY ratings, warns in the briefing if the chosen contract is HARD or DEADLY, and the results and next-step cards change if the player loses or retreats. Steps advance when the player does the thing they describe. SKIP GUIDE ends it; Options › Guided first contract › RUN IT AGAIN brings it back for the next new campaign. Finished or skipped is remembered under the `starships_tut` key.
 
 ## Officers' faces, comms and haptics
 
