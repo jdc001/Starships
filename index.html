@@ -691,7 +691,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
 #greps .gal-pp{grid-area:pp;display:flex;gap:2px}
 #greps .gal-pp u{display:block;width:3px;height:7px;background:rgba(255,255,255,.12);border-radius:.5px}
 #greps .gal-pp u.on{background:var(--pc)}
-#gtop .gb{grid-area:btns;display:grid;grid-template-columns:1.05fr 1.05fr 1.1fr .8fr;gap:5px}
+#gtop .gb{grid-area:btns;display:grid;grid-template-columns:1.05fr .75fr 1.05fr 1.1fr .8fr;gap:5px}
 #gtop .gb .btn{margin:0;height:36px;padding:0 4px;font-size:11px;letter-spacing:.07em;border-radius:var(--r)}
 
 /* ---- map area ---- */
@@ -800,7 +800,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
  #gal{gap:8px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
  #gtop{grid-template-columns:auto 1fr auto;grid-template-areas:"brand btns cr" "reps reps reps";padding:10px 14px}
  #gtop .gh b{font-size:13px}#gcr .cr{font-size:17px}
- #gtop .gb{justify-self:end;grid-template-columns:repeat(4,auto);margin-right:10px}#gtop .gb .btn{padding:0 16px;height:38px}
+ #gtop .gb{justify-self:end;grid-template-columns:repeat(5,auto);margin-right:10px}#gtop .gb .btn{padding:0 16px;height:38px}
  #greps .gal-e{grid-template-columns:auto 1fr auto;grid-template-areas:"n sb sv" "n pp rv";gap:4px 8px;padding:7px 10px}
  #greps .gal-e b{font-size:11px;min-width:54px}#greps .gal-e i{font-size:12px}
  #gbot{padding:14px 16px 16px;font-size:13px}
@@ -820,7 +820,7 @@ h2{font-size:15px;letter-spacing:.16em;line-height:1.35}
  #gside{display:contents}
  #gtop{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"brand reps cr btns";gap:0 18px;padding:8px 14px}
  #gtop .gh b{font-size:13px}#gcr .cr{font-size:17px}
- #gtop .gb{grid-template-columns:repeat(4,auto)}#gtop .gb .btn{padding:0 15px;height:38px}
+ #gtop .gb{grid-template-columns:repeat(5,auto)}#gtop .gb .btn{padding:0 15px;height:38px}
  #greps{border:0;max-width:760px;justify-self:center;width:100%}
  #greps .gal-e{grid-template-columns:auto 1fr auto;grid-template-areas:"n n n" "sb sb sv" "pp pp rv";padding:3px 12px}
  #greps .gal-e b{font-size:10.5px}#greps .gal-e i{font-size:11.5px}
@@ -1501,7 +1501,7 @@ body:has(#scr.on) #msg div{background:rgba(4,7,13,.9);padding:6px 12px;border-ra
 <div id="msg"></div>
 <div id="gal">
  <div id="gside"><div id="gtop" class="gp"><div class="gh"><b>STARSHIPS</b><span id="gcr"></span></div><div id="greps"></div>
-  <div class="gb"><button class="btn sm" data-gact="yard">SHIPYARD</button><button class="btn alt sm" data-gact="hold">HOLDINGS</button><button class="btn alt sm" data-gact="stand">STANDINGS</button><button class="btn alt sm" data-gact="menu">MENU</button></div></div>
+  <div class="gb"><button class="btn sm" data-gact="yard">SHIPYARD</button><button class="btn alt sm" data-gact="crew">CREW</button><button class="btn alt sm" data-gact="hold">HOLDINGS</button><button class="btn alt sm" data-gact="stand">STANDINGS</button><button class="btn alt sm" data-gact="menu">MENU</button></div></div>
  <div id="gbot" class="gp"></div></div>
  <div id="gmap"><div id="gzoom"><button data-z="1">+</button><button data-z="-1">−</button><button data-z="0">FIT</button></div></div>
 </div>
@@ -3408,7 +3408,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.20.0';
+var SCR_boot=1;const VERSION='0.20.1';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3473,7 +3473,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>The six powers on Standings:</b> Standings now opens with a card for each power, side by side: its leader, its share of the galaxy and how that moved over your last contract, its systems and tech level, where you stand with it, and tags for Earth, your home port and the final war</li><li><b>A page for each power:</b> tap a card for its leader and history, how it's doing, where you stand (and the envoy button), everything it sells, who it borders, and the galaxy news it's been in. Arrows along the top flip between the six</li><li>Leaders: Secretary-General Helena Marsh-Adeyemi of the Terran Authority, President Caleb Whitford of the United Stars, First Minister Anand Mackenzie of the Commonwealth, Chancellor Margarethe Vos of the Hanse, Chair Liang Soo-ah of the Pacific Cooperative and Speaker Tomas Abara-Lind of the Confederacy</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>A Crew screen</b> (galaxy map › CREW): every officer, ship by ship and post by post, with a bar showing their progress through the ranks, experience to the next rank and in total, what they add in the post they hold (weapons, engines, damage control), their trait, which ships they can command, and their medals. Vacant posts and ships without a qualified commander are flagged, with buttons to assign and recruit</li><li>Officers now keep a service record: battles, wins, and kills while in command</li></ul>
+ <p><b>0.20.0</b></p><ul style="margin-top:0"><li><b>The six powers on Standings:</b> Standings now opens with a card for each power, side by side: its leader, its share of the galaxy and how that moved over your last contract, its systems and tech level, where you stand with it, and tags for Earth, your home port and the final war</li><li><b>A page for each power:</b> tap a card for its leader and history, how it's doing, where you stand (and the envoy button), everything it sells, who it borders, and the galaxy news it's been in. Arrows along the top flip between the six</li><li>Leaders: Secretary-General Helena Marsh-Adeyemi of the Terran Authority, President Caleb Whitford of the United Stars, First Minister Anand Mackenzie of the Commonwealth, Chancellor Margarethe Vos of the Hanse, Chair Liang Soo-ah of the Pacific Cooperative and Speaker Tomas Abara-Lind of the Confederacy</li></ul>
  <p><b>0.19.2</b></p><ul style="margin-top:0"><li><b>Two sources for every special:</b> each special weapon, warhead and module can now be bought through either of two powers, so a favourite style doesn't tie you to one patron. Railguns: Authority or Commonwealth. Swarm launchers: Confederacy or Cooperative. Siege bombs: United Stars or Confederacy. Antimatter: United Stars or Authority. Singularity: Hanse or Cooperative. Cloak: Commonwealth or Confederacy. Drones: Cooperative or Hanse. Phase shifter: Hanse or Commonwealth. Tractor beam: Confederacy or United Stars. Nanites: Cooperative or Authority. Each power offers three or four, so most of the arsenal still needs two or three friends. Prototype modules stay with one power each</li></ul>
  <p><b>0.19.1</b></p><ul style="margin-top:0"><li><b>The final war can turn on Earth.</b> From contract 8, if any power takes Sol from the Authority, the galaxy reacts. If the new holder is your ally (+50), a grand alliance declares war on them and on you, and you must hold on. If not, the power you stand best with (+25) raises a coalition to take Earth back, and the last battle of the war is Liberate Earth, at Sol</li><li>Standings shows who holds Earth under the final war card</li></ul>
  <p><b>0.19.0</b></p><ul style="margin-top:0"><li><b>A new setting:</b> it's 2700 and the galaxy belongs to six human powers descended from the nations and alliances of our era: the Terran Authority (Earth), the United Stars, the Commonwealth of Worlds, the Hanseatic Union, the Pacific Cooperative and the Confederated Worlds. Each keeps the fighting style of the faction it replaces, so your fleet and campaign carry over</li><li>Every system is renamed after its founders' homes (the Authority holds Sol and the real stars nearest it), with capitals at Sol, Columbia, New Toronto, New Berlin, Shenjing and Freeport</li><li>Populations now follow a sensible ladder: Sol about 14 billion, other capitals 6 to 12 billion, core worlds in billions, colonies in millions, mining worlds and outposts smaller</li><li><b>Earth matters:</b> on good terms (+25) with whoever holds Sol, repairs cost 20% less and recruits come with more experience, and reputation with Earth's holder moves a quarter faster</li><li>Each power's ships carry its own class names (a Commonwealth Sentinel, a United Stars Titan, a Hanse Cog)</li></ul>
@@ -7698,6 +7699,91 @@ function powerScreen(e){const g=save.g;if(!g||!EMP[e])return;state='menu';
  try{SS_bus('screen',{name:'power'});}catch(x){}}
 {const a0=act;act=function(a,arg){if(a==='power'){powerScreen(arg);return;}if(a==='standings'){standings();return;}
  if(a==='envoy'&&document.querySelector('#scrBox .pw-hero')){const rv=a0(a,arg);powerScreen(arg);return rv;}return a0(a,arg);};}
+</script>
+
+<style>
+/* ---------- 87-roster: the crew screen ---------- */
+@media (max-width:520px){#gtop .gb .btn{font-size:9.5px;letter-spacing:.04em;padding:0 2px;white-space:nowrap}}
+.cr-ship{border:1px solid var(--etch);border-radius:var(--r);margin:0 0 10px;overflow:hidden;background:rgba(255,255,255,.015)}
+.cr-sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px;border-bottom:1px solid var(--etch);background:rgba(95,227,255,.05)}
+.cr-sh b{font:400 13px var(--f-display);letter-spacing:.12em;color:var(--ink)}
+.cr-sh span{font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint)}
+.cr-sh span.bad{color:#ff9a6b}
+.cr-o{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05);align-items:start}
+.cr-o:first-of-type{border-top:0}
+.cr-o .o-pt{width:52px;height:52px;border-radius:5px}
+.cr-nm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+.cr-nm b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.cr-nm b i{font-style:normal;font-size:9.5px;letter-spacing:.16em;color:var(--cy);margin-right:6px;font-weight:600}
+.cr-nm span{font-size:10.5px;letter-spacing:.08em;color:var(--ink-dim)}
+.cr-lad{position:relative;height:6px;margin:9px 0 3px;border-radius:2px;background:rgba(255,255,255,.07)}
+.cr-lad u{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,var(--cy),#7dffb0);text-decoration:none}
+.cr-lad s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#05080f;text-decoration:none}
+.cr-lbl{position:relative;height:12px;font:600 8.5px var(--f-ui);letter-spacing:.1em;color:var(--ink-faint)}
+.cr-lbl em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.cr-lbl em:first-child{transform:none}.cr-lbl em:last-child{transform:translateX(-100%)}
+.cr-lbl em.on{color:var(--ink)}
+.cr-xp{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink-dim);margin-top:4px}
+.cr-xp b{font-family:var(--f-num);font-weight:400;color:var(--ink)}
+.cr-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cr-sk div{border:1px solid rgba(255,255,255,.08);border-radius:3px;padding:5px 7px;background:rgba(0,0,0,.18)}
+.cr-sk small{display:block;font-size:8.5px;letter-spacing:.14em;color:var(--ink-faint)}
+.cr-sk b{display:block;font:400 13px var(--f-num);color:var(--ink);margin-top:2px}
+.cr-sk b.z{color:var(--ink-faint)}
+.cr-sk i{display:block;height:3px;margin-top:4px;background:rgba(255,255,255,.07);border-radius:1px}
+.cr-sk i u{display:block;height:100%;background:var(--cy);border-radius:1px;text-decoration:none}
+.cr-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:11.5px;color:var(--ink-dim)}
+.cr-meta b{color:var(--ink);font-weight:600}
+.cr-med{margin-top:5px;font-size:11.5px;color:#ffe066}
+.cr-vac{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;color:var(--ink-faint)}
+.cr-vac.bad{color:#ff9a6b}
+.cr-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+</style>
+<script data-mod="87-roster">
+// ===== 87-roster =====
+// The crew screen (galaxy map › CREW): every officer, ship by ship, with their progress to the next rank and in total,
+// what they add in the post they hold, their trait, record and medals. Officers now keep a service record too.
+{const O0=offAfter;offAfter=function(win,client,news){
+ // battles, wins and (as commander) kills, recorded before experience is handed out
+ try{for(const s of fleet){const f=save.fleet[s.fi];if(!f)continue;for(const k in POSTS){const o=offById(f[k]);if(!offOK(o))continue;o.bt=(o.bt||0)+1;if(win)o.wn=(o.wn||0)+1;if(k==='co')o.kl=(o.kl||0)+(s.kills||0);}}}catch(e){}
+ return O0.apply(this,arguments);};}
+// what one officer adds in a post, in percent (the same numbers offBonus uses)
+function oSkills(o,k){const r=o.r,b={g:0,e:0,d:0};
+ if(k==='co'){b.g+=.5*r;b.e+=.5*r;b.d+=.5*r;}else if(k==='xo'){b.g+=.35*(r+1);b.d+=.35*(r+1);}else if(k==='eng'){b.e+=r+1;b.d+=.5*(r+1);}else if(k==='tac')b.g+=r+1;
+ if(o.tr==='gunner')b.g+=1;if(o.tr==='pilot')b.e+=1;if(o.tr==='steady')b.d+=1;
+ return{wpn:Math.round(b.g*5),eng:Math.round(b.e*4),arm:Math.round(b.d*4),shd:Math.round(b.d*6)};}
+const CR_CAN=['escorts, skirmishers and transports','gunships too','line ships and artillery too','capital ships too'];
+function crOfficer(o,k,i){const p=offPost(o),post=k||(p&&p.k),nx=o.r<3?RXP[o.r+1]:null,MAX=RXP[3]+40,top=Math.max(MAX,o.xp),inj=o.inj>save.g.n;
+ const sk=oSkills(o,post||'co'),mx={wpn:25,eng:20,arm:20,shd:30};
+ const skv=(l,v,m,t)=>`<div><small>${l}</small><b class="${v?'':'z'}">${v?'+'+v+'%':'—'}</b><i><u style="width:${Math.min(100,v/m*100)}%"></u></i>${t?`<small style="margin-top:3px">${t}</small>`:''}</div>`;
+ return`<div class="cr-o">${oPortrait(o,52)}<div style="min-width:0">
+  <div class="cr-nm"><b><i>${post?POSTS[post].toUpperCase():'UNASSIGNED'}</i>${oName(o)}</b><span>${RANKS[o.r].toUpperCase()}${inj?' · <span style="color:#ffd166">INJURED UNTIL CONTRACT '+(o.inj+1)+'</span>':''}</span></div>
+  <div class="cr-lad"><u style="width:${Math.min(100,o.xp/top*100).toFixed(1)}%"></u>${RXP.slice(1).map(x=>`<s style="left:${(x/top*100).toFixed(1)}%"></s>`).join('')}</div>
+  <div class="cr-lbl">${RXP.map((x,r)=>`<em class="${o.r>=r?'on':''}" style="left:${r?(x/top*100).toFixed(1)+'%':'0'}">${RSH[r]}</em>`).join('')}</div>
+  <div class="cr-xp"><span>${nx?`<b>${nx-o.xp}</b> to ${RANKS[o.r+1]} (${o.xp}/${nx})`:'Highest rank'}</span><span>Total experience <b>${o.xp}</b></span></div>
+  <div class="cr-sk">${skv('WEAPONS',sk.wpn,mx.wpn)}${skv('ENGINES',sk.eng,mx.eng)}${skv('DAMAGE CONTROL',sk.arm,mx.arm,sk.shd?'shields +'+sk.shd+'%':'')}</div>
+  <div class="cr-meta"><span>Trait <b>${OTR[o.tr].n}</b>: ${OTR[o.tr].d}</span><span>Can command ${CR_CAN[o.r]}</span>${o.bt?`<span>Record <b>${o.wn||0}W ${(o.bt||0)-(o.wn||0)}L</b>${o.kl?` · <b>${o.kl}</b> kill${o.kl===1?'':'s'} in command`:''}</span>`:''}</div>
+  ${o.med.length?`<div class="cr-med">🎖 ${o.med.join(' · ')}</div>`:''}
+  ${i!=null?`<div class="cr-acts"><button class="btn sm alt" data-act="opick" data-arg="${i}:${post}">CHANGE ${POSTS[post].toUpperCase()}</button></div>`:''}</div></div>`;}
+function crewScreen(){const g=save.g;if(!g)return;state='menu';const L=offs(),onDuty=L.filter(o=>offPost(o)),inj=L.filter(o=>o.inj>g.n),free=L.filter(o=>!offPost(o));
+ const meds=L.reduce((a,o)=>a+o.med.length,0),best=L.slice().sort((a,b)=>b.xp-a.xp)[0];
+ let h=`<div class="gal-st">${SCR_hd('CREW',{back:'hub',label:'GALAXY',right:GAL_cr(save.credits)})}
+ <div class="gal-tiles"><span><small>OFFICERS</small><b class="num">${L.length}</b></span><span><small>ON DUTY</small><b class="num">${onDuty.length}</b><em>${free.length} UNASSIGNED</em></span><span><small>INJURED</small><b class="num${inj.length?' gold':''}">${inj.length}</b></span><span><small>MEDALS</small><b class="num gold">${meds}</b><em>${best?'MOST EXPERIENCED: '+oName(best).toUpperCase():''}</em></span></div>
+ <p class="gal-note" style="margin:8px 0 4px">Promotions at ${RXP.slice(1).join(', ')} experience. Officers earn it every battle (more for a win and for kills); first officers and specialists earn half. Commanders add a little to everything, a first officer to weapons and damage control, an engineer to engines, a tactical officer to weapons.</p>`;
+ save.fleet.forEach((f,i)=>{const H=HULLS[f.lo.hull],need=needRank(f),bad=!coOK(f);
+  h+=`<div class="gal-sec">${f.n.toUpperCase()}</div><div class="cr-ship"><div class="cr-sh"><b>${H.tn.toUpperCase()}</b><span class="${bad?'bad':''}">${bad?'NEEDS A '+RANKS[need].toUpperCase()+' TO COMMAND':'COMMAND: '+RANKS[need].toUpperCase()+' OR ABOVE'}</span></div>`;
+  for(const k in POSTS){const o=offById(f[k]);h+=o?crOfficer(o,k,i):`<div class="cr-vac${k==='co'?' bad':''}"><span>${POSTS[k]}: vacant</span><button class="btn sm ${k==='co'?'gold':'alt'}" data-act="opick" data-arg="${i}:${k}">ASSIGN</button></div>`;}
+  h+=`</div>`;});
+ if(free.length)h+=`<div class="gal-sec">UNASSIGNED</div><div class="cr-ship">${free.map(o=>crOfficer(o,null,null)).join('')}</div>`;
+ h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn gold" data-act="roster">RECRUIT OFFICERS</button><button class="btn alt" data-act="hub">BACK</button></div></div>`;
+ show(h);try{SS_bus('screen',{name:'crew'});}catch(e){}}
+let CR_ret=false;
+{const a0=act;act=function(a,arg){if(a==='crew'){crewScreen();return;}
+ if(a==='opick')CR_ret=!!document.querySelector('#scrBox .cr-ship');
+ if(a==='opost'&&CR_ret){const rv=a0(a,arg);CR_ret=false;crewScreen();return rv;}
+ if(a==='tab'||a==='hub')CR_ret=false;
+ return a0(a,arg);};}
+$('#gal').addEventListener('click',e=>{const b=e.target.closest('[data-gact="crew"]');if(b)crewScreen();});
 </script>
 
 </body>

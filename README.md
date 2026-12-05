@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.20.0
+Version 0.20.1
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -149,6 +149,10 @@ The opening film (`video/intro.mp4`) still carries the old faction names in a co
 ## Standings and the powers
 
 Standings opens with a card per power (`PW_cards()`): its leader's portrait, share of the galaxy and the change over the last contract (`g.shp`, recorded as each contract ends), systems, tech level, your standing, and tags for Earth, your home port and the final war. Tapping a card opens `powerScreen(e)`: leader and history (`LEADER`, `LORE`), how the power is doing, your reputation ladder and envoy, everything it sells, its borders and the galaxy news that mentions it. Leader portraits reuse `oPortrait()` with civilian dress and the power's colours.
+
+## Crew
+
+Galaxy map › CREW opens `crewScreen()`: every officer, ship by ship and post by post, with progress through the ranks (`RXP`), experience to the next rank and in total, what they add in their post (`oSkills()`, the same numbers as `offBonus()`), trait, which hulls they can command, service record (`o.bt` battles, `o.wn` wins, `o.kl` kills in command, recorded from 0.20.1) and medals. Vacant posts and unqualified commanders are flagged; assigning from here returns to the crew screen.
 
 ## Who sells what
 
