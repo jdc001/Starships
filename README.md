@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.20.1
+Version 0.20.2
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -153,6 +153,10 @@ Standings opens with a card per power (`PW_cards()`): its leader's portrait, sha
 ## Crew
 
 Galaxy map › CREW opens `crewScreen()`: every officer, ship by ship and post by post, with progress through the ranks (`RXP`), experience to the next rank and in total, what they add in their post (`oSkills()`, the same numbers as `offBonus()`), trait, which hulls they can command, service record (`o.bt` battles, `o.wn` wins, `o.kl` kills in command, recorded from 0.20.1) and medals. Vacant posts and unqualified commanders are flagged; assigning from here returns to the crew screen.
+
+## Portraits
+
+`portraits/o01.jpg` to `o48.jpg` are the officer faces (200×200), cut from twelve ChatGPT sheets of four; `OFACES` tags each as a woman or man and whether they read as senior. `oFace()` gives an officer a face the first time they're drawn, matched to their first name (`OFEM`), avoiding faces already in your service, and stores it as `o.face`. `portraits/leader-<key>.jpg` (360×360) are the six leaders. The old drawn SVG faces remain in `oPortrait()` as a fallback.
 
 ## Who sells what
 
