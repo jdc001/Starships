@@ -3408,7 +3408,7 @@ function updHUD(){
 
 /* ================= SCREENS ================= */
 /* ================= TITLE, SAVES, OPTIONS ================= */
-var SCR_boot=1;const VERSION='0.19.2';
+var SCR_boot=1;const VERSION='0.20.0';
 const SLOTS=3,slotKey=i=>'starships_slot_'+i;
 function hasGame(){try{return !!localStorage.getItem(KEY);}catch(e){return false;}}
 function readSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)));}catch(e){return null;}}
@@ -3473,7 +3473,8 @@ function privacyScreen(){show(`<h2>PRIVACY POLICY</h2><div class="tag">STARSHIPS
 function aboutScreen(){show(`<h2>ABOUT</h2><div class="tag">STARSHIPS · VERSION ${VERSION}</div>
  <div style="font-size:13.5px;line-height:1.6;opacity:.9"><p>Turn-based starship duels across a galaxy of six rival empires. Hire out to whoever you like, build a reputation, and decide who rules the stars.</p>
  <p style="opacity:.75">${COPYRIGHT} Made and published by Loveseyland Ltd., Toronto. Ships, empires, artwork, music and code are the property of Loveseyland Ltd. The Michroma and B612 typefaces are used under the SIL Open Font License.</p>
- <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>Two sources for every special:</b> each special weapon, warhead and module can now be bought through either of two powers, so a favourite style doesn't tie you to one patron. Railguns: Authority or Commonwealth. Swarm launchers: Confederacy or Cooperative. Siege bombs: United Stars or Confederacy. Antimatter: United Stars or Authority. Singularity: Hanse or Cooperative. Cloak: Commonwealth or Confederacy. Drones: Cooperative or Hanse. Phase shifter: Hanse or Commonwealth. Tractor beam: Confederacy or United Stars. Nanites: Cooperative or Authority. Each power offers three or four, so most of the arsenal still needs two or three friends. Prototype modules stay with one power each</li></ul>
+ <p><b>New in ${VERSION}</b></p><ul style="margin-top:0"><li><b>The six powers on Standings:</b> Standings now opens with a card for each power, side by side: its leader, its share of the galaxy and how that moved over your last contract, its systems and tech level, where you stand with it, and tags for Earth, your home port and the final war</li><li><b>A page for each power:</b> tap a card for its leader and history, how it's doing, where you stand (and the envoy button), everything it sells, who it borders, and the galaxy news it's been in. Arrows along the top flip between the six</li><li>Leaders: Secretary-General Helena Marsh-Adeyemi of the Terran Authority, President Caleb Whitford of the United Stars, First Minister Anand Mackenzie of the Commonwealth, Chancellor Margarethe Vos of the Hanse, Chair Liang Soo-ah of the Pacific Cooperative and Speaker Tomas Abara-Lind of the Confederacy</li></ul>
+ <p><b>0.19.2</b></p><ul style="margin-top:0"><li><b>Two sources for every special:</b> each special weapon, warhead and module can now be bought through either of two powers, so a favourite style doesn't tie you to one patron. Railguns: Authority or Commonwealth. Swarm launchers: Confederacy or Cooperative. Siege bombs: United Stars or Confederacy. Antimatter: United Stars or Authority. Singularity: Hanse or Cooperative. Cloak: Commonwealth or Confederacy. Drones: Cooperative or Hanse. Phase shifter: Hanse or Commonwealth. Tractor beam: Confederacy or United Stars. Nanites: Cooperative or Authority. Each power offers three or four, so most of the arsenal still needs two or three friends. Prototype modules stay with one power each</li></ul>
  <p><b>0.19.1</b></p><ul style="margin-top:0"><li><b>The final war can turn on Earth.</b> From contract 8, if any power takes Sol from the Authority, the galaxy reacts. If the new holder is your ally (+50), a grand alliance declares war on them and on you, and you must hold on. If not, the power you stand best with (+25) raises a coalition to take Earth back, and the last battle of the war is Liberate Earth, at Sol</li><li>Standings shows who holds Earth under the final war card</li></ul>
  <p><b>0.19.0</b></p><ul style="margin-top:0"><li><b>A new setting:</b> it's 2700 and the galaxy belongs to six human powers descended from the nations and alliances of our era: the Terran Authority (Earth), the United Stars, the Commonwealth of Worlds, the Hanseatic Union, the Pacific Cooperative and the Confederated Worlds. Each keeps the fighting style of the faction it replaces, so your fleet and campaign carry over</li><li>Every system is renamed after its founders' homes (the Authority holds Sol and the real stars nearest it), with capitals at Sol, Columbia, New Toronto, New Berlin, Shenjing and Freeport</li><li>Populations now follow a sensible ladder: Sol about 14 billion, other capitals 6 to 12 billion, core worlds in billions, colonies in millions, mining worlds and outposts smaller</li><li><b>Earth matters:</b> on good terms (+25) with whoever holds Sol, repairs cost 20% less and recruits come with more experience, and reputation with Earth's holder moves a quarter faster</li><li>Each power's ships carry its own class names (a Commonwealth Sentinel, a United Stars Titan, a Hanse Cog)</li></ul>
  <p><b>0.18.2</b></p><ul style="margin-top:0"><li>Guided first contract: explains the EASY, EVEN, HARD and DEADLY ratings and suggests an easy first job, warns you in the briefing if the contract you picked is HARD or DEADLY, and now makes sense if you lose or retreat: the results and next-step cards change to match what happened</li></ul>
@@ -5717,7 +5718,8 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
   ${chk(alA.length>0&&alA.every(e=>shareOf(e)>=.2),'Each holds at least 20%',alA.length?alA.map(e=>`<span style="color:${EMP[e].col}">${EMP[e].short} ${pc(shareOf(e))}</span>`).join(' · '):'none allied yet',bar(mn,.2,'var(--ok)'))}
   ${chk(alA.length>0&&sum>=.55,'Together 55% or more',`${pc(sum)} / 55%`,bar(sum,.55,'var(--ok)'))}</div>`;
  show(`<div class="gal-st">${SCR_hd('STANDINGS',{back:'hub',label:'GALAXY',right:GAL_cr(save.credits)})}
- <div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div><button class="btn alt sm" data-act="holdings" style="margin:0 0 10px">MANAGE HOLDINGS</button>
+ <div class="gal-sec" style="margin-top:4px">THE SIX POWERS · TAP ONE FOR DETAILS</div>${PW_cards()}
+ <div class="gal-sec">YOUR CAMPAIGN</div><div class="gal-tiles"><span><small>CONTRACTS</small><b class="num">${g.n}</b></span><span><small>RECORD</small><b class="num">${save.wins}W ${save.losses}L</b></span><span><small>PATRONAGE</small><b class="num gold">${pat} CR</b><em>PER WIN</em></span><span><small>SHIPYARD DISCOUNT</small><b class="num gold">${dsc}%</b></span><span><small>HOLDINGS</small><b class="num gold">${holdings().length}</b><em>${holdPay()} CR / CONTRACT</em></span></div><button class="btn alt sm" data-act="holdings" style="margin:0 0 10px">MANAGE HOLDINGS</button>
  ${won?`<div class="gal-won"><b>${won.type==='finale'?'THE FINAL WAR IS WON':won.type==='conquest'?'GALACTIC CONQUEST':'BALANCE OF POWER'}</b><p>${won.type==='finale'?`${finaleTxt(won)}`:won.type==='conquest'?`The ${EMP[won.e[0]].name} rules almost half the galaxy, and you put them there.`:`You have kept ${won.e.map(e=>'the '+EMP[e].short).join(', ')} strong and in balance, and every one of them owes you.`}</p><button class="btn gold sm" data-act="report" style="margin-top:10px">CAMPAIGN REPORT</button></div>`:''}
  <div class="gal-sec">HOW THE CAMPAIGN IS WON</div><div class="gal-wins">${conq}${bal}</div>${(()=>{const F=g.finale;return`<div class="gal-win${won&&won.type==='finale'?' done':''}" style="margin-top:8px"><div class="gal-wh"><b>THE FINAL WAR</b><span>${won&&won.type==='finale'?'ACHIEVED':F?'STAGE '+Math.min(3,F.stage+1)+' OF 3':''}</span></div>${F?[0,1,2].map(k=>chk(F.stage>k,FSTG(k).n,F.stage>k?'won':F.stage===k?'next':'',bar(F.stage>k?1:0,1,'var(--ok)'))).join(''):chk(false,'Starts when an ally of yours (+50) holds 35% of the galaxy, from contract 8',allied.length?`<span style="color:${T.col}">${T.short}</span> ${pc(shareOf(top))} / 35%`:'no ally yet',bar(allied.length?shareOf(top):0,.35,T.col))+chk(false,'Or when any power takes Earth from the Authority, from contract 8',(()=>{const h=earthHolder();return h?`Sol held by the <span style="color:${EMP[h].col}">${EMP[h].short}</span>`:'';})(),'')}</div>`;})()}
  <ul class="gal-rules"><li>Working for an empire raises your standing with them and lowers it with the empire you hit. Below −40 they refuse to hire you. Below −60 they send their best after you.</li>
@@ -5730,11 +5732,6 @@ function standings(){const g=save.g,pat=patronage(),dsc=discount();
  <div class="gal-sec">SPECIAL SYSTEMS HELD BY FRIENDLY EMPIRES</div>
  <div class="gal-perks"><span><b class="num">${perkCount('shipyard')}</b><em>shipyards</em><small>ships 3% cheaper each</small></span><span><b class="num">${perkCount('trade')}</b><em>trade hubs</em><small>patronage +10% each</small></span><span><b class="num">${perkCount('forge')}</b><em>forge worlds</em><small>repairs 10% cheaper each, up to 40%</small></span></div>
  <p class="gal-note">Gold-ringed stars on the map are special systems.</p>
- <div class="gal-sec">THE SIX EMPIRES</div>
- ${EORD.map(e=>{const E=EMP[e],r=repOf(e),[sl,sc]=st(r),a=alive(e),sh=shareOf(e);return`<div class="gal-emp${a?'':' dead'}" style="--c:${E.col};--crgb:${E.rgb}"><div class="gal-eh"><b>${E.name.toUpperCase()}</b><span style="color:${sc}">${sl}</span></div>
-  <div class="gal-er"><div><div class="gal-cl"><span>${a?'of the galaxy':'<b>Destroyed</b>'}</span><b class="num">${a?pc(sh):'0%'}</b></div>${bar(sh,1,E.col,[.2,.45])}</div><div class="gal-rep"><small>REPUTATION</small><b class="num" style="color:${sc}">${r>0?'+':''}${r}</b></div></div>
-  <p class="gal-tech" style="margin:6px 0 0;font-size:13px;opacity:.85">${a?`<b>Tech level ${techOf(e)}/3</b> from their size: ${techOf(e)>=2?'strong fleets and cheaper ships':techOf(e)===1?'average fleets and prices':'weak fleets, dear ships, no artillery or capital ships'}`:'Fallen: their ships are no longer built'}</p>
-  ${ladder(r)}${a&&r<0?`<div class="gal-dip" style="margin:10px 0 6px"><button class="btn sm ${dipOK(e)&&dipCost(e)<=save.credits?'gold':'alt'}" data-act="envoy" data-arg="${e}" ${dipOK(e)&&dipCost(e)<=save.credits?'':'disabled'}>${(save.g.dip||{})[e]===save.g.n?'ENVOY SENT · AGAIN AFTER YOUR NEXT CONTRACT':'SEND AN ENVOY · +'+Math.min(15,-r)+' REP · '+dipCost(e).toLocaleString()+' CR'}</button></div>`:''}<p>${E.bio}</p><div class="gal-uls"><small>Unlocks</small>${ul(e)}</div></div>`;}).join('')}
  
  <button class="btn alt" data-act="hub">BACK</button> <button class="btn alt sm" data-act="saves">SAVE AND LOAD</button></div>`);
  SS_bus('screen',{name:'standings'});}
@@ -7393,8 +7390,8 @@ const OHAIR=['#16110e','#2e1e14','#5a3a20','#8f5d2f','#c9a15e','#7a2e19','#2a2a3
 const OEYE=['#3b2a1c','#5a4630','#2f5d7a','#3f6b4a','#6a6a72'];
 function oRng(o){let h=2166136261;const s=o.id+':'+o.n;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%10000)/10000;};}
 let OPT_uid=0;
-function oPortrait(o,size){if(!o)return'';const R=oRng(o),pk=a=>a[R()*a.length|0],u='op'+(++OPT_uid),f=OFEM.has(o.n.split(' ')[0]);
- const sk=pk(OSKIN),old=o.r>=2&&R()<.45,hc=old?(R()<.5?'#a7a7ab':'#cfcfd2'):pk(OHAIR),ey=pk(OEYE),gold=o.r>=3;
+function oPortrait(o,size,opt){if(!o)return'';opt=opt||{};const R=oRng(o),pk=a=>a[R()*a.length|0],u='op'+(++OPT_uid),f=opt.f!=null?!!opt.f:OFEM.has(o.n.split(' ')[0]);
+ const sk0=pk(OSKIN),sk=opt.sk!=null?OSKIN[opt.sk]:sk0,old0=o.r>=2&&R()<.45,old=opt.old!=null?opt.old:old0,hc=old?(R()<.5?'#a7a7ab':'#cfcfd2'):pk(OHAIR),ey=pk(OEYE),gold=o.r>=3;
  const jaw=f?'M35 44 C35 61 42 69 50 69 C58 69 65 61 65 44 C65 30 59 25 50 25 C41 25 35 30 35 44Z':'M33.5 44 C33.5 62 41 70.5 50 70.5 C59 70.5 66.5 62 66.5 44 C66.5 30 60 24 50 24 C40 24 33.5 30 33.5 44Z';
  const hs=f?pk(['bob','long','bun','pony','pixie','curl']):pk(['crop','side','buzz','bald','curl','swept','crop']);
  let back='',front='';
@@ -7421,18 +7418,18 @@ function oPortrait(o,size){if(!o)return'';const R=oRng(o),pk=a=>a[R()*a.length|0
  const scar=o.med.length>=2&&R()<.5?`<path d="M58 40 L61.5 52" stroke="#f1d1c0" stroke-width="1.1" opacity=".65"/>`:'';
  const cyb=R()<.06,ear=R()<.5;
  // uniform, collar and rank: bars for Captain to Lieutenant Colonel, a gold star for Colonel
- const trim=gold?'#ffd45e':'#8fd6ea',pips=gold?`<path d="M71 85 l1.4 2.9 3.2.4-2.3 2.2.6 3.2-2.9-1.5-2.9 1.5.6-3.2-2.3-2.2 3.2-.4z" fill="#ffd45e"/>`:Array.from({length:o.r+1},(_,i)=>`<rect x="${67+i*3.6}" y="84" width="2.2" height="7" rx=".6" fill="${trim}"/>`).join('');
- const bg=EMP[save.home]?EMP[save.home].rgb:'95,227,255';
+ const trim=opt.leader?opt.trim:gold?'#ffd45e':'#8fd6ea',pips=opt.leader?`<circle cx="70" cy="88" r="2.6" fill="${opt.trim}"/><circle cx="70" cy="88" r="1.1" fill="#fff" opacity=".7"/>`:gold?`<path d="M71 85 l1.4 2.9 3.2.4-2.3 2.2.6 3.2-2.9-1.5-2.9 1.5.6-3.2-2.3-2.2 3.2-.4z" fill="#ffd45e"/>`:Array.from({length:o.r+1},(_,i)=>`<rect x="${67+i*3.6}" y="84" width="2.2" height="7" rx=".6" fill="${trim}"/>`).join('');
+ const bg=opt.bg||(EMP[save.home]?EMP[save.home].rgb:'95,227,255');
  return`<span class="o-pt${o.inj>(save.g?save.g.n:0)?' inj':''}" style="width:${size||64}px;height:${size||64}px"><svg viewBox="0 0 100 100" aria-hidden="true">
  <defs><radialGradient id="${u}b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="rgb(${bg})" stop-opacity=".32"/><stop offset=".6" stop-color="#0a1626"/><stop offset="1" stop-color="#03070d"/></radialGradient>
  <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
- <linearGradient id="${u}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243247"/><stop offset="1" stop-color="#0c131e"/></linearGradient>
+ <linearGradient id="${u}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${opt.leader?'#2c313c':'#243247'}"/><stop offset="1" stop-color="${opt.leader?'#0b0d12':'#0c131e'}"/></linearGradient>
  <clipPath id="${u}c"><path d="${jaw}"/></clipPath></defs>
  <rect width="100" height="100" fill="url(#${u}b)"/>
  <g opacity=".5">${Array.from({length:9},()=>`<circle cx="${(R()*100).toFixed(1)}" cy="${(R()*60).toFixed(1)}" r="${(R()*.6+.2).toFixed(2)}" fill="#cfe9f2"/>`).join('')}</g>
  ${back}
  <path d="M8 100 C11 84 27 76.5 50 76.5 C73 76.5 89 84 92 100Z" fill="url(#${u}u)"/>
- <path d="M42 62 L42 78 C46 81 54 81 58 78 L58 62Z" fill="${sk[1]}"/>
+ <path d="M42 62 L42 78 C46 81 54 81 58 78 L58 62Z" fill="${sk[1]}"/>${opt.leader?`<path d="M42.5 77 L50 90 L57.5 77 C54 79.5 46 79.5 42.5 77Z" fill="#e9edf2"/><path d="M48.6 80 L51.4 80 L52.2 92 L50 95 L47.8 92Z" fill="${opt.trim}"/>`:''}
  <path d="M37 77.5 L50 92 L63 77.5" fill="none" stroke="${trim}" stroke-width="1.6" stroke-linejoin="round"/>
  <path d="M8 100 C11 84 27 76.5 50 76.5" fill="none" stroke="rgba(${bg},.55)" stroke-width="1"/>${pips}
  <ellipse cx="${f?35.5:34}" cy="48" rx="3" ry="4.6" fill="${sk[1]}"/><ellipse cx="${f?64.5:66}" cy="48" rx="3" ry="4.6" fill="${sk[1]}"/>
@@ -7579,6 +7576,128 @@ setInterval(()=>{try{tutTick();document.body.classList.toggle('TUT_on',TUT.i>=0&
  if(a==='opt:haptics'){OPT.haptics=OPT.haptics===false;try{applyOpt();}catch(e){}haptic('tap');optionsScreen();return;}
  if(a==='tutreset'){try{localStorage.removeItem(TUT_KEY);}catch(e){}TUT.i=-1;msg&&msg('THE GUIDE RUNS ON YOUR NEXT NEW CAMPAIGN','#ffe066');optionsScreen();return;}
  return a0(a,arg);};}
+</script>
+
+<style>
+/* ---------- 86-powers: the six powers on Standings, and a page for each ---------- */
+.pw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px}
+@media (min-width:1400px){.pw-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:470px){.pw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pw-card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 10px 9px;border-radius:var(--r);cursor:pointer;color:var(--ink);font:inherit;
+ border:1px solid rgba(var(--crgb),.42);background:linear-gradient(180deg,rgba(var(--crgb),.16),rgba(var(--crgb),.03) 60%,rgba(0,0,0,.15));overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.pw-card::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--c)}
+.pw-card:hover,.pw-card:focus-visible{border-color:var(--c);box-shadow:0 0 18px rgba(var(--crgb),.25);transform:translateY(-1px)}
+.pw-card:active{transform:scale(.985)}
+.pw-card.dead{filter:grayscale(.85);opacity:.55}
+.pw-top{display:flex;gap:8px;align-items:center;min-width:0}
+.pw-top .o-pt{width:46px;height:46px;flex:none;border-radius:5px}
+.pw-nm{min-width:0}
+.pw-nm b{display:block;font:400 12px var(--f-display);letter-spacing:.1em;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-tag{display:none}@media (max-width:470px){.pw-full{display:none}.pw-tag{display:inline}.pw-nav button{font-size:8px;letter-spacing:.06em}}
+.pw-nm small{display:block;font-size:9.5px;letter-spacing:.06em;color:var(--ink-faint);line-height:1.25;margin-top:2px}
+.pw-sh{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.pw-sh b{font:400 22px var(--f-num);color:var(--ink)}
+.pw-sh em{font-style:normal;font-family:var(--f-num);font-size:11px}
+.pw-sh em.up{color:var(--ok)}.pw-sh em.dn{color:#ff9a6b}.pw-sh em.eq{color:var(--ink-faint)}
+.pw-bar{height:4px;border-radius:1px;background:rgba(255,255,255,.07);position:relative}
+.pw-bar u{position:absolute;left:0;top:0;bottom:0;background:var(--c);text-decoration:none;border-radius:1px}
+.pw-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-dim)}
+.pw-rep{font:400 11px var(--f-num)}
+.pw-st{font-size:8.5px;letter-spacing:.14em;font-weight:600}
+.pw-pips{display:inline-flex;gap:2px}.pw-pips i{width:6px;height:6px;border-radius:1px;background:rgba(255,255,255,.12)}.pw-pips i.on{background:var(--c)}
+.pw-tags{display:flex;flex-wrap:wrap;gap:4px;min-height:14px}
+.pw-tags span{font-size:8.5px;letter-spacing:.12em;padding:2px 5px;border-radius:2px;border:1px solid rgba(255,255,255,.18);color:var(--ink-dim)}
+.pw-tags .earth{border-color:#ffe066;color:#ffe066}.pw-tags .war{border-color:#ff6b5a;color:#ff9a6b}.pw-tags .ally{border-color:var(--ok);color:var(--ok)}.pw-tags .home{border-color:var(--cy);color:var(--cy)}
+.pw-more{font-size:8.5px;letter-spacing:.16em;color:var(--ink-faint);text-align:right;margin-top:auto}
+/* the page for one power */
+.pw-hero{position:relative;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:16px;border-radius:var(--r);border:1px solid rgba(var(--crgb),.5);
+ background:radial-gradient(ellipse at 0% 0%,rgba(var(--crgb),.22),rgba(var(--crgb),.04) 60%,transparent);margin:6px 0 4px}
+.pw-hero .o-pt{width:120px;height:120px;border-radius:8px}
+@media (max-width:470px){.pw-hero{grid-template-columns:1fr}.pw-hero .o-pt{width:96px;height:96px}}
+.pw-hero small{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--ink-faint)}
+.pw-hero h3{margin:3px 0 0;font:400 clamp(17px,4.4vw,24px) var(--f-display);letter-spacing:.12em;color:var(--c)}
+.pw-hero .ldr{margin-top:8px;font-size:13px;color:var(--ink)}.pw-hero .ldr b{font-weight:600}
+.pw-hero p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-dim)}
+.pw-nav{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.pw-nav button{flex:1;min-width:0;padding:7px 4px;border-radius:3px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--ink-dim);font:600 9px var(--f-ui);letter-spacing:.12em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-nav button.on{border-color:var(--c);color:var(--c);background:rgba(var(--crgb),.12)}
+.pw-news{display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.45;color:var(--ink-dim)}
+.pw-news div i{font-style:normal;font-family:var(--f-num);color:var(--ink-faint);margin-right:8px}
+.pw-nb{display:flex;flex-wrap:wrap;gap:6px}
+.pw-nb button{display:flex;align-items:center;gap:6px;padding:5px 9px 5px 5px;border-radius:3px;border:1px solid rgba(var(--crgb),.45);background:rgba(var(--crgb),.08);color:var(--ink);font:400 12px var(--f-ui);cursor:pointer}
+.pw-nb .o-pt{width:24px;height:24px;border-radius:3px}
+</style>
+<script data-mod="86-powers">
+// ===== 86-powers =====
+// Standings opens with the six powers side by side, each with its leader; tap one for its own page: how it is doing,
+// where you stand with it, what it sells, who it borders and what it has been up to.
+const LEADER={
+ terran:{t:'Secretary-General',n:'Helena Marsh-Adeyemi',f:1,old:1,sk:2,id:'L-terran'},
+ orrun:{t:'President',n:'Caleb Whitford',f:0,old:1,sk:0,id:'L-orrun'},
+ kesh:{t:'First Minister',n:'Anand Mackenzie',f:0,old:0,sk:3,id:'L-kesh'},
+ sylari:{t:'Chancellor',n:'Margarethe Vos',f:1,old:1,sk:0,id:'L-sylari'},
+ vael:{t:'Chair of the Cooperative',n:'Liang Soo-ah',f:1,old:0,sk:1,id:'L-vael'},
+ thane:{t:'Speaker of the Assembly',n:'Tomas Abara-Lind',f:0,old:0,sk:4,id:'L-thane'}};
+const LORE={
+ terran:['Formed in the late 2100s, when Earth’s nations pooled their space programmes.','Proud, bureaucratic and rich. It believes the galaxy should still answer to Earth, and every other power wants what it holds.'],
+ orrun:['The American space programme and its allies.','Confident, expansionist and heavily armed. It sees itself as the natural leader of the free galaxy; its neighbours see a threat.'],
+ kesh:['Canada, the UK, Australia, New Zealand, India and the wider Commonwealth, who went out as an alliance and stayed one.','Pragmatic and patient. Power drifted away from the old centres over six centuries, which is why the capital is New Toronto.'],
+ sylari:['The European space agency, reborn as a federation of trading worlds.','Wealthy, legalistic and the best engineers in the galaxy. It would rather buy an outcome than fight for one, which is why it hires so many mercenaries.'],
+ vael:['China, Japan and Korea, who went to the stars together.','It calls itself a partnership of equals. Its capital’s name means divine capital, and its member worlds know who really runs it. It plans in centuries.'],
+ thane:['Colonies of every origin that rebelled against their founders.','The youngest and most progressive power, with the least baggage of a long-lived empire, and the least money.']};
+const PW_portrait=(e,size)=>{const L=LEADER[e];return oPortrait({id:L.id,n:L.n,r:2,med:[],inj:0},size,{leader:1,f:L.f,old:!!L.old,sk:L.sk,bg:EMP[e].rgb,trim:EMP[e].col});};
+const PW_st=r=>r>=50?['ALLIED','#7dffb0']:r>=25?['FRIENDLY','#5fe3ff']:r>-40?['NEUTRAL','#cfe9f2']:r>-60?['HOSTILE','#ff9a6b']:['HUNTING YOU','#ff5a4a'];
+const PW_pc=v=>Math.round(v*100)+'%';
+// share at the start of the last contract, for the trend arrows
+{const E0=endBattle;endBattle=function(r){try{if(mission&&save.g)save.g.shp=Object.fromEntries(EORD.map(e=>[e,+shareOf(e).toFixed(4)]));}catch(x){}return E0.apply(this,arguments);};}
+function PW_trend(e){const p=save.g&&save.g.shp;if(!p||p[e]==null)return'';const d=shareOf(e)-p[e];if(Math.abs(d)<.004)return'<em class="eq">±0</em>';return`<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(Math.round(d*100))||'<1'}</em>`;}
+function PW_tags(e){const g=save.g,F=g.finale,t=[];
+ if(g.own[SOL]===e)t.push('<span class="earth">HOLDS EARTH</span>');
+ if(save.home===e)t.push('<span class="home">HOME PORT</span>');
+ if(F&&!g.won){if(F.ally===e)t.push('<span class="ally">YOUR ALLY IN THE WAR</span>');else if((F.foes||[]).includes(e))t.push('<span class="war">AT WAR WITH YOU</span>');}
+ return t.join('');}
+function PW_cards(){return`<div class="pw-grid">${EORD.map(e=>{const E=EMP[e],L=LEADER[e],a=alive(e),r=repOf(e),[sl,sc]=PW_st(r),sh=shareOf(e),sys=SECT.filter(S=>save.g.own[S.id]===e).length,tl=Math.max(0,techOf(e));
+ return`<button class="pw-card${a?'':' dead'}" data-act="power" data-arg="${e}" style="--c:${E.col};--crgb:${E.rgb}">
+  <div class="pw-top">${PW_portrait(e,46)}<div class="pw-nm"><b><span class="pw-full">${E.short.toUpperCase()}</span><span class="pw-tag">${(E.tag||E.short).toUpperCase()}</span></b><small>${L.t}<br>${L.n}</small></div></div>
+  <div class="pw-sh"><b>${a?PW_pc(sh):'FALLEN'}</b>${a?PW_trend(e):''}</div>
+  <div class="pw-bar"><u style="width:${Math.min(100,sh/.5*100).toFixed(1)}%"></u></div>
+  <div class="pw-row"><span>${sys} system${sys===1?'':'s'}</span><span class="pw-pips" title="Tech level ${tl}/3">${[1,2,3].map(i=>`<i class="${a&&tl>=i?'on':''}"></i>`).join('')}</span></div>
+  <div class="pw-row"><span class="pw-st" style="color:${sc}">${sl}</span><span class="pw-rep" style="color:${sc}">${r>0?'+':''}${r}</span></div>
+  <div class="pw-tags">${PW_tags(e)}</div><div class="pw-more">DETAILS ›</div></button>`;}).join('')}</div>`;}
+// what they sell, lit where you already qualify
+function PW_sells(e){const o=[];for(const cat in UNLOCK)for(const k in UNLOCK[cat])for(const[x,r]of UNLOCK[cat][k])if(x===e){const nm=cat==='hull'?HULLS[k].tn:cat==='mod'?MODS[k].name:cat==='tv'?TV[k].name+' torpedoes':WD[k].name+'s';o.push([r,`<span class="gal-ul${repOf(e)>=r?' on':''}">${nm} <i class="num">(${r})</i></span>`]);}
+ const P=Object.keys(MODS).find(k=>MODS[k].proto===e);if(P)o.push([50,`<span class="gal-ul${repOf(e)>=50?' on':''}">${MODS[P].name}, prototype <i class="num">(50)</i></span>`]);
+ return o.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');}
+function PW_ladder(r){const RUNG=[[-100,-60,'≤ −60','HUNTED','var(--bad)'],[-60,-40,'≤ −40','NO WORK','var(--warn)'],[-40,25,'','NEUTRAL','var(--ink-dim)'],[25,40,'+25','PATRONAGE','var(--cy)'],[40,50,'+40','DISCOUNT','var(--cy)'],[50,100,'+50','ALLIED','var(--ok)']];
+ const cur=r<=-60?0:r<=-40?1:r<25?2:r<40?3:r<50?4:5;
+ return`<div class="gal-lad">${RUNG.map((R,i)=>{const lo=i<2?R[1]:R[0],hi=i<2?R[0]:R[1],f=i===cur?(i<2?Math.min(1,Math.max(.08,(lo-r)/(lo-hi))):Math.min(1,Math.max(.08,(r-lo)/(hi-lo)))):0;
+  const lit=i===cur||(i>2&&cur>i)||(i<2&&cur<i);return`<span class="${i===cur?'cur':''}${lit?' lit':''}${i<2?' neg':''}" style="--rc:${R[4]}"><i class="num">${R[2]||'&nbsp;'}</i><em><u style="width:${i===cur?Math.round(f*100):lit&&i!==2?100:0}%"></u></em><b>${R[3]}</b></span>`;}).join('')}</div>`;}
+function powerScreen(e){const g=save.g;if(!g||!EMP[e])return;state='menu';
+ const E=EMP[e],L=LEADER[e],a=alive(e),r=repOf(e),[sl,sc]=PW_st(r),sh=shareOf(e),mine=SECT.filter(S=>g.own[S.id]===e),cap=SECT.find(S=>S.cap===e),capHeld=cap&&g.own[cap.id]===e;
+ const core=mine.filter(S=>S.r<=1).length,hold=holdings().filter(S=>g.own[S.id]===e).length,taken=mine.filter(S=>S.name!==CAPS[e]&&!(WNAMES[e]||[]).includes(S.name)&&EORD.some(o=>o!==e&&((WNAMES[o]||[]).includes(S.name)||CAPS[o]===S.name))).length;
+ const perks=['shipyard','trade','forge'].map(k=>[k,mine.filter(S=>S.type===k).length]).filter(x=>x[1]);
+ const nb=EORD.filter(o=>o!==e&&alive(o)&&mine.some(S=>S.nb.some(n=>g.own[n]===o)));
+ const news=(g.log||[]).filter(l=>l.includes(E.short)||l.includes(E.name)).slice(0,6);
+ const tl=techOf(e),F=g.finale;
+ const tile=(l,v,c,x)=>`<span><small>${l}</small><b class="num${c?' '+c:''}">${v}</b>${x?`<em>${x}</em>`:''}</span>`;
+ const env=a&&r<0?`<div class="gal-dip" style="margin:10px 0 6px"><button class="btn sm ${dipOK(e)&&dipCost(e)<=save.credits?'gold':'alt'}" data-act="envoy" data-arg="${e}" ${dipOK(e)&&dipCost(e)<=save.credits?'':'disabled'}>${(g.dip||{})[e]===g.n?'ENVOY SENT · AGAIN AFTER YOUR NEXT CONTRACT':'SEND AN ENVOY · +'+Math.min(15,-r)+' REP · '+dipCost(e).toLocaleString()+' CR'}</button></div>`:'';
+ const war=F&&!g.won&&(F.ally===e||(F.foes||[]).includes(e))?`<p class="gal-note" style="color:${F.ally===e?'var(--ok)':'#ff9a6b'};margin-top:8px">${F.ally===e?'Your ally in the final war.':'At war with you and your allies in the final war.'}</p>`:'';
+ show(`<div class="gal-st" style="--c:${E.col};--crgb:${E.rgb}">${SCR_hd(E.short.toUpperCase(),{back:'standings',label:'STANDINGS',right:GAL_cr(save.credits)})}
+ <div class="pw-nav">${EORD.map(o=>`<button class="${o===e?'on':''}" data-act="power" data-arg="${o}" style="--c:${EMP[o].col};--crgb:${EMP[o].rgb}">${EMP[o].tag||EMP[o].short}</button>`).join('')}</div>
+ <div class="pw-hero">${PW_portrait(e,120)}<div><small>${a?'THE '+E.name.toUpperCase():'FALLEN'}</small><h3>${E.name.toUpperCase()}</h3>
+  <div class="ldr">${L.t} <b>${L.n}</b></div>
+  <p>${LORE[e][0]} Capital: <b style="color:var(--ink)">${CAPS[e]}</b>${cap&&!capHeld?` (lost to the ${EMP[g.own[cap.id]].short})`:''}.</p><p>${LORE[e][1]}</p><p>${E.bio}</p>${war}</div></div>
+ <div class="gal-sec">HOW THEY'RE DOING</div>
+ <div class="gal-tiles">${tile('SHARE OF THE GALAXY',a?PW_pc(sh):'0%','',(()=>{const p=g.shp;if(!a||!p||p[e]==null)return'';const d=Math.round((sh-p[e])*100);return d?(d>0?'▲ ':'▼ ')+Math.abs(d)+' SINCE YOUR LAST CONTRACT':'NO CHANGE SINCE YOUR LAST CONTRACT';})())}${tile('SYSTEMS',mine.length,'',core?core+' IN THE CORE':'')}${tile('TECH LEVEL',a?tl+' / 3':'—','',a?(tl>=2?'STRONG FLEETS, CHEAP SHIPS':tl===1?'AVERAGE FLEETS':'WEAK FLEETS, DEAR SHIPS'):'')}${tile('YOUR HOLDINGS HERE',hold,'gold',hold?'PAYING WHILE THEY LIKE YOU':'')}</div>
+ ${perks.length||g.own[SOL]===e||taken?`<p class="gal-note" style="margin-top:8px">${[g.own[SOL]===e?'<b style="color:#ffe066">Holds Earth.</b>':'',perks.map(([k,n])=>n+' '+({shipyard:'shipyard',trade:'trade hub',forge:'forge world'})[k]+(n>1?'s':'')).join(', '),taken?taken+' of their systems were founded by other powers':''].filter(Boolean).join(' · ')}</p>`:''}
+ <div class="gal-sec">WHERE YOU STAND · <span style="color:${sc}">${sl} ${r>0?'+':''}${r}</span></div>${PW_ladder(r)}${env}
+ <div class="gal-sec">WHAT THEY SELL</div><div class="gal-uls">${PW_sells(e)}</div>
+ ${nb.length?`<div class="gal-sec">BORDERS</div><div class="pw-nb">${nb.map(o=>`<button data-act="power" data-arg="${o}" style="--crgb:${EMP[o].rgb}">${PW_portrait(o,24)}<span style="color:${EMP[o].col}">${EMP[o].short}</span></button>`).join('')}</div>`:''}
+ <div class="gal-sec">RECENT NEWS</div>${news.length?`<div class="pw-news">${news.map(l=>`<div>${l.startsWith('<i>')?l:'<i></i>'+l}</div>`).join('')}</div>`:'<p class="gal-note">Nothing yet this campaign.</p>'}
+ <div style="margin-top:16px"><button class="btn alt" data-act="standings">BACK TO STANDINGS</button></div></div>`);
+ try{SS_bus('screen',{name:'power'});}catch(x){}}
+{const a0=act;act=function(a,arg){if(a==='power'){powerScreen(arg);return;}if(a==='standings'){standings();return;}
+ if(a==='envoy'&&document.querySelector('#scrBox .pw-hero')){const rv=a0(a,arg);powerScreen(arg);return rv;}return a0(a,arg);};}
 </script>
 
 </body>
