@@ -1,6 +1,6 @@
 # Starships (working title)
 
-Version 0.20.3
+Version 0.20.4
 
 A squadron-scale starship combat game for iPhone and iPad, played in simultaneous turns.
 
@@ -156,7 +156,7 @@ Galaxy map › CREW opens `crewScreen()`: every officer, ship by ship and post b
 
 ## Portraits
 
-`portraits/o01.jpg` to `o64.jpg` are the officer faces (200×200), cut from sixteen ChatGPT sheets of four; `OFACES` tags each as a woman or man and whether they read as senior. `oFace()` gives an officer a face the first time they're drawn, matched to their first name (`OFEM`), avoiding faces already in your service, and stores it as `o.face`. `portraits/leader-<key>.jpg` (360×360) are the six leaders. The old drawn SVG faces remain in `oPortrait()` as a fallback.
+`portraits/o01.jpg` to `o95.jpg` are the officer faces (200×200), cut from ChatGPT sheets; near-duplicates were left out; `OFACES` tags each as a woman or man and whether they read as senior. `oFace()` gives an officer a face the first time they're drawn, matched to their first name (`OFEM`), avoiding faces already in your service, and stores it as `o.face`. `portraits/leader-<key>.jpg` (360×360) are the six leaders. The old drawn SVG faces remain in `oPortrait()` as a fallback.
 
 ## Who sells what
 
